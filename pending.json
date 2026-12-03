@@ -1,26 +1,13 @@
 {
   "note": "Changes saved to the website first, waiting for the console, and the history of changes. Written by the staff page.",
-  "waiting": [
+  "waiting": [],
+  "history": [
     {
-      "id": "mx7v3qdmamn0p",
-      "code": "RL:MOVE:2fe04d:ST2-1",
+      "at": "2026-12-03T18:35:43.088Z",
       "title": "Move USB Extension Cable",
       "what": "From Computing, shelf 6 to Soft Tech 2, shelf 1.",
-      "at": "2026-12-03T18:02:12.682Z",
-      "since": 0,
-      "sent": false,
-      "undo": {
-        "items": [
-          [
-            "2fe04d",
-            "CMP",
-            6
-          ]
-        ]
-      }
-    }
-  ],
-  "history": [
+      "did": "undone"
+    },
     {
       "at": "2026-12-03T18:02:12.682Z",
       "title": "Move USB Extension Cable",
@@ -28,5 +15,5 @@
       "did": "saved"
     }
   ],
-  "published": "2026-12-03T18:02:12.683Z"
+  "published": "2026-12-03T18:35:43.089Z"
 }

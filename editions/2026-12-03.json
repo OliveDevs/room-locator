@@ -1,6 +1,6 @@
 {
   "note": "The item list as it was. One line per item: code, name, category, type, how many (0 = taken out), unit, shelf, where it said, not found in an audit (1).",
-  "at": "2026-12-03T18:02:12.683Z",
+  "at": "2026-12-03T18:35:43.090Z",
   "items": [
     "61bb28\t1/4\" Audio Cable\tCables & More\tAudio Cables\t6\tCBL\t1\tCables, shelf 1\t0",
     "6af454\t1/4\" AUX Extension\tCables & More\tAudio Cables\t2\tCBL\t1\tCables, shelf 1\t0",
@@ -350,7 +350,7 @@
     "025d9a\tUSB C to C Cable (L)\tComputing\tAccessories\t12\tCMP\t5\tComputing, shelf 5\t0",
     "bf5a65\tUSB C to HDMI\tCables & More\tAdapters\t14\tDOO\t2\tDoodads, shelf 2\t0",
     "923377\tUSB DVD DRIVE\tComputing\tPeripherals\t3\tCMP\t4\tComputing, shelf 4\t0",
-    "2fe04d\tUSB Extension Cable\tComputing\tCables\t17\tST2\t1\tSoft Tech 2, shelf 1\t0",
+    "2fe04d\tUSB Extension Cable\tComputing\tCables\t17\tCMP\t6\tComputing, shelf 6\t0",
     "7abdef\tUSB Foot Pedal Kit\tAudio\tMIDI Controllers\t1\tAUDW\t3\tAudio Rack, shelf 3\t0",
     "6c85ba\tUSB Hub\tComputing\tAccessories\t5\tDOO\t3\tDoodads, shelf 3\t0",
     "28bed4\tUSB Memory Stick\tComputing\tPeripherals\t30\tCMP\t4\tComputing, shelf 4\t0",

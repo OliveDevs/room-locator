@@ -5485,13 +5485,13 @@
       "c": "Computing",
       "t": "Cables",
       "x": 17,
-      "w": "Soft Tech 2, shelf 1",
+      "w": "Computing, shelf 6",
       "in": true,
       "g": "",
       "d": "",
       "h": "2fe04d",
-      "u": "ST2",
-      "s": 1
+      "u": "CMP",
+      "s": 6
     },
     {
       "n": "USB Foot Pedal Kit",
@@ -6077,5 +6077,5 @@
       "Soft Tech/Cricut Accessories"
     ]
   },
-  "published": "2026-12-03T18:02:12.683Z"
+  "published": "2026-12-03T18:35:43.089Z"
 }
