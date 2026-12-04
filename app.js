@@ -303,7 +303,7 @@ function photoHtml(k){
 }
 const MAKER_SUPPORT=[['Canon','Canon','https://www.usa.canon.com/support'],['Sony','Sony','https://www.sony.com/electronics/support'],
 ['Cricut','Cricut','https://help.cricut.com/hc/en-us'],['Zoom','Zoom','https://zoomcorp.com/en/us/support/'],
-['Panasonic','Panasonic','https://na.panasonic.com/us/support'],['Oculus|Meta Quest','Meta','https://www.meta.com/help/quest/'],
+['Panasonic','Panasonic','https://help.na.panasonic.com/'],['Oculus|Meta Quest','Meta','https://www.meta.com/help/quest/'],
 ['AKAI','Akai Professional','https://www.akaipro.com/support'],['Epson','Epson','https://epson.com/Support/sl/s'],
 ['DeWalt','DeWalt','https://www.dewalt.com/en-us/support'],['Vive|HTC','HTC Vive','https://www.vive.com/us/support/'],
 ['Shure','Shure','https://www.shure.com/en-US/support'],['Singer','Singer','https://www.singer.com/support'],
@@ -311,7 +311,7 @@ const MAKER_SUPPORT=[['Canon','Canon','https://www.usa.canon.com/support'],['Son
 ['M-Audio','M-Audio','https://m-audio.com/support'],['Beyerdynamic','beyerdynamic','https://north-america.beyerdynamic.com/downloads'],
 ['Korg','Korg','https://www.korg.com/us/support/'],['Alesis','Alesis','https://www.alesis.com/support'],
 ['Bose','Bose','https://www.bose.com/support'],['Apple','Apple','https://support.apple.com/en-us/docs'],
-['Logitech','Logitech','https://support.logi.com/'],['Optoma','Optoma','https://www.optoma.com/us/support/'],
+['Logitech','Logitech','https://support.logi.com/'],['Optoma','Optoma','https://support.optomausa.com/hc/en-us'],
 ['DJI','DJI','https://www.dji.com/support'],['Brother','Brother','https://www.brother-usa.com/support'],
 ['Manfrotto','Manfrotto','https://www.manfrotto.com/'],['Rode|R\u00f8de','RODE','https://help.rode.com/hc/en-us'],
 ['Novation','Novation','https://downloads.novationmusic.com/novation'],['Focusrite','Focusrite','https://support.focusrite.com/'],
@@ -457,9 +457,8 @@ function listing(category='',type=''){
   const title = isHome ? 'Find it in Lending' : esc(type || categoryName(category));
   app.innerHTML = `<section class="catalog-hero">
     <div class="catalog-intro">
-      <p class="catalog-location">Hunt Library · A29</p>
       <h1>${title}</h1>
-      <p class="intro">Find equipment, see where it lives, and pull up the instructions when you need them.</p>
+      <p class="intro">Find equipment, see where it lives in Hunt Library A29, and pull up the instructions when you need them.</p>
       <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Lending hours and borrowing rules ↗</a>
     </div>
     <img src="dog/hero.png?v=2" width="280" height="300" alt="">

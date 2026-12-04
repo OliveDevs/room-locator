@@ -154,10 +154,16 @@
   function starters(kind) {
     const live = units.filter(u => u.shelves > 0).sort((a, b) => a.first - b.first);
     const make = fn => { const f = new Uint8Array(N); live.forEach((u, ui) => { for (let s = 0; s < u.shelves; s++) if (u.first + s < N) f[u.first + s] = fn(u.first + s, ui, s); }); return f; };
-    if (kind === 'cmu-wave') return {
-      frames: [0, 1, 2].map(step => make((i, unit, shelf) => Math.floor(unit / 5) === step ? (shelf % 3 === 0 ? 10 : 1) : 13)),
-      speed: 1, twinkle: false
-    };
+    if (kind === 'cmu-wave') {
+      // sweeps across the map from left to right like the console's usual wave: each frame lights one quarter of the room
+      const mid = u => u.rect ? (u.rect[0] + u.rect[2]) / 2 : u.first;
+      const xs = live.map(mid), lo = Math.min(...xs), span = Math.max(...xs) - lo || 1;
+      const band = u => Math.min(3, Math.floor((mid(u) - lo) / span * 4));
+      return {
+        frames: [0, 1, 2, 3].map(step => make((i, unit, shelf) => band(live[unit]) === step ? (shelf % 3 === 0 ? 10 : 1) : 13)),
+        speed: 2, twinkle: false
+      };
+    }
     if (kind === 'christmas') return { frames: [make(i => i % 5 === 4 ? 9 : i % 2 ? 4 : 1), make(i => i % 5 === 4 ? 9 : i % 2 ? 1 : 4)], speed: 2, twinkle: true };
     if (kind === 'halloween') return { frames: [make((i, u) => u % 2 ? 7 : 2), make((i, u) => u % 2 ? 2 : 7)], speed: 2, twinkle: false };
     if (kind === 'cmu') return { frames: [make((i, u) => u % 2 ? 9 : 1), make((i, u) => u % 2 ? 1 : 9)], speed: 1, twinkle: false };
