@@ -105,7 +105,7 @@ let afterKey = null, cameWithPass = false;
 function drawSignIn() {
   const box = $('connect'); box.hidden = false;
   readLocked().then(all => {
-    const hasPass = !!slotOf(all, 'pass'), hasConsole = !!slotOf(all, 'console');
+    const hasPass = !!(slotOf(all, 'pass') || slotOf(all, 'manager') || slotOf(all, 'owner')), hasConsole = !!slotOf(all, 'console');   // any typed passcode: staff, manager or owner
     $('connect-passway').hidden = !hasPass; $('connect-consoleway').hidden = !hasConsole;
     box.querySelector('.connect-ways').hidden = !hasPass && !hasConsole;
     $('connect-how').textContent = 'Go down to the grey bar, press Select and type the staff PIN. Scan the code that comes up with your phone. The phone is signed in and stays signed in.';
