@@ -153,7 +153,7 @@ function attachCalendar(k,fromConsole){
     link.download='Return '+k.n.replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').replace(/[ .]+$/,'').trim().slice(0,60)+'.ics';
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-    status.textContent='A calendar file was made. Open it and choose Add: your calendar will alert you the day before and 2 hours before it is due.'+(rememberLoan(k,due)?' It is also on My loans on this phone.':'');calendarPup(status);
+    status.textContent='A calendar file was made. Open it and choose Add: your calendar will alert you the day before and 2 hours before it is due.';calendarPup(status);
   });
   button.addEventListener('click',()=>{
     const due=dueOrAsk(); if(!due)return;
@@ -164,7 +164,7 @@ function attachCalendar(k,fromConsole){
     const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'America/New_York';
     const by=due.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
     const params=new URLSearchParams({action:'TEMPLATE',text:'Return '+k.n+' to IDeATe Lending by '+by,dates:calendarStamp(start)+'/'+calendarStamp(due),stz:zone,etz:zone,details:(k.list?'Everything to bring back: '+k.list+'.\n\n':'')+'Due back at '+by+' on '+due.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})+'. This event covers the last 2 hours before the deadline. Hand the item to staff in Hunt Library A29.\n\nLoans cannot be renewed. For illness or an emergency, email help@ideate.cmu.edu before it is due. Late fees are charged by the day.\n\nFor a warning the day before, choose Add notification and set 1 day before you save.\n\nItem guide: '+location.origin+location.pathname+(k.url||'?i='+(k.h||'')),location:'IDeATe Lending, Hunt Library A29, Carnegie Mellon University'});
-    status.textContent='Google Calendar opened with the last 2 hours before the deadline blocked out. It uses your own alert setting, so add a 1 day notification there if you want one, then save.'+(rememberLoan(k,due)?' It is also on My loans on this phone.':'');calendarPup(status);
+    status.textContent='Google Calendar opened with the last 2 hours before the deadline blocked out. It uses your own alert setting, so add a 1 day notification there if you want one, then save.';calendarPup(status);
     // render?action=TEMPLATE is the link Google keeps working on phones (it hands off to the Calendar app when there is one);
     // the older /r/eventedit page shows an error or an app ad on many phones. A real link click is also what phone browsers let open a tab.
     params.set('ctz',zone);
@@ -457,8 +457,9 @@ function listing(category='',type=''){
   const title = isHome ? 'Find it in Lending' : esc(type || categoryName(category));
   app.innerHTML = `<section class="catalog-hero">
     <div class="catalog-intro">
+      <p class="catalog-location">Hunt Library · A29</p>
       <h1>${title}</h1>
-      <p class="intro">Find equipment, see where it lives in Hunt Library A29, and pull up the instructions when you need them.</p>
+      <p class="intro">Find equipment, see where it lives, and pull up the instructions when you need them.</p>
       <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Lending hours and borrowing rules ↗</a>
     </div>
     <img src="dog/hero.png?v=2" width="280" height="300" alt="">
@@ -478,9 +479,7 @@ function listing(category='',type=''){
   <div class="catalog-shortcuts">
     <a href="#kits"><strong>Project kits</strong><span>Find everything for a setup</span></a>
     <a href="#room"><strong>Room map</strong><span>Browse by shelving unit</span></a>
-    <a href="#loans"><strong>My loans</strong><span>Check your return reminders</span></a>
   </div>
-  ${loansHtml()}
   <section class="catalog-list" aria-labelledby="browse-heading">
     <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
     <div class="cat-tiles" role="group" aria-label="Category">${categoryButtons}</div>
@@ -489,7 +488,6 @@ function listing(category='',type=''){
     <div class="item-grid" id="results"></div>
     <button type="button" id="more-items" class="catalog-more" hidden>Show more items</button>
   </section>`;
-  attachLoans(app);
   const q=document.getElementById('query'),c=document.getElementById('category');
   // the colour tiles drive the (hidden) category list: tap one to filter, tap it again for everything
   app.querySelectorAll('.cat-tile').forEach(b=>b.addEventListener('click',()=>{c.value=c.value===b.dataset.cat?'':b.dataset.cat;app.querySelectorAll('.cat-tile').forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.cat===c.value)));c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}));
@@ -664,24 +662,8 @@ function roomView(){
 // a colour for each unit in the 3D room, far apart from its neighbours'
 const UNIT_COLORS={TRN:0xe9a36b,CBL:0x6fb3d9,UND:0xe7c35c,DOO:0xb48be0,TRI:0x7cc88a,PV:0xe68aa6,LP:0x8fa0e8,AUDW:0x5cc2b0,AUD:0xf0a95c,CMP:0x9b8ae6,VR:0xe57373,ST1:0x75c9e0,ST2:0xd9b26a,SHOP:0x8fcf7a,DSK:0xc9a0dc};
 // Kits: everything for one kind of project, each piece with its shelf. The first choice in each row is shown large; the others are alternatives.
-// ---------- My loans: what this phone was reminded about, until someone presses Returned. Kept in this browser only.
-function loans(){try{const v=JSON.parse(localStorage.getItem('rl-loans')||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x.h==='string'&&typeof x.n==='string'&&Number.isFinite(x.due)):[]}catch(e){return []}}
-function saveLoans(v){try{localStorage.setItem('rl-loans',JSON.stringify(v));return true}catch(e){return false}}
-function rememberLoan(k,due){const v=loans().filter(x=>x.h!==k.h);v.push({h:k.h,n:k.n,due:due.getTime()});v.sort((a,b)=>a.due-b.due);return saveLoans(v)}
-function loansHtml(always){
-  const v=loans();if(!v.length)return always?'<section class="my-loans"><h2>My loans</h2><p>Nothing here yet. Open the page of something you borrowed, set its return reminder, and it is listed here with its due date.</p><p class="note">Remembered on this phone only.</p></section>':'';
-  const now=Date.now(),when=t=>new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  return '<section class="my-loans" aria-label="My loans">'+(v.some(x=>x.due<now)?pup('sad','pup-loans'):'')+'<h2>My loans</h2><ul>'+v.map(x=>'<li'+(x.due<now?' class="late"':'')+'><a href="'+(x.h.startsWith('kit-')?'#':'#i')+esc(x.h)+'">'+esc(x.n)+'</a><span>'+(x.due<now?'Was due ':'Due ')+esc(when(x.due))+'</span><button type="button" data-returned="'+esc(x.h)+'">Returned</button></li>').join('')+'</ul><p class="note">Remembered on this phone only. Loans cannot be renewed; hand each one to staff in A29.</p></section>';
-}
-function attachLoans(root){root.querySelectorAll('[data-returned]').forEach(b=>b.addEventListener('click',()=>{saveLoans(loans().filter(x=>x.h!==b.dataset.returned));const box=root.querySelector('.my-loans');if(box){box.outerHTML=loansHtml(location.hash==='#loans');attachLoans(root)}thanksNote()}))}
-// a small "thanks" in the corner for a few seconds after Returned is pressed, with the tail-wag animation
-function thanksNote(){
-  document.querySelector('.thanks-note')?.remove();
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches, n=document.createElement('div');
-  n.className='thanks-note';n.setAttribute('role','status');
-  n.innerHTML='<img src="dog/'+(still?'thanks.png?v=2':'thanks-wag.webp?v=2')+'" alt="" aria-hidden="true"><p><strong>Thanks for bringing it back.</strong> Hand it to staff in A29 so it is checked in.</p>';
-  document.body.appendChild(n);setTimeout(()=>n.remove(),5200);
-}
+// My loans was removed (Dec 2026): a list kept on one phone could disagree with what Lending's own system says is checked out.
+try{localStorage.removeItem('rl-loans')}catch(e){}
 // ---------- The code a kit page shows for the console: RL:KIT: and the page code of each first-choice piece
 function kitCodeText(kit){return 'RL:KIT:'+kit.parts.map(p=>K.find(k=>k.n===p.pick[0])).filter(Boolean).slice(0,8).map(k=>k.h).join(',')}
 let qrPromise;
@@ -740,12 +722,12 @@ function route(){if(!DATA)return;app.style.removeProperty('--cat');app.style.rem
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
   else if(/^k\d+$/.test(hash))k=K[Number(hash.slice(1))];             // (old links by position still open)
   else if(query&&!hash)k=ALL.find(x=>x.h===query.toLowerCase());
-  const navView = hash === 'room' || hash === 'loans' ? hash : hash === 'kits' || hash.startsWith('kit-') ? 'kits' : 'catalog';
+  const navView = hash === 'room' ? hash : hash === 'kits' || hash.startsWith('kit-') ? 'kits' : 'catalog';
   document.querySelectorAll('.header-nav [data-view]').forEach(link => {
     if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='loans'){document.title='My loans \u00b7 IDeATe Lending';app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="public-page-heading"><h1>My loans</h1><p class="intro">Return reminders saved in this browser.</p></div>'+loansHtml(true);attachLoans(app)}else if(hash==='room')roomView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
   window.scrollTo(0,0);
 }
 Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-4').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */

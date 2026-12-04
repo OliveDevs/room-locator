@@ -164,9 +164,9 @@
   .room-controls select { flex: 1 1 160px; }
 }
 
-/* Quieter surfaces: flat colour instead of gradients, soft fills instead of outlined boxes, normal letter spacing */
-.catalog-hero { background: var(--catalog-hero); }
-.catalog-hero h1, .public-site .item-lead h1, .public-site h1 { letter-spacing: 0; }
+/* Quieter surfaces below the catalog banner: soft fills instead of outlined boxes */
+.public-site .item-lead h1, .public-page-heading h1, .kit-body h1, .hero-row h1 { letter-spacing: 0; }
+.catalog-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .catalog-shortcuts a { border: 0; background: var(--soft); }
 .catalog-shortcuts a:hover { background: color-mix(in srgb, var(--soft) 80%, var(--ink)); }
 .catalog-clear, .catalog-more { border: 0; background: var(--soft); }
@@ -178,3 +178,4 @@
 .public-site .side-stack .side-block { border: 0; border-radius: 0; border-bottom: 2px solid var(--soft); }
 .public-site .side-stack .side-block:last-child { border-bottom: 0; }
 .public-site .room-detail { border: 0; background: var(--soft); }
+@media (max-width: 600px) { .public-site .cat-tile strong { font-size: 12px; overflow-wrap: normal; hyphens: auto; } }
