@@ -19,7 +19,7 @@
 <div id="connect-passway">
 <label id="connect-passrow" for="connect-pass">Passcode</label>
 <div class="connect-row"><input id="connect-pass" type="password" autocomplete="off" aria-describedby="connect-passnote"><button type="button" id="connect-unlock">Sign in</button></div>
-<p class="tool-note" id="connect-passnote">The staff or manager passcode. It is not the console PIN.</p>
+<p class="tool-note" id="connect-passnote">The manager passcode. It is not the console PIN.</p>
 </div>
 <div id="connect-consoleway">
 <h3>Or sign in at the console</h3>
@@ -369,21 +369,25 @@
 <div id="share">
 <p id="role-note" class="tool-note"></p>
 <div class="manager-only" hidden>
-<h2>Staff passcode</h2>
-<p class="tool-note">For student staff who need to save from a laptop. Phones don't need it: they sign in by scanning the console's Staff page code. It's separate from the console PIN. At least 10 characters: a few words together is easy to remember and hard to guess. Saving a new one signs out every device that signed in with the old one, so change it when a student leaves the job or loses a phone.</p>
+<h2>Staff sign-in</h2>
+<p class="tool-note" id="staff-way">Student staff sign in by scanning the console's Staff page code.</p>
+<div class="sync-actions"><button type="button" id="share-off" class="button-secondary">Turn off the typed staff passcode</button></div>
+<details id="share-on" class="sync-paste"><summary>Set a typed staff passcode instead</summary>
+<p class="tool-note">Only if student staff need to save from a laptop. At least 10 characters: a few words together is easy to remember and hard to guess. Saving a new one signs out every device that used the old one.</p>
 <label>New passcode<input id="share-pass" type="password" autocomplete="off"></label>
 <label>Again<input id="share-pass2" type="password" autocomplete="off"></label>
 <div class="sync-actions"><button type="button" id="share-save">Save the passcode</button></div>
+</details>
 <p id="share-why" class="tool-note"></p>
 <h2>Manager passcode</h2>
-<p class="tool-note">For Lending's managers. It signs a device in as a manager, from the same box as the staff passcode, and keeps working when the staff passcode changes. At least 10 characters.</p>
+<p class="tool-note">For Lending's managers. It signs a device in as a manager from the passcode box at the top. At least 10 characters. Saving a new one signs out every device that used the old one.</p>
 <label>New manager passcode<input id="manager-pass" type="password" autocomplete="new-password"></label>
 <label>Again<input id="manager-pass2" type="password" autocomplete="new-password"></label>
 <div class="sync-actions"><button type="button" id="manager-save">Save the manager passcode</button></div>
 <p id="manager-why" class="tool-note"></p>
 <div id="owner-box" hidden>
 <h2>Owner passcode</h2>
-<p class="tool-note">Signs in from the same box as the staff passcode and keeps working when staff change theirs. At least 8 characters.</p>
+<p class="tool-note">Only for the project's owner. Signs in as a manager from the passcode box at the top and keeps working when the manager passcode changes. At least 10 characters.</p>
 <label>Passcode<input id="owner-pass" type="password" autocomplete="new-password"></label>
 <label>Again<input id="owner-pass2" type="password" autocomplete="new-password"></label>
 <div class="sync-actions"><button type="button" id="owner-save">Save</button></div>
@@ -441,4 +445,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=focus-2"></script>
-<script src="staff.js?v=lights-staff-1" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>
+<script src="staff.js?v=passcodes-1" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>

@@ -73,7 +73,7 @@ const byMe = () => keep.get('rl-name') ? { by: keep.get('rl-name').slice(0, 24) 
 async function unlockKey(pass, slot = 'pass') {
   const all = await readLocked();
   if (slot === 'pass') for (const top of ['owner', 'manager']) if (slotOf(all, top)) { const mine = await openLocked(all, pass, top); if (mine !== null) { keep.set('rl-key', mine); keep.set('rl-role', 'manager'); keep.set('rl-slot', top + ':' + slotOf(all, top).salt); return ''; } }   // a manager's passcode works in the same box
-  if (!slotOf(all, slot)) return slot === 'pass' ? 'No passcode has been set up for this site yet. Paste the key instead, then set one up.' : 'This console is not linked to the website yet.';
+  if (!slotOf(all, slot)) return slot !== 'pass' ? 'This console is not linked to the website yet.' : (slotOf(all, 'owner') || slotOf(all, 'manager')) ? 'That passcode is not right. Student staff sign in by scanning the console\u2019s Staff page code.' : 'No passcode has been set up for this site yet. Paste the key instead, then set one up.';
   const plain = await openLocked(all, pass, slot);
   if (plain === null) return slot === 'pass' ? 'That passcode is not right.' : 'The console\'s website pass does not match the website any more. Link the console again.';
   keep.set('rl-key', plain); keep.set('rl-role', 'staff'); keep.set('rl-slot', slot + ':' + slotOf(all, slot).salt); return '';
@@ -245,6 +245,23 @@ $('connect-unlock').addEventListener('click', async () => {
   if (problem) { keep.set('rl-key', null); $('connect-why').textContent = problem; return; }
   $('connect-pass').value = ''; $('connect-why').textContent = ''; keyReady();
 });
+// staff sign-in from the console only: a manager can take the typed staff passcode off the locked key. Devices that
+// signed in with it are signed out the next time they open this page (passcodeGone), console-scanned phones stay in.
+const drawStaffWay = async () => {
+  const all = await readLocked(); const typed = !!slotOf(all, 'pass');
+  $('staff-way').textContent = typed ? 'Student staff sign in by scanning the console\u2019s Staff page code, or with the typed staff passcode, which is on.' : 'Student staff sign in only by scanning the console\u2019s Staff page code. There is no typed staff passcode.';
+  $('share-off').hidden = !typed; $('share-on').querySelector('summary').textContent = typed ? 'Change the typed staff passcode' : 'Set a typed staff passcode instead';
+};
+drawStaffWay().catch(() => {});
+$('share-off').addEventListener('click', async e => {
+  if (!keep.get('rl-key') || !isManager()) { $('share-why').textContent = 'Only a Lending manager can change this.'; return; }
+  const all = (await readLocked()) || {};
+  if (!slotOf(all, 'owner') && !slotOf(all, 'manager')) { $('share-why').textContent = 'Set a manager passcode first, so a manager can still sign in.'; return; }
+  if (!confirm('Turn off the typed staff passcode? Student staff will sign in only by scanning the console\u2019s Staff page code. Devices that signed in with the staff passcode are signed out.')) return;
+  const out = { note: all.note || 'The site key, locked. Made by the staff page.' };
+  for (const name of ['console', 'owner', 'manager', 'expires']) if (all[name]) out[name] = all[name];
+  if (await publish({ 'key.json': out }, 'Typed staff passcode turned off: student staff sign in at the console (staff page)', e.target)) { $('share-why').textContent = 'Done. In about a minute the staff passcode stops working. Student staff sign in by scanning the console.'; drawStaffWay(); }
+});
 $('share-save').addEventListener('click', async e => {
   const pass = $('share-pass').value, again = $('share-pass2').value;
   if (!keep.get('rl-key')) { $('share-why').textContent = 'This device needs the key first.'; return; }
@@ -252,7 +269,7 @@ $('share-save').addEventListener('click', async e => {
   // the locked key sits in the public repository, so a short passcode can be guessed by trying every one: at least 10 characters
   if (pass.length < 10) { $('share-why').textContent = 'Use at least 10 characters. A few words together works well, like "blue tripod on shelf four".'; return; }
   if (pass !== again) { $('share-why').textContent = 'The two do not match.'; return; }
-  if (await publish({ 'key.json': await lockKey(pass, 'pass') }, 'Site key locked with the staff passcode (staff page)', e.target)) { $('share-pass').value = $('share-pass2').value = ''; $('share-why').textContent = 'Saved. In about a minute the new passcode works on any device, and the old one stops working. Devices already signed in stay signed in.'; }
+  if (await publish({ 'key.json': await lockKey(pass, 'pass') }, 'Site key locked with the staff passcode (staff page)', e.target)) { drawStaffWay(); $('share-pass').value = $('share-pass2').value = ''; $('share-why').textContent = 'Saved. In about a minute the new passcode works on any device, and the old one stops working. Devices already signed in stay signed in.'; }
 });
 // the owner passcode is only set from staff.html#owner, so the page shows staff a single passcode
 $('manager-save').addEventListener('click', async e => {
@@ -283,7 +300,7 @@ addEventListener('hashchange', showOwner); setTimeout(showOwner, 800);
 $('owner-save').addEventListener('click', async e => {
   const pass = $('owner-pass').value, again = $('owner-pass2').value;
   if (!keep.get('rl-key') || !isManager()) { $('owner-why').textContent = 'This device needs to be signed in by a manager first.'; return; }
-  if (pass.length < 8) { $('owner-why').textContent = 'Use at least 8 characters.'; return; }
+  if (pass.length < 10) { $('owner-why').textContent = 'Use at least 10 characters.'; return; }
   if (pass !== again) { $('owner-why').textContent = 'The two do not match.'; return; }
   if (await publish({ 'key.json': await lockKey(pass, 'owner') }, 'Site key locked with the owner passcode (staff page)', e.target)) { $('owner-pass').value = $('owner-pass2').value = ''; $('owner-why').textContent = 'Saved. In about a minute this passcode works in the same box as the staff passcode, on any device. Changing the staff passcode does not change it.'; }
 });
