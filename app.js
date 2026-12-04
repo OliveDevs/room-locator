@@ -513,8 +513,6 @@ function arrangeItem(fromConsole){
   const main=el('div','pdp-main');
   main.appendChild(el('div','pdp-head',pick('.item-summary .eyebrow'),pick('.item-summary h1')));
   main.appendChild(el('div','pdp-top'+(photo?'':' pdp-nophoto'),photo,el('div','pdp-about',pick('.item-summary .intro'),pick('.item-summary .good-for'))));
-  const remindSec=reminder?el('section','pdp-remind',reminder):null;
-  if(remindSec&&fromConsole)main.appendChild(remindSec);   // scanned at the console: you are borrowing it, so the reminder comes first
   // where it is: one place, a toggle between the 3D room and the flat map
   let startView=null;
   if(where){
@@ -545,7 +543,6 @@ function arrangeItem(fromConsole){
     const grid=el('div','pdp-guides');[...guides.children].forEach(c=>{const t=(c.querySelector('h2')||{}).textContent||'';
       c.classList.add('pdp-g-'+(/good to know|useful tips/i.test(t)?'know':/how to use|first steps/i.test(t)?'steps':/parts|before you start/i.test(t)?'parts':/what it is/i.test(t)?'what':'more'));grid.appendChild(c)});
     main.appendChild(grid)}
-  if(remindSec&&!fromConsole)main.appendChild(remindSec);
   // the rest, small, at the bottom: what goes with it, its kit, a problem to report, and the rules page
   const more=el('div','pdp-more');
   if(side)[...side.children].forEach(c=>{if(!c.matches('details'))more.appendChild(c)});
@@ -555,9 +552,10 @@ function arrangeItem(fromConsole){
   const card=el('aside','pdp-card');card.setAttribute('aria-label','Is it in, and where');
   if(avail)card.appendChild(avail);
   if(place)card.appendChild(shelf());
-  if(code){const t=el('button','pdp-code-toggle','Show the console code');t.type='button';t.setAttribute('aria-expanded','false');
-    t.addEventListener('click',()=>{const open=!card.classList.contains('open');card.classList.toggle('open',open);t.setAttribute('aria-expanded',String(open));t.textContent=open?'Hide the code':'Show the console code'});
+  if(code){const t=el('button','pdp-code-toggle','Code and reminder');t.type='button';t.setAttribute('aria-expanded','false');
+    t.addEventListener('click',()=>{const open=!card.classList.contains('open');card.classList.toggle('open',open);t.setAttribute('aria-expanded',String(open));t.textContent=open?'Close':'Code and reminder'});
     card.append(t,code)}
+  if(reminder){const r=el('div','pdp-card-remind',reminder);if(fromConsole)card.classList.add('borrowing');card.appendChild(r)}   // the return reminder rides along with the code
   const note=loc&&loc.querySelector('p');if(note&&note.querySelector('a, strong')&&!liveAvail())card.appendChild(el('p','pdp-card-note',...note.childNodes));
   card.appendChild(el('a','pdp-rules-link','Borrowing rules and late fees')).href='#rules';
   lead.textContent='';lead.className='item-lead pdp';lead.style.setProperty('--tab',getComputedStyle(app).getPropertyValue('--cat'));

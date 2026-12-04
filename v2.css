@@ -252,3 +252,20 @@
 .qr-big-close { border: 0; border-radius: 10px; padding: 10px 22px; background: #000; color: #fff; font: 650 15px var(--body); cursor: pointer; }
 .pdp-guides > .guide-section.pdp-g-what { background: none !important; padding: 0 0 4px !important; }
 .pdp-guides > .guide-section.pdp-g-know { background: color-mix(in srgb, #fdb515 16%, var(--paper)) !important; }
+
+/* The return reminder rides in the card with the console code */
+.pdp-card { max-height: calc(100vh - 116px); overflow: auto; }
+.pdp-card-remind { padding-top: 14px; border-top: 1px solid var(--line); }
+.pdp-card-remind .reminder-top { margin: 0; padding: 0; }
+.pdp-card-remind label { font-size: 14px; }
+.pdp-card-remind .reminder-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pdp-card-remind .reminder-row input { flex: 1 1 100%; min-width: 0; }
+.pdp-card-remind .reminder-row button { flex: 1 1 auto; padding-left: 10px; padding-right: 10px; }
+.pdp-card-remind .calendar-hint, .pdp-card-remind .estimate-note { display: none; }
+.pdp-card-remind p { font-size: 12px; }
+@media (max-width: 999px) {
+  .pdp-card { max-height: 85vh; }
+  .pdp-card-remind { display: none; }
+  .pdp-card.open .pdp-card-remind { display: block; grid-column: 1 / -1; }
+  .pdp-code-toggle::after { content: ""; }
+}
