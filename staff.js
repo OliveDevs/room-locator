@@ -233,7 +233,8 @@ $('connect-save').addEventListener('click', async () => {
   const all = (await readLocked()) || {}, pass = $('connect-newpass').value, cpass = keep.get('rl-cpass'), expires = $('connect-expires').value, did = [], left = [];
   let out = null, firstLink = false;
   try {
-    if (pass.length >= 10) { out = await lockKey(pass, 'pass'); did.push('the staff passcode'); } else if (slotOf(all, 'pass')) left.push('The staff passcode still opens the OLD key: set the passcode again under "Passcode and sign-out".');
+    if (pass.length >= 10) { out = await lockKey(pass, 'manager'); did.push('the manager passcode'); } else if (slotOf(all, 'manager')) left.push('The manager passcode still opens the OLD key: set it again under "Passcode and sign-out".');
+    if (slotOf(all, 'owner')) left.push('Set the owner passcode again at staff.html#owner.');
     if (cpass && (!slotOf(all, 'console') || await openLocked(all, cpass, 'console') !== null)) {
       const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
       const box = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockBytes(cpass, salt), new TextEncoder().encode(value));
@@ -317,6 +318,9 @@ const showStaffSection = () => {
 };
 addEventListener('hashchange', showStaffSection);
 setTimeout(showStaffSection, 0);
+// the new-site-key steps only show at staff.html#new-key (or #owner), never on the everyday sign-in box
+const showNewKey = () => { const on = location.hash === '#new-key' || location.hash === '#owner'; $('new-key').hidden = !on; if (on && location.hash === '#new-key') $('new-key').open = true; };
+addEventListener('hashchange', showNewKey); showNewKey();
 const showOwner = () => { if (location.hash === '#owner' && keep.get('rl-key') && isManager()) { $('owner-box').hidden = false; $('device').hidden = false; openFold($('device')); $('owner-box').scrollIntoView({ block: 'center' }); } };
 addEventListener('hashchange', showOwner); setTimeout(showOwner, 800);
 $('owner-save').addEventListener('click', async e => {
@@ -433,7 +437,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit kits'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['loans', 'Loan rules'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
   const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
@@ -1369,9 +1373,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
         if (it.h !== nameCode(it.n) && it.h !== nameCode(it.n.slice(0, 58))) wrong.push(it.n + ' has a page code that does not match its name');   // (the console keeps the first 58 letters of a name)
         if (codes.has(it.h)) wrong.push(it.n + ' and ' + codes.get(it.h) + ' share a page code'); codes.set(it.h, it.n);
       }
-      if (k) for (const kit of k.kits) for (const part of kit.parts) for (const name of part.pick || []) if (!d.kinds.some(it => it.n === name)) wrong.push('the kit "' + kit.name + '" lists ' + name + ', which is not in the inventory');
+      if (k) for (const kit of k.kits) for (const part of kit.parts) for (const name of part.pick || []) if (!d.kinds.some(it => it.n === name)) wrong.push('the bundle "' + kit.name + '" lists ' + name + ', which is not in the inventory');
       if (wrong.length) line('bad', wrong.length + (wrong.length === 1 ? ' item needs fixing: ' : ' items need fixing: ') + wrong.slice(0, 5).join('; ') + (wrong.length > 5 ? '; and ' + (wrong.length - 5) + ' more' : '') + '.');
-      else line('ok', 'Every item is on a real shelf, every page code matches the code the console makes, and every kit part exists.');
+      else line('ok', 'Every item is on a real shelf, every page code matches the code the console makes, and every bundle part exists.');
     }
     // 3. the site key on this device
     const locked = await readLocked(); let keyWorks = false;
@@ -1468,7 +1472,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   function openKit(k) {
     kit = k ? { orig: k, id: k.id, name: k.name, why: k.why || '', tip: k.tip || '', parts: k.parts.map(p => ({ role: p.role, pick: [...p.pick] })) } : { orig: null, id: '', name: '', why: '', tip: '', parts: [{ role: '', pick: [] }] };
     kf.elements.name.value = kit.name; kf.elements.why.value = kit.why; kf.elements.tip.value = kit.tip;
-    $('kit-delete').hidden = !k; kitDeleteArmed = false; $('kit-delete').textContent = 'Delete this kit';
+    $('kit-delete').hidden = !k; kitDeleteArmed = false; $('kit-delete').textContent = 'Delete this bundle';
     $('kit-fields').hidden = false; drawKitParts(); status.textContent = '';
   }
   kitPick.addEventListener('change', () => { const v = kitPick.value; if (!v) { $('kit-fields').hidden = true; kit = null; return; } openKit(v === '+' ? null : kitList.find(k => k.id === v)); if (v === '+') kf.elements.name.focus(); });
@@ -1496,7 +1500,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!kit) return;
     kit.name = kf.elements.name.value.trim(); kit.why = kf.elements.why.value.trim(); kit.tip = kf.elements.tip.value.trim();
     const parts = kit.parts.map(p => ({ role: p.role.trim(), pick: p.pick.filter(n => kinds.some(k => k.n === n)) })).filter(p => p.role || p.pick.length);
-    const problem = !kit.name ? 'Give the kit a name.' : !parts.length ? 'Add at least one piece.' : parts.some(p => !p.role) ? 'Every piece needs a line saying what it is for.' : parts.some(p => !p.pick.length) ? 'Every piece needs at least one item from the inventory.' : '';
+    const problem = !kit.name ? 'Give the bundle a name.' : !parts.length ? 'Add at least one piece.' : parts.some(p => !p.role) ? 'Every piece needs a line saying what it is for.' : parts.some(p => !p.pick.length) ? 'Every piece needs at least one item from the inventory.' : '';
     if (problem) { status.textContent = problem; return; }
     const button = e.target; button.disabled = true;
     try {
@@ -1505,9 +1509,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       const out = { id, name: kit.name, why: kit.why, parts, tip: kit.tip };
       const at = list.findIndex(k => k.id === id); if (at >= 0) list[at] = out; else list.push(out);
       button.disabled = false;
-      if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Kit ' + kit.name, 'Saved its pieces.'), 'Kit "' + kit.name + '" saved (staff page)', button)) {
+      if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Bundle ' + kit.name, 'Saved its pieces.'), 'Bundle "' + kit.name + '" saved (staff page)', button)) {
         kitList = list; drawKitPick(id); openKit(out);
-        status.textContent = 'Saved. The kit page updates on the website in about a minute' + (parts.length > 8 ? '. Its console code lights the first 8 pieces.' : '.');
+        status.textContent = 'Saved. The bundle page updates on the website in about a minute' + (parts.length > 8 ? '. Its console code lights the first 8 pieces.' : '.');
       }
     } catch (err) { status.textContent = 'Could not read the current kits: ' + err.message; }
     finally { button.disabled = false; }
@@ -1516,9 +1520,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!kit || !kit.orig) return;
     if (!kitDeleteArmed) { kitDeleteArmed = true; e.target.textContent = 'Press again to delete "' + kit.orig.name + '"'; return; }
     const list = (await latestKits()).filter(k => k.id !== kit.orig.id);
-    if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Kit ' + kit.orig.name, 'Deleted.'), 'Kit "' + kit.orig.name + '" deleted (staff page)', e.target)) { kitList = list; drawKitPick(''); $('kit-fields').hidden = true; kit = null; status.textContent = 'Deleted. It leaves the website in about a minute.'; }
+    if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Bundle ' + kit.orig.name, 'Deleted.'), 'Bundle "' + kit.orig.name + '" deleted (staff page)', e.target)) { kitList = list; drawKitPick(''); $('kit-fields').hidden = true; kit = null; status.textContent = 'Deleted. It leaves the website in about a minute.'; }
   });
-  fetch('kits.json?v=' + Date.now()).then(r => r.json()).then(d => { d = demo.get('kits.json') || d; kitList = d.kits || []; drawKitPick(''); }).catch(() => { kitPick.innerHTML = '<option value="">The kits could not be loaded. Reload the page.</option>'; });
+  fetch('kits.json?v=' + Date.now()).then(r => r.json()).then(d => { d = demo.get('kits.json') || d; kitList = d.kits || []; drawKitPick(''); }).catch(() => { kitPick.innerHTML = '<option value="">The bundles could not be loaded. Reload the page.</option>'; });
 
   // ---- edit an item that is already on the website: its photo, manual link and description
   const ef = $('edit-form'), preview = $('edit-preview');
@@ -1671,7 +1675,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     ['where', 'Where it lives', k => { const u = unitBy[k.u], sh = u && u.shelves && k.s ? boardBelow(u, k.s) : ''; return u && u.shelves ? (sh ? u.name + ', shelf ' + sh : u.name) : (u ? u.name : k.u) + ' (ask at the desk)'; }, true],
     ['status', 'Status', k => gone(k) ? 'Taken out of Lending' : k.nf ? 'Not seen in the last audit' : 'In Lending', true],
     ['good', 'Good for', k => k.g || '', false], ['desc', 'Description', k => k.d || '', false],
-    ['kits', 'In kits', k => (typeof kitList !== 'undefined' ? kitList : []).filter(x => (x.parts || []).some(p => (p.pick || []).includes(k.n))).map(x => x.name).join('; '), false],
+    ['kits', 'In bundles', k => (typeof kitList !== 'undefined' ? kitList : []).filter(x => (x.parts || []).some(p => (p.pick || []).includes(k.n))).map(x => x.name).join('; '), false],
     ['photo', 'Has a photo', k => hasPhoto(k) ? 'Yes' : 'No', false],
     ['catalog', 'Catalog record', k => { const pg = (photos && photos.lending && photos.lending[k.n] && photos.lending[k.n].page) || ''; const id = /docid=alma\d+/.test(pg) ? pg : (photos && photos.records && photos.records[k.n] ? 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma' + photos.records[k.n] + '&vid=01CMU_INST:01CMU' : ''); return id; }, false],
     ['page', 'Item page', k => location.href.replace(/staff\.html.*$/, '') + '#i' + k.h, true], ['code', 'Item code', k => k.h, false]
@@ -1715,7 +1719,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       history.replaceState(null, '', location.pathname); return;
     }
     if (kitId) {
-      if (!allowed('kits')) { status.textContent = 'A Lending manager has turned Edit kits off for student staff.'; return; }
+      if (!allowed('kits')) { status.textContent = 'A Lending manager has turned Edit bundles off for student staff.'; return; }
       $('tab-kits').click();
       const open = () => { if (kitId === 'new') $('kit-new').click(); else if (kitList.some(x => x.id === kitId)) { kitPick.value = kitId; kitPick.dispatchEvent(new Event('change')); } else return false; $('tool-kits').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; };
       let tries = 0; const wait = () => { if (!open() && tries++ < 20) setTimeout(wait, 250); }; wait();   // the kit list loads a moment after the page
@@ -1765,4 +1769,30 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   if (demo.on()) new MutationObserver(() => { const t = status.textContent; if (/^(Saved|Deleted|Moved|Added|Taken|Done|Updated)\b/.test(t)) status.textContent = 'Demo mode: that would have saved. Nothing went to the website.'; }).observe(status, { childList: true, characterData: true, subtree: true });
   document.getElementById('demo-off').addEventListener('click', () => { box.checked = false; box.dispatchEvent(new Event('change')); });
   draw();
+})();
+
+// ---- loan rules: how long a loan is, when it's due, and the last return day of the semester (policy.json)
+(() => {
+  const f = { days: $('loan-days'), time: $('loan-time'), end: $('loan-end'), name: $('loan-name') };
+  let cur = { loanDays: 3, dueTime: '18:00', semesterEnd: '', semesterName: 'fall semester' };
+  const fill = p => { cur = { ...cur, ...p }; f.days.value = cur.loanDays; f.time.value = cur.dueTime; f.end.value = cur.semesterEnd || ''; f.name.value = cur.semesterName || ''; };
+  const read = () => fetch('policy.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  read().then(p => fill(demo.get('policy.json') || p));
+  const gate = () => {   // student staff can be kept out of it, like any other tool
+    const may = typeof allowed !== 'function' || allowed('loans'), signed = !!keep.get('rl-key');
+    $('loan-save').disabled = !(signed && may);
+    $('loan-why').textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Loan rules off for student staff.';
+  };
+  setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
+  $('loan-save').addEventListener('click', async e => {
+    const days = Math.round(Number(f.days.value));
+    if (!(days >= 1 && days <= 120)) { $('loan-why').textContent = 'The usual loan has to be between 1 and 120 days.'; return; }
+    if (!/^\d\d:\d\d$/.test(f.time.value)) { $('loan-why').textContent = 'Pick the time things are due.'; return; }
+    const out = { note: cur.note || 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.',
+      loanDays: days, dueTime: f.time.value, semesterEnd: f.end.value || '', semesterName: f.name.value.trim() || 'semester' };
+    $('loan-why').textContent = 'Saving...';
+    if (await publish({ 'policy.json': out }, 'Loan rules: ' + days + (days === 1 ? ' day' : ' days') + ', due ' + out.dueTime + (out.semesterEnd ? ', everything back by ' + out.semesterEnd : '') + ' (staff page)', e.target)) {
+      cur = out; $('loan-why').textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';
+    } else $('loan-why').textContent = status.textContent || 'It didn\u2019t save. Try again.';
+  });
 })();

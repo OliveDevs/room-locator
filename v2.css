@@ -476,6 +476,8 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
   .pdp-view .where-row .mini-room { flex: 1 1 auto; min-width: 0; height: auto; width: auto; }
   .pdp-view .where-row .mini-stack { height: auto; align-self: stretch; width: 52px; }
 }
+.loan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; }
+.loan-grid label { margin: 0; }
 
 /* home page: categories first. A row each: its name on the colour its shelves light, fading into the first few things in it */
 #results:has(.cat-row) { display: flex; flex-direction: column; gap: 14px; }

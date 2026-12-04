@@ -221,8 +221,7 @@
     $('lights-speed').addEventListener('change', e => edit(() => { speed = +e.target.value; }));
     $('lights-twinkle').addEventListener('change', e => edit(() => { twinkle = e.target.checked; }));
     $('lights-start').addEventListener('change', e => {
-      const kind = e.target.value;
-      e.target.value = '';
+      const kind = e.target.value;   // the design stays named in the menu after picking it
       if (kind) edit(() => restore(starters(kind)));
     });
     $('lights-play').addEventListener('click', play);

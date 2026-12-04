@@ -2,6 +2,11 @@ const app = document.getElementById('app');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const search = query => 'https://www.google.com/search?q=' + encodeURIComponent(query);
 let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS=[];
+// Loan rules staff can change on the staff page (policy.json): how long a loan is, what time it's due, and the last return day of the semester
+let POLICY={loanDays:3,dueTime:'18:00',semesterEnd:'',semesterName:'semester'};
+const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' a.m.':' p.m.')};
+const semesterEndDate=()=>{if(!POLICY.semesterEnd)return null;const [h,m]=String(POLICY.dueTime||'18:00').split(':').map(Number);const d=new Date(POLICY.semesterEnd+'T00:00');if(Number.isNaN(d.getTime()))return null;d.setHours(h||18,m||0,0,0);return d};
+const dayWords=d=>d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
 const MODEL_CHOICES={
   'Scarlett 2i2 Audio Interface':{hint:'The generation is printed on the device or can be identified by the front panel and serial number.',options:[['1st generation','https://downloads.focusrite.com/focusrite/scarlett-1st-gen/scarlett-2i2-1st-gen'],['2nd generation','https://downloads.focusrite.com/focusrite/scarlett-2nd-gen/scarlett-2i2-2nd-gen'],['3rd generation','https://downloads.focusrite.com/focusrite/scarlett-3rd-gen/scarlett-2i2-3rd-gen'],['4th generation','https://userguides.focusrite.com/hc/en-gb/sections/19640363031570-Scarlett-2i2-4th-Gen-User-Guide']]},
   'Audio Mixer ProFX16':{hint:'Look for ProFX16v2 or ProFX16v3 on the mixer label.',options:[['ProFX16v2 (PDF)','https://r2.gear4music.com/media/33/332314/download_332314.pdf'],['ProFX16v3 (PDF)','https://mackie.com/img/file_resources/ProFXv3_Series_OM2024July.pdf']]},
@@ -124,11 +129,15 @@ function attachCalendar(k,fromConsole){
   const input=document.getElementById('return-date'),button=document.getElementById('calendar-button'),ics=document.getElementById('ics-button'),estimate=document.getElementById('estimate-button'),status=document.getElementById('calendar-status');
   input.min=localDateTime(new Date());
   const fillEstimate=()=>{
-    const due=new Date();
-    due.setDate(due.getDate()+3);
-    due.setHours(18,0,0,0);
+    const days=Number(POLICY.loanDays)||3,[h,m]=String(POLICY.dueTime||'18:00').split(':').map(Number);
+    let due=new Date();
+    due.setDate(due.getDate()+days);
+    due.setHours(h||0,m||0,0,0);
+    const end=semesterEndDate(),capped=end&&due>end&&end>new Date();
+    if(capped)due=end;
     input.value=localDateTime(due);
-    status.textContent='Filled in with the usual loan: 3 days, due at 6 p.m. If your checkout email says something else, change it.';
+    status.textContent=capped?'Filled in with '+dayWords(end)+', the last day to return things this '+(POLICY.semesterName||'semester')+'. Everything comes back by then. If your checkout email says something else, change it.'
+      :'Filled in with the usual loan: '+days+(days===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. If your checkout email says something else, change it.';
   };
   const extend=document.getElementById('extend-link');
   const setExtend=()=>{if(!extend)return;const due=new Date(input.value),when=input.value&&!Number.isNaN(due.getTime())?due.toLocaleString([], {weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}):'[date and time from my checkout email]';
@@ -335,8 +344,8 @@ function manualHtml(k,manual){
 // to borrow the thing, so the reminder is the first thing on the page with the normal 3-day due date already filled in.
 function reminderHtml(top,name,estimate){
   // one compact row at the top of a page opened from the console; the fuller box in the side column otherwise
-  if(top)return '<div class="reminder-top"><label for="return-date">Return reminder for '+esc(String(name).replace(/[\s.\/]+$/,''))+'</label><div class="reminder-row"><input id="return-date" type="datetime-local" aria-describedby="calendar-status"><button id="ics-button" type="button">Add to calendar</button><button id="calendar-button" class="button-secondary" type="button">Google Calendar</button></div><p class="calendar-hint">Add to calendar works with any phone. Google Calendar only works if this browser is signed in to Google.</p>'+(estimate?'<button id="estimate-button" class="link-button" type="button">Use the usual 3 days</button>':'<button id="estimate-button" type="button" hidden></button>')+'<p id="calendar-status" class="calendar-status" role="status"></p><p class="extend-note">No renewals. Illness or an emergency? <a id="extend-link" href="mailto:help@ideate.cmu.edu">Ask for an extension by email</a> before it is due.</p></div>';
-  return '<div class="side-block"><h2>Return reminder</h2><label for="return-date">When it is due, from your checkout email</label><input id="return-date" type="datetime-local" aria-describedby="calendar-status"><button id="estimate-button" class="link-button" type="button">Use the usual 3 days</button><div class="reminder-buttons"><button id="ics-button" type="button">Add to calendar</button><button id="calendar-button" class="button-secondary" type="button">Google Calendar</button></div><p class="calendar-hint">Add to calendar works with any phone. Google Calendar only works if this browser is signed in to Google.</p><p id="calendar-status" class="calendar-status" role="status"></p><p class="extend-note">No renewals. Illness or an emergency? <a id="extend-link" href="mailto:help@ideate.cmu.edu">Ask for an extension by email</a> before it is due.</p></div>';
+  if(top)return '<div class="reminder-top"><label for="return-date">Return reminder for '+esc(String(name).replace(/[\s.\/]+$/,''))+'</label><div class="reminder-row"><input id="return-date" type="datetime-local" aria-describedby="calendar-status"><button id="ics-button" type="button">Add to calendar</button><button id="calendar-button" class="button-secondary" type="button">Google Calendar</button></div><p class="calendar-hint">Add to calendar works with any phone. Google Calendar only works if this browser is signed in to Google.</p>'+(estimate?'<button id="estimate-button" class="link-button" type="button">Use the usual loan</button>':'<button id="estimate-button" type="button" hidden></button>')+'<p id="calendar-status" class="calendar-status" role="status"></p><p class="extend-note">No renewals. Illness or an emergency? <a id="extend-link" href="mailto:help@ideate.cmu.edu">Ask for an extension by email</a> before it is due.</p></div>';
+  return '<div class="side-block"><h2>Return reminder</h2><label for="return-date">When it is due, from your checkout email</label><input id="return-date" type="datetime-local" aria-describedby="calendar-status"><button id="estimate-button" class="link-button" type="button">Use the usual loan</button><div class="reminder-buttons"><button id="ics-button" type="button">Add to calendar</button><button id="calendar-button" class="button-secondary" type="button">Google Calendar</button></div><p class="calendar-hint">Add to calendar works with any phone. Google Calendar only works if this browser is signed in to Google.</p><p id="calendar-status" class="calendar-status" role="status"></p><p class="extend-note">No renewals. Illness or an emergency? <a id="extend-link" href="mailto:help@ideate.cmu.edu">Ask for an extension by email</a> before it is due.</p></div>';
 }
 
 // The console's QR ends in &w=AUD-3: the unit and shelf the console has for the thing at that moment. The page trusts
@@ -436,7 +445,7 @@ function problemLink(k,live){
   const where=live?live.text:k.w;
   return 'mailto:help@ideate.cmu.edu?subject='+encodeURIComponent('Problem with '+k.n)+'&body='+mailBody('Hi IDeATe Lending,\n\nSomething is wrong with the '+k.n+' ('+where+').\n\nWhat is wrong: \nWhen I noticed: \n\nIts page: '+location.origin+location.pathname+(k.url||'?i='+(k.h||''))+'\n\nThank you!\n\nBest,\n[Your name]\n');
 }
-function kitsFor(k){const mine=KITS.filter(x=>x.parts.some(p=>p.pick.includes(k.n)));return mine.length?'<div class="side-block"><h2>Part of a kit</h2>'+mine.map(x=>'<a class="source-link" href="#kit-'+esc(x.id)+'">'+esc(x.name)+' \u2192</a>').join('')+'</div>':''}
+function kitsFor(k){const mine=KITS.filter(x=>x.parts.some(p=>p.pick.includes(k.n)));return mine.length?'<div class="side-block"><h2>Part of a bundle</h2>'+mine.map(x=>'<a class="source-link" href="#kit-'+esc(x.id)+'">'+esc(x.name)+' \u2192</a>').join('')+'</div>':''}
 // the dog shows on an item page only where it is holding that very thing: the tape measure and the headphones
 function itemPose(k){
   if(k.n.startsWith('Measuring Tape'))return 'tape';
@@ -591,7 +600,7 @@ function rulesView(){
   app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
     '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the current hours before you go.</p></section>'+
-    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is three days, due at 6 p.m. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p></section>'+
+    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, the end of the '+esc(POLICY.semesterName||'semester')+', whatever the loan.</p>':'')+'</section>'+
     '<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
@@ -843,7 +852,7 @@ function listing(category='',type=''){
     const projectKits=projects.filter(p=>p.kit).map(p=>KITS.find(x=>x.id===p.kit)).filter(Boolean);
     const smartKits=sem&&!projects.length?sem.kits.filter((x,i)=>x[1]>=0.45&&x[1]>=sem.kits[0][1]-0.04).slice(0,2).map(([id])=>KITS.find(x=>x.id===id)).filter(Boolean):[];
     const kits=projects.length?projectKits.slice(0,2):smartKits.length?smartKits:words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
-    document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A kit for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
+    document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A bundle for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
     if(said&&mode==='use'&&words.length&&!sem&&Meaning.state==='loading')said+=' · smart search is loading';
     if(said)document.getElementById('count').textContent=said;
     else if(words.length&&mode==='use'&&!rows.length)document.getElementById('count').textContent=kits.length?'':'Nothing matched. Try other words for what you want to do.';
@@ -984,10 +993,10 @@ function kitMapHtml(kit){
 function kitsView(id){
   const MERGED={stream:'interview',band:'music',press:'sew',projection:'present'};   // kits folded into another one
   const kit=KITS.find(x=>x.id===(MERGED[id]||id)), find=n=>K.find(k=>k.n===n);
-  if(!kit){document.title='Kits \u00b7 IDeATe Lending';
-    app.innerHTML='<div class="hero-row"><div><h1>Project kits</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
+  if(!kit){document.title='Bundles \u00b7 IDeATe Lending';
+    app.innerHTML='<div class="hero-row"><div><h1>Project bundles</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
   document.title=kit.name+' \u00b7 IDeATe Lending';
-  app.innerHTML='<a class="back" href="#kits">\u2190 All kits</a><div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+
+  app.innerHTML='<a class="back" href="#kits">\u2190 All bundles</a><div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+
     '<div class="kit-light"><h2>Light the shelves in Lending</h2><p><button type="button" id="kit-code-go" class="kit-code-go">Show the code for the console</button></p><div id="kit-code" aria-live="polite"></div></div>'+reminderHtml(true,kit.name+' kit')+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
     const pu=first.in&&placeOf(first),pc=KIT_RGB[kc[pi]!==undefined?kc[pi]:0];
     return '<div class="kit-row"><p class="kit-role">'+(pu?'<span class="kit-num" style="--kc:'+pc+(pc==='#1f5bff'?';color:#fff':'')+'">'+(pi+1)+'</span>':'')+esc(p.role)+'</p><div class="kit-piece"><a class="item-card" href="#i'+first.h+'">'+thumbHtml(first)+'<div><strong>'+esc(first.n)+'</strong><span class="card-where">'+esc(first.in?first.w:'Ask at the desk')+'</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>'+(pu?shelfStackHtml(pu,boardFor(pu,first.s),pc):'')+'</div>'+(items.length>1?'<p class="kit-or">or '+items.slice(1).map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a> ('+esc(k.in?k.w:'ask at the desk')+')').join(', or ')+'</p>':'')+'</div>'}).join('')+'</div><div class="guide-section kit-tip"><h2>Before you go</h2><p>'+esc(kit.tip)+'</p><p class="note">Each piece is checked out separately and may already be on loan. The desk has what is in today.</p></div></div></div>';
@@ -1016,13 +1025,13 @@ function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');a
   if(!k&&staffSignedIn()){
     const kitId=hash.startsWith('kit-')?hash.slice(4):'';
     const strip=hash==='room'?staffStrip([['tool=shelf','Move a shelf'],['tool=add','Add an item'],['tool=lights','Wake-up lights']])
-      :hash==='kits'?staffStrip([['kit=new','Add a new kit'],['tool=kits','Edit kits']])
-      :kitId?staffStrip([['kit='+encodeURIComponent(kitId),'Edit this kit'],['kit=new','Add a new kit']])
+      :hash==='kits'?staffStrip([['kit=new','Add a new bundle'],['tool=kits','Edit bundles']])
+      :kitId?staffStrip([['kit='+encodeURIComponent(kitId),'Edit this bundle'],['kit=new','Add a new bundle']])
       :!hash&&!query?staffStrip([['tool=add','Add an item'],['tool=many','Move several things'],['tool=edit','Items with no photo'],['tool=sync','Sync website'],['log','Change history']]):'';
     if(strip)app.insertAdjacentHTML('afterbegin',strip);
   }
   window.scrollTo(0,0);
 }
-Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
+fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p)POLICY={...POLICY,...p}}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
   if(kits&&Array.isArray(kits.kits)){const by=Object.fromEntries(ALL.map(k=>[k.n,k]));KITS=kits.kits.map(x=>({...x,parts:x.parts.map(p=>({...p,pick:p.pick.filter(n=>!by[n]||by[n].x!==0)}))}))}   /* a removed item drops out of its kits */
-  PHOTO=photos;ROOM=room;if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'});
+  PHOTO=photos;ROOM=room;if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'}));
