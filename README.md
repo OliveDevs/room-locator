@@ -4,6 +4,15 @@ A student-made, unofficial guide to 382 entries in the IDeATe Lending inventory.
 
 Each guide has what to gather, first steps, and a link to the maker's manual or a video walkthrough where we could find one that really matches the model. Photos are shown only when they are the right kind of thing (an exact model photo or a clearly labeled representative one); otherwise the page says "No photo yet" instead of showing the wrong item.
 
+## Room Locator manuals
+
+| Audience | Read on screen | Print as a booklet |
+| --- | --- | --- |
+| Staff | [Staff manual](manuals/room-locator-staff-manual-v2.pdf) | [Staff booklet](manuals/room-locator-staff-manual-v2-print.pdf) |
+| Students | [Student guide](manuals/room-locator-guide-v2.pdf) | [Student booklet](manuals/room-locator-guide-v2-print.pdf) |
+
+[Staff tools and printing instructions](https://olivedevs.github.io/room-locator/staff.html#manuals)
+
 ## Files
 
 - `index.html`, `styles.css`, `app.js`: public site.

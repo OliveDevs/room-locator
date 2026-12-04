@@ -1,8 +1,17 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-3"><link rel="stylesheet" href="dark.css?v=signin-3"><script src="theme.js?v=1"></script></head><body><header class="site-header"><div class="header-inner"><a class="brand" href="./">IDeATe Lending</a><nav class="header-nav"><a href="./">Item guides</a><a href="./#room">Room view</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=workspace-1"><link rel="stylesheet" href="dark.css?v=signin-3"><script src="theme.js?v=1"></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><a class="brand" href="./">IDeATe Lending</a><nav class="header-nav"><a href="./">Item guides</a><a href="./#room">Room view</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
-<h1>Staff tools</h1>
+<div class="staff-banner">
+  <div>
+    <p class="staff-location">Hunt Library · A29</p>
+    <h1>Staff tools</h1>
+    <p>Update the Lending inventory and sync changes with the Room Locator console.</p>
+  </div>
+  <img src="dog/map.png?v=3" alt="" width="128" height="128">
+</div>
+<div class="staff-dashboard">
+<div class="staff-workspace">
 <div id="signed" class="signed-line" hidden><p><span id="signed-as"></span> <button type="button" id="signed-out" class="link-button">Sign out</button></p><label for="device-name">Your name in Change history<input id="device-name" autocomplete="name" maxlength="24" placeholder="optional, like DL"></label></div>
 <section id="connect" class="connect" hidden>
 <h2>Sign in to make changes</h2>
@@ -34,14 +43,16 @@
 <button type="button" id="connect-forget" class="link-button" hidden>Sign this device out</button>
 </section>
 
-<div class="tool-tabs" role="tablist" aria-label="Staff tools">
+<section class="staff-tool-card" aria-labelledby="staff-workspace-title">
+<h2 id="staff-workspace-title">Inventory tools</h2>
+<div class="tool-tabs" role="tablist" aria-label="Inventory tools">
 <button type="button" role="tab" id="tab-move" aria-controls="tool-move" aria-selected="true">Move an item</button>
-<button type="button" role="tab" id="tab-shelf" aria-controls="tool-shelf" aria-selected="false">Move a shelf</button>
-<button type="button" role="tab" id="tab-many" aria-controls="tool-many" aria-selected="false">Move several</button>
-<button type="button" role="tab" id="tab-add" aria-controls="tool-add" aria-selected="false">Add an item</button>
-<button type="button" role="tab" id="tab-edit" aria-controls="tool-edit" aria-selected="false">Edit an item</button>
-<button type="button" role="tab" id="tab-kits" aria-controls="tool-kits" aria-selected="false">Edit kits</button>
-<button type="button" role="tab" id="tab-sync" aria-controls="tool-sync" aria-selected="false">Sync website</button>
+<button type="button" role="tab" id="tab-shelf" aria-controls="tool-shelf" aria-selected="false" tabindex="-1">Move a shelf</button>
+<button type="button" role="tab" id="tab-many" aria-controls="tool-many" aria-selected="false" tabindex="-1">Move several</button>
+<button type="button" role="tab" id="tab-add" aria-controls="tool-add" aria-selected="false" tabindex="-1">Add an item</button>
+<button type="button" role="tab" id="tab-edit" aria-controls="tool-edit" aria-selected="false" tabindex="-1">Edit an item</button>
+<button type="button" role="tab" id="tab-kits" aria-controls="tool-kits" aria-selected="false" tabindex="-1">Edit kits</button>
+<button type="button" role="tab" id="tab-sync" aria-controls="tool-sync" aria-selected="false" tabindex="-1">Sync website</button>
 </div>
 
 <p id="access-note" class="tool-note" hidden></p>
@@ -251,7 +262,37 @@
 </div>
 </section>
 
-<div class="staff-folds">
+</section>
+</div>
+<aside class="staff-folds" aria-label="Manuals, records, and settings">
+<section class="staff-manuals" id="manuals" aria-labelledby="staff-manuals-title">
+<h2 id="staff-manuals-title">Manuals</h2>
+<div class="manual-card">
+  <h3>Staff manual</h3>
+  <div class="manual-card-actions">
+    <a href="manuals/room-locator-staff-manual-v2.pdf" target="_blank" rel="noopener" aria-label="Read staff manual PDF (opens in a new tab)">Read PDF <span>40 pages</span></a>
+    <a href="manuals/room-locator-staff-manual-v2-print.pdf" download aria-label="Download staff booklet PDF">Print booklet <span>10 sheets</span></a>
+  </div>
+</div>
+<div class="manual-card">
+  <h3>Student guide</h3>
+  <div class="manual-card-actions">
+    <a href="manuals/room-locator-guide-v2.pdf" target="_blank" rel="noopener" aria-label="Read student guide PDF (opens in a new tab)">Read PDF <span>16 pages</span></a>
+    <a href="manuals/room-locator-guide-v2-print.pdf" download aria-label="Download student booklet PDF">Print booklet <span>4 sheets</span></a>
+  </div>
+</div>
+<details class="staff-print-settings"><summary>Booklet printing instructions</summary>
+<ul class="print-steps">
+<li>Letter paper</li>
+<li>Two-sided, flip on long edge (most printers do this by default)</li>
+<li>Actual size or 100%, not "Fit to page"</li>
+<li>Booklet mode off: the file is already in booklet order</li>
+<li>Colour or black and white, either works</li>
+</ul>
+<p class="tool-note">On a CMU campus printer (printing.andrew.cmu.edu) these are already the defaults, so upload the file and print. If the backs come out upside down on another printer, print again with flip on short edge.</p>
+<p class="tool-note"><strong>Then</strong> keep the sheets in the order they come out, fold the stack in half with the cover outside, and staple on the three small marks along the fold.</p>
+</details>
+</section>
 <details class="staff-group" id="g-records"><summary>Records</summary>
 <details class="staff-fold" id="notfound"><summary>Not seen in the last audit</summary>
 <p class="tool-note">Things listed on a unit that was audited at the console, that nobody scanned. Most are simply checked out, so this is a list to glance at, not a to-do list. They keep their shelf. Each one comes off by itself when it's scanned at the console, or when you say where it is.</p>
@@ -355,29 +396,7 @@
 </details>
 </details>
 </details>
-<details class="staff-group" id="g-help"><summary>Manuals and help</summary>
-<details class="staff-fold" id="manuals"><summary>Manuals</summary>
-<p class="tool-note">Everything the Room Locator does, for staff and for students. <span class="manual-version">Version 2</span></p>
-<ul class="manual-links">
-<li><a href="manuals/room-locator-staff-manual-v2.pdf" target="_blank" rel="noopener">Staff manual</a> <span class="tool-note">40 pages, to read on a screen</span></li>
-<li><a href="manuals/room-locator-guide-v2.pdf" target="_blank" rel="noopener">Guide for students</a> <span class="tool-note">16 pages, to read on a screen</span></li>
-</ul>
-<h2>Print the manuals</h2>
-<ul class="manual-links">
-<li><a href="manuals/room-locator-staff-manual-v2-print.pdf" download>Staff manual, ready to print</a> <span class="tool-note">10 sheets of paper</span></li>
-<li><a href="manuals/room-locator-guide-v2-print.pdf" download>Guide, ready to print</a> <span class="tool-note">4 sheets of paper</span></li>
-</ul>
-<p class="tool-note"><strong>Printer settings</strong>, on any printer:</p>
-<ul class="print-steps">
-<li>Letter paper</li>
-<li>Two-sided, flip on long edge (most printers do this by default)</li>
-<li>Actual size or 100%, not "Fit to page"</li>
-<li>Booklet mode off: the file is already in booklet order</li>
-<li>Colour or black and white, either works</li>
-</ul>
-<p class="tool-note">On a CMU campus printer (printing.andrew.cmu.edu) these are already the defaults, so upload the file and print. If the backs come out upside down on another printer, print again with flip on short edge.</p>
-<p class="tool-note"><strong>Then</strong> keep the sheets in the order they come out, fold the stack in half with the cover outside, and staple on the three small marks along the fold.</p>
-</details>
+<details class="staff-group" id="g-help"><summary>Help and maintenance</summary>
 <details class="staff-fold" id="help"><summary>Help</summary>
 <ul>
 <li>The console PIN starts as 1234. To change it on the console: press Down past the last picture on Home, press Select, then choose Change staff PIN.</li>
@@ -390,10 +409,11 @@
 
 <details class="sync-paste"><summary>Sync with a laptop instead of a camera</summary><label>Paste the console's change list (type @MOVES in the Serial Monitor)<textarea id="sync-paste" rows="5"></textarea></label><button type="button" id="sync-use-paste" class="button-secondary">Use the pasted list</button></details>
 <p><a href="data.json" download>Download a copy of the item list</a> · <a href="room.json" download>Download a copy of the room map</a></p>
-<p><a href="STAFF-GUIDE.md">Full maintenance instructions ↗</a></p>
+<p><a href="https://github.com/OliveDevs/room-locator/blob/main/STAFF-GUIDE.md">Full maintenance instructions ↗</a></p>
 <details class="sync-paste danger-zone manager-only" hidden><summary>Only after Start over on the console</summary><p class="tool-note">This wipes the website back to its starting point (the Nov 16 setup, or the console's last tidy-up if it has made room since): every move, count, new item, photo and description added since then, and every change waiting for the console. It can't be undone. Only use it right after Start over on the console, so the two match.</p><label>Type START OVER to unlock it<input id="web-reset-word" autocomplete="off" spellcheck="false"></label><button type="button" id="web-reset" class="button-secondary" disabled>Put the website back to the Nov 16 setup</button></details>
 </details>
 </details>
+</aside>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -401,4 +421,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=room-5"></script>
-<script src="staff.js?v=lights-3" defer></script><script src="lights.js?v=lights-3" defer></script></body></html>
+<script src="staff.js?v=workspace-1" defer></script><script src="lights.js?v=lights-3" defer></script></body></html>

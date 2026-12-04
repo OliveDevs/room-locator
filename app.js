@@ -4,7 +4,7 @@ const search = query => 'https://www.google.com/search?q=' + encodeURIComponent(
 let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS=[];
 const MODEL_CHOICES={
   'Scarlett 2i2 Audio Interface':{hint:'The generation is printed on the device or can be identified by the front panel and serial number.',options:[['1st generation','https://downloads.focusrite.com/focusrite/scarlett-1st-gen/scarlett-2i2-1st-gen'],['2nd generation','https://downloads.focusrite.com/focusrite/scarlett-2nd-gen/scarlett-2i2-2nd-gen'],['3rd generation','https://downloads.focusrite.com/focusrite/scarlett-3rd-gen/scarlett-2i2-3rd-gen'],['4th generation','https://userguides.focusrite.com/hc/en-gb/sections/19640363031570-Scarlett-2i2-4th-Gen-User-Guide']]},
-  'Audio Mixer ProFX16':{hint:'Look for ProFX16v2 or ProFX16v3 on the mixer label.',options:[['ProFX16v2 (video walkthrough)','https://www.youtube.com/watch?v=AdtaAadMUl4'],['ProFX16v3','https://mackie.com/en/products/accessories/ProFX16v3.html']]},
+  'Audio Mixer ProFX16':{hint:'Look for ProFX16v2 or ProFX16v3 on the mixer label.',options:[['ProFX16v2 (PDF)','https://r2.gear4music.com/media/33/332314/download_332314.pdf'],['ProFX16v3 (PDF)','https://mackie.com/img/file_resources/ProFXv3_Series_OM2024July.pdf']]},
   'Fostex 6301 Powered Speakers':{hint:'Look at the rear label for the complete suffix, such as 6301N. Different suffixes have different inputs.',options:[['6301N series','https://www.fostex.jp/cms/wp-content/uploads/6301N_Manual_EN72-1.pdf'],['Another 6301 version','https://www.fostex.jp/en/support/manual/']]},
   'Alesis Multimix4 4-Channel Mixer':{hint:'Use this guide only if the faceplate says MultiMix 4 USB FX.',options:[['MultiMix 4 USB FX','https://www.alesis.com/products/view/multimix-4-usb-fx']]}
 };
@@ -305,16 +305,16 @@ const MAKER_SUPPORT=[['Canon','Canon','https://www.usa.canon.com/support'],['Son
 ['Cricut','Cricut','https://help.cricut.com/hc/en-us'],['Zoom','Zoom','https://zoomcorp.com/en/us/support/'],
 ['Panasonic','Panasonic','https://na.panasonic.com/us/support'],['Oculus|Meta Quest','Meta','https://www.meta.com/help/quest/'],
 ['AKAI','Akai Professional','https://www.akaipro.com/support'],['Epson','Epson','https://epson.com/Support/sl/s'],
-['DeWalt','DeWalt','https://www.dewalt.com/support'],['Vive|HTC','HTC Vive','https://www.vive.com/us/support/'],
+['DeWalt','DeWalt','https://www.dewalt.com/en-us/support'],['Vive|HTC','HTC Vive','https://www.vive.com/us/support/'],
 ['Shure','Shure','https://www.shure.com/en-US/support'],['Singer','Singer','https://www.singer.com/support'],
-['Sennheiser','Sennheiser','https://www.sennheiser.com/en-us/support'],['Tascam','Tascam','https://tascam.com/us/support/'],
-['M-Audio','M-Audio','https://m-audio.com/support'],['Beyerdynamic','beyerdynamic','https://www.beyerdynamic.com/service.html'],
+['Sennheiser','Sennheiser','https://www.sennheiser.com/en-us/support'],['Tascam','Tascam','https://www.tascam.eu/en/downloads'],
+['M-Audio','M-Audio','https://m-audio.com/support'],['Beyerdynamic','beyerdynamic','https://north-america.beyerdynamic.com/downloads'],
 ['Korg','Korg','https://www.korg.com/us/support/'],['Alesis','Alesis','https://www.alesis.com/support'],
-['Bose','Bose','https://www.bose.com/support'],['Apple','Apple','https://support.apple.com/manuals'],
+['Bose','Bose','https://www.bose.com/support'],['Apple','Apple','https://support.apple.com/en-us/docs'],
 ['Logitech','Logitech','https://support.logi.com/'],['Optoma','Optoma','https://www.optoma.com/us/support/'],
-['DJI','DJI','https://www.dji.com/support'],['Brother','Brother','https://support.brother.com/'],
+['DJI','DJI','https://www.dji.com/support'],['Brother','Brother','https://www.brother-usa.com/support'],
 ['Manfrotto','Manfrotto','https://www.manfrotto.com/'],['Rode|R\u00f8de','RODE','https://help.rode.com/hc/en-us'],
-['Novation','Novation','https://novationmusic.com/support'],['Focusrite','Focusrite','https://support.focusrite.com/'],
+['Novation','Novation','https://downloads.novationmusic.com/novation'],['Focusrite','Focusrite','https://support.focusrite.com/'],
 ['Elgato|Stream Deck','Elgato','https://help.elgato.com/']];
 function makerSupport(name){for(const [pat,label,url] of MAKER_SUPPORT){if(new RegExp('\\b('+pat+')\\b','i').test(name))return [label,url]}return null}
 function manualHtml(k,manual){
@@ -430,7 +430,7 @@ function itemView(k,fromConsole){
   if(k.in&&k.h){const loc=app.querySelector('.item-summary .location');if(loc){loc.insertAdjacentHTML('afterend','<div class="item-code" id="item-code"><div class="kit-qr"></div><p><strong>Light its shelf in Lending.</strong> Hold this up to the scanner on the console and its shelf lights up on the model.</p></div>');showItemCode(k)}}
   {const pose=itemPose(k),first=document.querySelector('.guide-stack .guide-section');if(pose&&first)first.insertAdjacentHTML('afterbegin',pup(pose,'pup-item'))}
   const modelChoice=document.getElementById('model-choice');
-  if(modelChoice)modelChoice.addEventListener('change',()=>{const result=document.getElementById('model-result'),selected=MODEL_CHOICES[k.n].options[Number(modelChoice.value)];result.innerHTML=modelChoice.value===''?'If none matches, ask staff for the model number before using a manual.':external('Open '+selected[0]+' maker guide',selected[1]);});
+  if(modelChoice)modelChoice.addEventListener('change',()=>{const result=document.getElementById('model-result'),selected=MODEL_CHOICES[k.n].options[Number(modelChoice.value)];result.innerHTML=modelChoice.value===''?'If none matches, ask staff for the model number before using a manual.':external('Open '+selected[0]+' guide',selected[1]);});
   const modelNumber=document.getElementById('model-number');
   if(modelNumber)modelNumber.addEventListener('input',()=>{const term=modelNumber.value.trim();document.getElementById('manual-search').href=search(term?term+' official manual':k.n+' manufacturer manual')});
   const img=app.querySelector('.item-photo img');

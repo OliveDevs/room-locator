@@ -263,8 +263,14 @@ const drawRole = () => {
 };
 addEventListener('rl-key-changed', drawRole); setTimeout(drawRole, 0);
 // the Manuals link at the top opens that section
-const showManuals = () => { const id = { '#manuals': 'manuals', '#log': 'log' }[location.hash]; if (id) { openFold($(id)); $(id).scrollIntoView({ block: 'start' }); } };   // (the header links to Change history and Manuals)
-addEventListener('hashchange', showManuals); setTimeout(showManuals, 0);
+const showStaffSection = () => {
+  const section = $({ '#manuals': 'manuals', '#log': 'log' }[location.hash]);
+  if (!section) return;
+  if (section.matches('details')) openFold(section);
+  section.scrollIntoView({ block: 'start' });
+};
+addEventListener('hashchange', showStaffSection);
+setTimeout(showStaffSection, 0);
 const showOwner = () => { if (location.hash === '#owner' && keep.get('rl-key') && isManager()) { $('owner-box').hidden = false; $('device').hidden = false; openFold($('device')); $('owner-box').scrollIntoView({ block: 'center' }); } };
 addEventListener('hashchange', showOwner); setTimeout(showOwner, 800);
 $('owner-save').addEventListener('click', async e => {
@@ -348,9 +354,33 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   tabs.forEach(t => $('tab-' + t).addEventListener('click', () => {
     if ($('tab-' + t).getAttribute('aria-selected') === 'false' && playTimer) stopPlay(false);
     if (t !== 'sync' && stream) stopCamera();
-    tabs.forEach(o => { $('tab-' + o).setAttribute('aria-selected', o === t); $('tool-' + o).hidden = o !== t; });
+    for (const tool of tabs) {
+      const tab = $('tab-' + tool);
+      tab.setAttribute('aria-selected', tool === t);
+      tab.tabIndex = tool === t ? 0 : -1;
+      $('tool-' + tool).hidden = tool !== t;
+    }
     $('code-out').hidden = !made.length || t === 'sync'; status.textContent = '';
   }));
+  document.querySelector('.tool-tabs').addEventListener('keydown', event => {
+    const visibleTabs = tabs.map(tool => $('tab-' + tool)).filter(tab => !tab.hidden);
+    const current = visibleTabs.indexOf(event.target);
+    if (current < 0) return;
+
+    const last = visibleTabs.length - 1;
+    const nextIndex = {
+      ArrowLeft: current === 0 ? last : current - 1,
+      ArrowRight: current === last ? 0 : current + 1,
+      Home: 0,
+      End: last
+    }[event.key];
+    if (nextIndex === undefined) return;
+
+    event.preventDefault();
+    const nextTab = visibleTabs[nextIndex];
+    nextTab.click();
+    nextTab.focus();
+  });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
   const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit kits'], ['sync', 'Sync website'], ['undo', 'Undo changes waiting for the console']];
