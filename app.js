@@ -513,6 +513,76 @@ function listing(category='',type=''){
     dark:'light led',bright:'light led',lamp:'light led',glow:'light tube stick',colour:'rgb gel light',color:'rgb gel light',
     sew:'sewing',hem:'sewing hemmer foot',stitch:'sewing',clothes:'sewing iron steamer',costume:'sewing',wrinkle:'iron steamer',crease:'iron steamer',button:'buttonhole button',zipper:'zipper',sticker:'cricut',vinyl:'cricut',shirt:'cricut iron sewing',knit:'crochet',yarn:'crochet',
     game:'vr quest headset',vr:'headset quest vive rift',carry:'wagon',move:'wagon',heavy:'wagon',memory:'sd card',storage:'sd card usb',disc:'dvd bluray',cd:'dvd drive',tape:'measuring'};
+  // Projects people ask for, and what Lending has for each, best first. A query that names a project gets this list
+  // instead of the loose word match, so "hang a poster" brings levels and hammers, not a cassette tape player.
+  // Triggers are word starts with a weight (2 = names the project, 1 = a hint); "a b" is a phrase. Picks are
+  // "Category|Type" or ~a pattern on the item's name.
+  const PROJECTS=[
+    {kit:'interview',t:{interview:2,podcast:3,voiceover:3,'voice over':3,narrat:2,audiobook:3,record:1,talk:1,voice:1},
+      pick:['Audio|Field Recorders','~Lavalier','~Shotgun','Audio|Microphones','Audio|Interfaces','Audio|Headphones','Audio|Stands','Audio|Sound Blankets','~XLR Cable']},
+    {kit:'video',t:{film:2,video:2,movie:2,documentar:2,youtube:2,vlog:2,camcorder:2,shoot:1,scene:1,cinema:2},
+      pick:['Photo & Video|Camcorders','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','~VideoMic|Shotgun|Wireless PRO|Lavalier','~Boompole','Photo & Video|Tripods','Photo & Video|Gimbals','Lighting|Lights','Lighting|Light Sticks','Cables & More|SD Cards']},
+    {kit:'phone',t:{phone:2,tiktok:3,reel:2,selfie:3,iphone:2,vlog:1},
+      pick:['~Phone Gimbal|Phone Tripod Mount|GorillaPod 1K|Compact Action Tripod','~Ring Light','~Wireless PRO|Lavalier','Lighting|Light Sticks']},
+    {kit:'photo',t:{photo:2,portrait:3,headshot:3,'product shot':3,picture:2,camera:1,shoot:1,lens:1},
+      pick:['Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','Photo & Video|Lenses','Lighting|Lights','Lighting|Light Sticks','~Reflector','~Backdrop','Photo & Video|Tripods','~Lighting Gel','Cables & More|SD Cards']},
+    {t:{timelapse:3,'time lapse':3,hyperlapse:3},pick:['Photo & Video|Tripods','~Camera Slider','~GoPro','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras']},
+    {kit:'stopmotion',t:{'stop motion':4,stopmotion:4,claymation:4,animat:2,dragonframe:4},
+      pick:['~DragonFrame','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','Photo & Video|Tripods','Lighting|Lights','Lighting|Light Sticks']},
+    {t:{'green screen':4,greenscreen:4,backdrop:3,background:1,chroma:3},pick:['~Backdrop','Lighting|Lights','Lighting|Stands','~Reflector','Lighting|Light Sticks']},
+    {kit:'present',t:{present:2,slide:2,powerpoint:3,keynote:3,lecture:2,'movie night':4,screening:3,projector:3,pitch:2,talk:1,'give a talk':3},
+      pick:['Lighting|Projectors','Lighting|Projector Screens','Cables & More|HDMI Cables','~USB C to HDMI|Mini-DisplayPort to HDMI|DisplayPort to HDMI|Dongle','Cables & More|HDMI Adapters','Cables & More|Laser Pointers','~PartyBox|Bose|Computer Speaker','Cables & More|Extension Cords']},
+    {kit:'projection',t:{'projection mapping':4,'project onto':4,projection:2,mapping:2,installation:2},
+      pick:['Lighting|Projectors','Lighting|Projector Screens','Cables & More|HDMI Cables','Cables & More|HDMI Adapters','~USB C to HDMI|Mini-DisplayPort to HDMI|Dongle','Computing|Laptops']},
+    {kit:'event',t:{event:2,party:2,concert:2,announce:2,'open mic':4,perform:2,gig:2,pa:3,speech:2,loud:2,outdoor:1,dj:3,dance:1},
+      pick:['~Bose|PartyBox|BX8','Audio|Mixers','~SM58|Handheld|CAD 22|Beyerdynamic|Studio Wireless|Dual-Channel Wireless','Audio|Stands','~PA Speaker Stand','~XLR Cable','Cables & More|Power Strips','Cables & More|Extension Cords']},
+    {t:{dj:4,turntabl:3,'beat match':4},pick:['Audio|MIDI Controllers','Audio|Mixers','Audio|Headphones','~Bose|PartyBox|BX8','Cables & More|Audio Cables']},
+    {kit:'music',t:{music:2,song:2,beat:2,produc:2,'record music':4,sing:2,vocal:2,rap:2,album:2,mix:1,ableton:3},
+      pick:['Audio|Interfaces','Audio|MIDI Controllers','Audio|Instruments','Audio|Microphones','Audio|Headphones','~JBL|Fostex','Cables & More|MIDI Cables','~Desktop Microphone Stand|Mic Stand']},
+    {kit:'synth',t:{synth:3,midi:3,keyboard:1,electronic:2,drum:2,'drum pad':3},pick:['Audio|MIDI Controllers','Audio|Instruments','Audio|Interfaces','Cables & More|MIDI Cables','Audio|Headphones']},
+    {kit:'band',t:{band:3,guitar:3,cello:3,instrument:2,ensemble:3,'live music':4,rehears:2},
+      pick:['Audio|Mixers','~Stage Box','~DPA','Audio|Microphones','Audio|Interfaces','~Guitar Cable','~XLR Cable','Audio|Stands','Audio|Headphones']},
+    {kit:'stream',t:{stream:3,livestream:3,twitch:3,zoom:2,meeting:2,webinar:3,'video call':4,call:1,webcam:3,obs:3},
+      pick:['Computing|Webcams','~Stream Deck','~Desktop Microphone Stand|Studio Wireless|Yeti','Audio|Interfaces','~Ring Light','Lighting|Light Sticks','Audio|Headphones']},
+    {kit:'vr',t:{vr:3,'virtual reality':4,headset:2,quest:3,oculus:3,vive:3,game:2,unity:2,'mixed reality':4,ar:2,metaverse:3},
+      pick:['Virtual Reality|VR Headsets','Virtual Reality|Other','Virtual Reality|VR Accessories','Computing|Laptops','~Augmented Reality']},
+    {t:{'3d scan':4,scan:2,depth:3,'motion capture':4,mocap:4,'hand tracking':4,track:1,kinect:3,gesture:3,'body tracking':4,capture:1,motion:1},
+      pick:['~RealSense','~Kinect','~Leap','~Vive Tracker','Computing|Laptops']},
+    {kit:'action',t:{'360':4,gopro:3,action:2,sport:2,bike:2,helmet:2,skate:2,underwater:2,pov:3},pick:['Photo & Video|360 Cameras','~GoPro','~Feiyu','~Compact Action Tripod','~GorillaPod']},
+    {kit:'colour-light',t:{dmx:4,'stage light':4,mood:2,ambient:2,'light up':2,rgb:3,colour:1,color:1,gel:2,glow:2,theat:2,lighting:2},
+      pick:['Lighting|DMX Lighting Control','Lighting|Light Sticks','Lighting|Lights','~Lighting Gel','Lighting|Stands']},
+    {kit:'sew',t:{sew:3,costume:3,cloth:2,hem:3,alter:2,dress:2,quilt:3,embroider:3,fabric:2,stitch:3,zipper:3,button:1,tailor:3,cosplay:3},
+      pick:['Soft Tech|Sewing Machines','Soft Tech|Sewing Accessories','Soft Tech|Irons','Soft Tech|Steamers','~SteamWave']},
+    {kit:'press',t:{iron:3,wrinkl:3,crease:3,steam:3,press:2},pick:['Soft Tech|Irons','Soft Tech|Steamers','~SteamWave']},
+    {kit:'cricut',t:{cricut:4,vinyl:3,sticker:3,decal:3,'heat transfer':3,'cut paper':4,papercraft:3,stencil:3,'t-shirt':2,shirt:1},pick:['Soft Tech|Cricut Machines','Soft Tech|Cricut Accessories','Soft Tech|Irons']},
+    {kit:'build',t:{build:2,hang:3,poster:3,frame:2,shelf:2,shelv:2,furnitur:3,assembl:3,mount:2,drill:3,screw:3,nail:3,wall:2,level:2,straight:2,wood:2,bolt:2},
+      pick:['Shop & Tools|Drills','Shop & Tools|Impact Drivers','Shop & Tools|Screwdrivers','Shop & Tools|Hammers','Shop & Tools|Levels','Shop & Tools|Measuring Tapes','Shop & Tools|Hand Tools','Shop & Tools|Socket Sets','~DCB107']},
+    {kit:'small-parts',t:{model:2,prototyp:2,cardboard:3,glue:3,craft:2,sand:2,carv:3,engrav:3,foam:3,'small parts':4,trim:2,polish:2,cut:1,wood:1,diorama:3},
+      pick:['Shop & Tools|Rotary Tools','Shop & Tools|Rotary Tool Accessories','Shop & Tools|Glue Guns','Shop & Tools|Heat Guns','Shop & Tools|Digital Calipers','Shop & Tools|Hand Tools']},
+    {t:{robot:3,arduino:3,circuit:3,electronic:2,solder:3,'=wire':2,'=wiring':2,'heat shrink':4,breadboard:3,sensor:2,motor:2,battery:1,led:1,raspberry:3},
+      pick:['~Bench Power Supply','~Needle Nose|Diagonal Cutting|Linesman','Shop & Tools|Heat Guns','Shop & Tools|Digital Calipers','~USB A to USB B','~Rechargeable AA','Shop & Tools|Glue Guns'],
+      note:'No soldering irons are in Lending’s list; these help around an electronics build.'},
+    {t:{measur:3,length:2,width:2,size:2,dimension:3,caliper:3,distanc:2},pick:['Shop & Tools|Digital Calipers','Shop & Tools|Measuring Tapes','Shop & Tools|Levels']},
+    {t:{edit:3,editing:3,premiere:3,'final cut':4,photoshop:3,render:2,draw:2,illustrat:3,'digital art':4,design:1,laptop:2,computer:2},
+      pick:['Computing|Laptops','Computing|Monitors','Computing|Tablets','~iPad Pro|iPad Mini','Cables & More|SD Card Readers','~^Keyboard USB|^MOUSE','Audio|Headphones']},
+    {t:{'laser cut':4,lasercut:4,'laser engrav':4},pick:['Soft Tech|Cricut Machines','Soft Tech|Cricut Accessories'],
+      note:'Lending has no laser cutters; a Cricut cuts paper, vinyl and thin card.'},
+    {t:{carry:3,move:2,transport:3,haul:3,heavy:2,wagon:4},pick:['Cables & More|Wagons']},
+    {t:{dvd:4,'blu-ray':4,bluray:4,disc:3,'cd ':2},pick:['Photo & Video|DVD Players','~BluRay|DVD DRIVE','Lighting|Projectors']},
+    {t:{charg:3,power:2,outlet:3,battery:2,'extension cord':4,plug:2},pick:['Cables & More|Power Strips','Cables & More|Extension Cords','Cables & More|USB Power Supplies','Cables & More|Batteries','~DCB107']},
+    {t:{echo:3,soundproof:4,'sound proof':4,acoustic:3,quiet:2,booth:2},pick:['Audio|Sound Blankets','Audio|Headphones']},
+  ];
+  const projectsFor=(words)=>{
+    const text=' '+words.join(' ')+' ', keys=words.filter(w=>!FILLER.has(w)).map(stem);
+    const hit=(trig)=>trig.startsWith('=')?words.includes(trig.slice(1)):trig.includes(' ')?text.includes(' '+trig):trig.length<4?keys.includes(trig)||words.includes(trig):keys.some(k=>k.startsWith(trig))||words.some(w=>w.startsWith(trig));
+    const scored=PROJECTS.map(p=>[p,Object.entries(p.t).reduce((n,[trig,w])=>n+(hit(trig)?w:0),0)]).filter(x=>x[1]>=2);
+    const best=Math.max(0,...scored.map(x=>x[1]));
+    return scored.filter(x=>x[1]===best).map(x=>x[0])};
+  const pickItems=(pool,projects)=>{const out=[],seen=new Set();
+    for(const p of projects)for(const pick of p.pick){
+      const m=pick.startsWith('~')?(re=>pool.filter(k=>re.test(k.n)))(new RegExp(pick.slice(1),'i')):(([c,t])=>pool.filter(k=>k.c===c&&k.t===t))(pick.split('|'));
+      for(const k of m)if(!seen.has(k)){seen.add(k);out.push(k)}}
+    return out};
   const selfs=new Map(),useWords=new Map(), wordsOf=k=>{if(!useWords.has(k.h||k.n))useWords.set(k.h||k.n,[...new Set((useHay(k)+' '+k.n.toLowerCase()).split(/[^a-z0-9]+/).filter(Boolean))]);return useWords.get(k.h||k.n)};
   const keysOf=words=>words.filter(w=>!FILLER.has(w)).map(stem).filter(w=>w.length>1);
   const has=(tokens,w)=>w.length<4?tokens.includes(w):tokens.some(t=>t.startsWith(w));       // whole words only: "phone" is not in "microphone"
@@ -571,7 +641,8 @@ function listing(category='',type=''){
     if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
     let rows=pool, said='';
-    if(words.length&&mode==='use'){rows=byUse(pool,words);said=rows.length?rows.length+' things good for that':''}
+    let projects=[];
+    if(words.length&&mode==='use'){projects=projectsFor(words);rows=projects.length?pickItems(pool,projects):byUse(pool,words);said=rows.length?rows.length+(rows.length===1?' thing':' things')+' good for that':'';const note=projects.find(p=>p.note);if(note&&rows.length)said+='. '+note.note}
     else if(words.length){
       // each word scores by where it lands: the kind of thing it is ("Microphones" for "mic") beats a word in the name,
       // which beats a part of a word ("microSD"). Plurals count as the same word, and a few everyday names map to Lending's.
@@ -590,7 +661,8 @@ function listing(category='',type=''){
     matches = rows; drawPage(true);
     clear.hidden = !(q.value || c.value || type);
     document.getElementById('count').textContent = rows.length === 1 ? '1 matching item' : rows.length + ' matching items';
-    const kits=words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
+    const projectKits=projects.filter(p=>p.kit).map(p=>KITS.find(x=>x.id===p.kit)).filter(Boolean);
+    const kits=projects.length?projectKits.slice(0,2):words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
     document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A kit for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
     if(said)document.getElementById('count').textContent=said;
     else if(words.length&&mode==='use'&&!rows.length)document.getElementById('count').textContent=kits.length?'':'Nothing matched. Try other words for what you want to do.';
