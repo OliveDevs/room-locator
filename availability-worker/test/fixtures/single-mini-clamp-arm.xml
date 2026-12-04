@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/">
+  <version>1.2</version>
+  <numberOfRecords>1</numberOfRecords>
+  <records>
+    <record>
+      <recordSchema>marcxml</recordSchema>
+      <recordPacking>xml</recordPacking>
+      <recordData>
+        <record xmlns="http://www.loc.gov/MARC21/slim">
+          <leader>01012     2200241   4500</leader>
+          <controlfield tag="001">991020226786304436</controlfield>
+          <controlfield tag="005">20251220130927.0</controlfield>
+          <controlfield tag="008">240812nuuuuuuuuxx nnn|||||||| 00|r|und|d</controlfield>
+          <datafield ind1=" " ind2=" " tag="035">
+            <subfield code="a">(IDeATe)07274350</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="040">
+            <subfield code="a">PMC</subfield>
+            <subfield code="b">eng</subfield>
+            <subfield code="e">rda</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="100">
+            <subfield code="a">IDeATe</subfield>
+          </datafield>
+          <datafield ind1="0" ind2="0" tag="245">
+            <subfield code="a">Mini Clamp Arm /</subfield>
+            <subfield code="c">Digital Juice.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2="3" tag="264">
+            <subfield code="b">Digital Juice</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="336">
+            <subfield code="a">three-dimensional form</subfield>
+            <subfield code="b">tdf</subfield>
+            <subfield code="2">rdacontent</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="337">
+            <subfield code="a">unmediated</subfield>
+            <subfield code="b">n</subfield>
+            <subfield code="2">rdamedia</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="338">
+            <subfield code="a">object</subfield>
+            <subfield code="b">nr</subfield>
+            <subfield code="2">rdacarrier</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="380">
+            <subfield code="a">Photo &amp; Video</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="500">
+            <subfield code="a">11-inch articulating arm and mini clamp.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="500">
+            <subfield code="a">Universal 1/4-20 screw connector on pivoting end joint Central Lock to locks all 3 joints simultaneously Mini Clamp: 1/4"-20 and 3/8" female sockets. Ideal for use with any accessories Holds accessories up to 5lbs.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="506">
+            <subfield code="a">Availability: In Service</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="653">
+            <subfield code="a">Accessories</subfield>
+          </datafield>
+          <datafield ind1="4" ind2="2" tag="956">
+            <subfield code="u">https://resources.ideate.cmu.edu/lending-images/miniClampArm.png</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="999">
+            <subfield code="a">A-2 (Camera)</subfield>
+            <subfield code="e">1</subfield>
+            <subfield code="f">Lend</subfield>
+            <subfield code="i">MINI CLAMP ARM 04</subfield>
+            <subfield code="l">IDeATe</subfield>
+            <subfield code="m">Lending Office - HL A29</subfield>
+            <subfield code="p">25</subfield>
+            <subfield code="t">Equipment</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="AVA">
+            <subfield code="0">991020226786304436</subfield>
+            <subfield code="8">22406710610004436</subfield>
+            <subfield code="a">01CMU_INST</subfield>
+            <subfield code="b">IDeATe</subfield>
+            <subfield code="c">Lending Desk - Hunt A29</subfield>
+            <subfield code="d">Mini Clamp Arm</subfield>
+            <subfield code="e">available</subfield>
+            <subfield code="f">5</subfield>
+            <subfield code="g">0</subfield>
+            <subfield code="j">BASEMENT</subfield>
+            <subfield code="k">0</subfield>
+            <subfield code="p">1</subfield>
+            <subfield code="q">IDeATe</subfield>
+          </datafield>
+        </record>
+      </recordData>
+      <recordIdentifier>991020226786304436</recordIdentifier>
+      <recordPosition>1</recordPosition>
+    </record>
+  </records>
+  <extraResponseData xmlns:xb="http://www.exlibris.com/repository/search/xmlbeans/">
+    <xb:exact>true</xb:exact>
+    <xb:responseDate>2026-12-04T01:31:36-0500</xb:responseDate>
+  </extraResponseData>
+</searchRetrieveResponse>

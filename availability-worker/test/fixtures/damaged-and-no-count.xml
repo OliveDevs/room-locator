@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/">
+  <version>1.2</version>
+  <numberOfRecords>2</numberOfRecords>
+  <records>
+    <record>
+      <recordSchema>marcxml</recordSchema>
+      <recordPacking>xml</recordPacking>
+      <recordData>
+        <record xmlns="http://www.loc.gov/MARC21/slim">
+          <leader>00760     2200241   4500</leader>
+          <controlfield tag="001">991020226936204436</controlfield>
+          <controlfield tag="005">20251220133655.0</controlfield>
+          <controlfield tag="008">240812nuuuuuuuuxx nnn|||||||| 00|r|und|d</controlfield>
+          <datafield ind1=" " ind2=" " tag="035">
+            <subfield code="a">(IDeATe)08619016</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="040">
+            <subfield code="a">PMC</subfield>
+            <subfield code="b">eng</subfield>
+            <subfield code="e">rda</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="100">
+            <subfield code="a">IDeATe</subfield>
+          </datafield>
+          <datafield ind1="0" ind2="0" tag="245">
+            <subfield code="a">Heat Gun Type 1 /</subfield>
+            <subfield code="c">Generic.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2="3" tag="264">
+            <subfield code="b">Generic</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="336">
+            <subfield code="a">three-dimensional form</subfield>
+            <subfield code="b">tdf</subfield>
+            <subfield code="2">rdacontent</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="337">
+            <subfield code="a">unmediated</subfield>
+            <subfield code="b">n</subfield>
+            <subfield code="2">rdamedia</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="338">
+            <subfield code="a">object</subfield>
+            <subfield code="b">nr</subfield>
+            <subfield code="2">rdacarrier</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="380">
+            <subfield code="a">Shop &amp; Tools</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="500">
+            <subfield code="a">Heat Gun.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="500">
+            <subfield code="a">Hot air gun.  Model ZD-509.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="506">
+            <subfield code="a">Availability: In Service</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="653">
+            <subfield code="a">Heat Guns</subfield>
+          </datafield>
+          <datafield ind1="4" ind2="2" tag="956">
+            <subfield code="u">https://resources.ideate.cmu.edu/lending-images/HeatGun.png</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="999">
+            <subfield code="a">D-2</subfield>
+            <subfield code="e">1</subfield>
+            <subfield code="f">Lend</subfield>
+            <subfield code="i">HEAT GUN 01</subfield>
+            <subfield code="l">IDeATe</subfield>
+            <subfield code="m">Lending Office - HL A29</subfield>
+            <subfield code="p">20</subfield>
+            <subfield code="t">Equipment</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="AVA">
+            <subfield code="0">991020226936204436</subfield>
+            <subfield code="8">22406696740004436</subfield>
+            <subfield code="a">01CMU_INST</subfield>
+            <subfield code="b">IDeATe</subfield>
+            <subfield code="c">Lending Desk - Hunt A29</subfield>
+            <subfield code="d">Heat Gun Type 1</subfield>
+            <subfield code="e">check_holdings</subfield>
+            <subfield code="j">BASEMENT</subfield>
+            <subfield code="k">0</subfield>
+            <subfield code="p">1</subfield>
+            <subfield code="q">IDeATe</subfield>
+          </datafield>
+        </record>
+      </recordData>
+      <recordIdentifier>991020226936204436</recordIdentifier>
+      <recordPosition>1</recordPosition>
+    </record>
+    <record>
+      <recordSchema>marcxml</recordSchema>
+      <recordPacking>xml</recordPacking>
+      <recordData>
+        <record xmlns="http://www.loc.gov/MARC21/slim">
+          <leader>00896     2200241   4500</leader>
+          <controlfield tag="001">991020226779804436</controlfield>
+          <controlfield tag="005">20251220132921.0</controlfield>
+          <controlfield tag="008">240812nuuuuuuuuxx nnn|||||||| 00|r|und|d</controlfield>
+          <datafield ind1=" " ind2=" " tag="035">
+            <subfield code="a">(IDeATe)07261027</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="040">
+            <subfield code="a">PMC</subfield>
+            <subfield code="b">eng</subfield>
+            <subfield code="e">rda</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="100">
+            <subfield code="a">IDeATe</subfield>
+          </datafield>
+          <datafield ind1="0" ind2="0" tag="245">
+            <subfield code="a">Sony A6000 Camera /</subfield>
+            <subfield code="c">Sony.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2="3" tag="264">
+            <subfield code="b">Sony</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="336">
+            <subfield code="a">three-dimensional form</subfield>
+            <subfield code="b">tdf</subfield>
+            <subfield code="2">rdacontent</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="337">
+            <subfield code="a">unmediated</subfield>
+            <subfield code="b">n</subfield>
+            <subfield code="2">rdamedia</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="338">
+            <subfield code="a">object</subfield>
+            <subfield code="b">nr</subfield>
+            <subfield code="2">rdacarrier</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="380">
+            <subfield code="a">Photo &amp; Video</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="500">
+            <subfield code="a">mirrorless digital camera 24.3MP APS-C-sized Exmor APS HD CMOS sensor Takes still images and full HD movies.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="500">
+            <subfield code="a">Sony A6000.</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="506">
+            <subfield code="a">Availability: In Service</subfield>
+          </datafield>
+          <datafield ind1=" " ind2="0" tag="653">
+            <subfield code="a">Mirrorless Cameras</subfield>
+          </datafield>
+          <datafield ind1="4" ind2="2" tag="956">
+            <subfield code="u">https://resources.ideate.cmu.edu/lending-images/SonyA6000camera.png</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="999">
+            <subfield code="a">A-3 (Camera)</subfield>
+            <subfield code="b">Camera Body Only</subfield>
+            <subfield code="d">43344</subfield>
+            <subfield code="e">15</subfield>
+            <subfield code="f">Lend</subfield>
+            <subfield code="i">SONY CAMERA 04</subfield>
+            <subfield code="l">IDeATe</subfield>
+            <subfield code="m">Lending Office - HL A29</subfield>
+            <subfield code="p">550</subfield>
+            <subfield code="t">Equipment</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="AVA">
+            <subfield code="0">991020226779804436</subfield>
+            <subfield code="8">22406720950004436</subfield>
+            <subfield code="a">01CMU_INST</subfield>
+            <subfield code="b">IDeATe</subfield>
+            <subfield code="c">Lending Desk - Hunt A29</subfield>
+            <subfield code="d">Sony A6000 Camera</subfield>
+            <subfield code="e">available</subfield>
+            <subfield code="f">3</subfield>
+            <subfield code="g">0</subfield>
+            <subfield code="j">BASEMENT</subfield>
+            <subfield code="k">0</subfield>
+            <subfield code="p">1</subfield>
+            <subfield code="q">IDeATe</subfield>
+          </datafield>
+          <datafield ind1=" " ind2=" " tag="AVA">
+            <subfield code="0">991020226779804436</subfield>
+            <subfield code="a">01CMU_INST</subfield>
+            <subfield code="b">IDeATe</subfield>
+            <subfield code="c">DAMAGED</subfield>
+            <subfield code="d">Sony A6000 Camera</subfield>
+            <subfield code="e">available</subfield>
+            <subfield code="f">1</subfield>
+            <subfield code="g">0</subfield>
+            <subfield code="j">DAMAGED</subfield>
+            <subfield code="k">0</subfield>
+            <subfield code="p">2</subfield>
+            <subfield code="q">IDeATe</subfield>
+          </datafield>
+        </record>
+      </recordData>
+      <recordIdentifier>991020226779804436</recordIdentifier>
+      <recordPosition>2</recordPosition>
+    </record>
+  </records>
+  <extraResponseData xmlns:xb="http://www.exlibris.com/repository/search/xmlbeans/">
+    <xb:exact>true</xb:exact>
+    <xb:responseDate>2026-12-04T02:04:55-0500</xb:responseDate>
+  </extraResponseData>
+</searchRetrieveResponse>

@@ -1,0 +1,32 @@
+# Room Locator availability service. Deploy: see README.md in this folder.
+name = "room-locator-availability"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# Workers Caching: Cloudflare answers repeat requests from its cache (60 s, set by Cache-Control) without running
+# the Worker. Each deploy starts with an empty cache. Check after deploy: the second identical request has cf-cache-status: HIT.
+[cache]
+enabled = true
+
+[vars]
+# Pages allowed to call this from a browser (comma separated)
+ALLOWED_ORIGINS = "https://olivedevs.github.io,http://localhost:8000,http://127.0.0.1:8000"
+# Only record IDs listed in the site's own photo/catalog file are looked up. Remove to allow any CMU record ID.
+ALLOWLIST_URL = "https://olivedevs.github.io/room-locator/photos.json"
+
+# Per visitor: 60 lookups a minute
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "4436"
+simple = { limit = 60, period = 60 }
+
+# Optional: keeps the last good answers across restarts, for the "may be out of date" fallback.
+# Create it with `npx wrangler kv namespace create AVAIL_KV`, paste the id below and uncomment.
+# [[kv_namespaces]]
+# binding = "AVAIL_KV"
+# id = "PASTE_ID_HERE"
+
+# Optional: copy-by-copy status. Needs a read-only Alma "Bibs" API key from CMU Libraries:
+#   npx wrangler secret put ALMA_API_KEY
+# Never put the key in this file or in the website.

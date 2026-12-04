@@ -1,0 +1,9 @@
+{
+  "_note": "Shape of Alma's GET /bibs/{mms_id}/holdings/ALL/items answer, written from the Alma API documentation. NOT a real CMU response: no API key was available to fetch one.",
+  "item": [
+    { "item_data": { "pid": "1", "description": "", "base_status": { "value": "1", "desc": "Item in place" }, "process_type": { "value": "", "desc": null } } },
+    { "item_data": { "pid": "2", "description": "", "base_status": { "value": "0", "desc": "Item not in place" }, "process_type": { "value": "LOAN", "desc": "Loan" } } },
+    { "item_data": { "pid": "3", "description": "Kit B", "base_status": { "value": "0", "desc": "Item not in place" }, "process_type": { "value": "WORK_ORDER_DEPARTMENT", "desc": "In repair" } } }
+  ],
+  "total_record_count": 3
+}
