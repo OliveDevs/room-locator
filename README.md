@@ -11,9 +11,6 @@ This project was built with generative AI. Claude (Anthropic) wrote nearly all o
 What we did: designed how the system works (a scale map of the real Lending office, which item lives on which shelf, the lights, the console with its scanner, keyboard and buttons, and the staff features), built and wired all the hardware, tested every version, found what did not work, and asked for each change.
 
 The full disclosure, with example prompts and a note for every console version, is at the top of `firmware/RoomLocatorV5/RoomLocatorV5.ino`.
-
-On Nov 21, 2026 we asked for the AI notes to be taken out of the public code and its history. We undid that on Dec 3, 2026: this section, the disclosure in the console code, the credit lines in `dog.h` and `tools/mkdog.py`, and the site footer were put back. Older saved versions in the history still lack the notes, but the commit authors and co-authors were never changed.
-
 ## Room Locator manuals
 
 | Audience | Read on screen | Print as a booklet |
