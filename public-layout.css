@@ -194,3 +194,14 @@
 .public-site .kit-piece .mini-shelf.lit { height: auto; }
 
 .public-site .location .avail-link { color: inherit; font-weight: 700; white-space: nowrap; }
+
+/* Dark mode: the public site's header and footer stay the same navy as in light mode. (Only the staff page keeps the
+   red header in dark mode; item pages still wear their category colour.) */
+:root:not([data-theme=light]) body.public-site:not(.in-cat) .site-header,
+:root:not([data-theme=light]) body.public-site .site-footer {
+  background: var(--catalog-hero);
+}
+:root:not([data-theme=light]) body.public-site:not(.in-cat) .site-header .brand,
+:root:not([data-theme=light]) body.public-site:not(.in-cat) .site-header .header-nav a {
+  color: var(--catalog-hero-text);
+}

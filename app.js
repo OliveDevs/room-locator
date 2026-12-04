@@ -372,6 +372,11 @@ function whereHtml(k,live){
 // ---------- Smart project search: a small language model (all-MiniLM-L6-v2, about 23 MB, free) runs in the visitor's
 // own browser. meaning.json holds every item and kit already turned into numbers by the same model; the query is turned
 // into numbers the same way and the closest items win. Loads only when someone uses "By project or use".
+// the words the smart-search model reads for an item: the same text tools/build-meaning.mjs uses, so an item added on the
+// staff page can be embedded in the browser and found the same way.
+const MEANING_CAT={'Cables & More':'cables','Photo & Video':'photo and video','Shop & Tools':'tools','Soft Tech':'sewing and fabric','Virtual Reality':'virtual reality'};
+function meaningText(k){const gs=(HOWTO.items[k.n]||[]).map(id=>HOWTO.guides[id]&&HOWTO.guides[id].what||'').join(' ');
+  return [k.n,k.t,MEANING_CAT[k.c]||k.c,k.g?'Good for '+k.g:'',k.d||'',gs].filter(Boolean).join('. ').replace(/\s+/g,' ').slice(0,600)}
 const Meaning=(()=>{let st='idle',fe=null,H=[],V=[],KI=[],KV=[],p=null;const cache=new Map();
   const unpack=([b,s])=>{const bin=atob(b),out=new Float32Array(bin.length);for(let i=0;i<bin.length;i++){let v=bin.charCodeAt(i);if(v>127)v-=256;out[i]=v*s}return out};
   function load(){if(p)return p;st='loading';p=(async()=>{
@@ -383,7 +388,10 @@ const Meaning=(()=>{let st='idle',fe=null,H=[],V=[],KI=[],KV=[],p=null;const cac
   async function embed(t){if(cache.has(t))return cache.get(t);const e=(await fe(t,{pooling:'mean',normalize:true})).data;
     const dot=v=>{let s=0;for(let i=0;i<v.length;i++)s+=v[i]*e[i];return s};
     const r={items:new Map(H.map((h,i)=>[h,dot(V[i])])),kits:KI.map((id,i)=>[id,dot(KV[i])]).sort((a,b)=>b[1]-a[1])};cache.set(t,r);return r}
-  return {load,embed,cached:t=>cache.get(t),get state(){return st}}})();
+  // items added on the staff page since the index was last built: embed them here in the browser with the same model, so
+  // the smart search finds them too (no rebuild needed). Runs once for each new item.
+  async function add(entries){let did=false;for(const e of entries){if(H.includes(e.h))continue;const v=(await fe(e.text,{pooling:'mean',normalize:true})).data;H.push(e.h);V.push(Float32Array.from(v));did=true}if(did)cache.clear();return did}
+  return {load,embed,add,has:h=>H.includes(h),cached:t=>cache.get(t),get state(){return st}}})();
 const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();no(Error(src))};document.head.appendChild(t)});
 let room3dPromise;
 function load3d(){
@@ -679,7 +687,7 @@ function listing(category='',type=''){
     let sem=null;
     if(words.length&&mode==='use'){projects=projectsFor(words);const base=projects.length?pickItems(pool,projects):byUse(pool,words),qt=words.join(' ');
       sem=Meaning.cached(qt);rows=sem?blendSmart(pool,projects,base,sem):base;
-      if(!sem){Meaning.load().then(()=>Meaning.state==='ready'&&Meaning.embed(qt)).then(r=>{if(r&&mode==='use'&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
+      if(!sem){Meaning.load().then(async()=>{if(Meaning.state!=='ready')return null;const miss=K.filter(k=>!Meaning.has(k.h));if(miss.length)await Meaning.add(miss.map(k=>({h:k.h,text:meaningText(k)})));return Meaning.embed(qt)}).then(r=>{if(r&&mode==='use'&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
       said=rows.length?rows.length+(rows.length===1?' thing':' things')+' good for that':'';const note=projects.find(p=>p.note);if(note&&rows.length)said+='. '+note.note}
     else if(words.length){
       // each word scores by where it lands: the kind of thing it is ("Microphones" for "mic") beats a word in the name,
