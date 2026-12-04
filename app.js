@@ -561,7 +561,9 @@ function arrangeItem(fromConsole,k){
   // a device signed in as staff gets the item's staff tools right here; each opens the staff page with this item chosen
   let staff=false;try{staff=!!localStorage.getItem('rl-key')}catch(e){}
   if(staff&&k&&k.h){const box=el('div','pdp-staff');const go=(what,label)=>'<a href="staff.html#item='+encodeURIComponent(k.h)+'&do='+what+'">'+label+'</a>';
-    box.innerHTML='<h2>Staff tools</h2><p>'+go('move','Move it to another shelf')+go('edit','Edit details or photo')+go('remove','Take it out of Lending')+'</p>';card.appendChild(box)}
+    box.innerHTML='<h2>Staff tools</h2><p>'+go('move','Move it to another shelf')+go('edit','Edit details or photo')+go('remove','Take it out of Lending')+'</p>';card.appendChild(box);
+    box.querySelector('a[href*="do=remove"]').addEventListener('click',e=>{e.preventDefault();const to=e.currentTarget.href;
+      staffConfirm('Take '+k.n+' out of Lending?','Students stop seeing it on the website, and the console stops finding it once it scans the change. It can be put back later from Edit an item.','Yes, continue',()=>{location.href=to})})}
   lead.textContent='';lead.className='item-lead pdp';lead.style.setProperty('--tab',getComputedStyle(app).getPropertyValue('--cat'));
   lead.append(main,card);
   if(layout)layout.remove();
@@ -570,6 +572,17 @@ function arrangeItem(fromConsole,k){
   // on a phone the card is a small bar, so the similar things that are in move up into the page
   if(avail&&matchMedia('(max-width: 999px)').matches){const top=main.querySelector('.pdp-top');new MutationObserver((list,obs)=>{const alts=avail.querySelector('.avail-alts');if(alts&&top){top.after(alts);alts.classList.add('pdp-alts');obs.disconnect()}}).observe(avail,{childList:true})}
 }
+// staff extras on public pages: only on a device that holds the staff key (signed in on the staff page)
+function staffSignedIn(){try{return !!localStorage.getItem('rl-key')}catch(e){return false}}
+function staffConfirm(title,text,yes,onYes){
+  const d=document.createElement('dialog');d.className='staff-confirm';
+  d.innerHTML='<h2>'+esc(title)+'</h2><p>'+esc(text)+'</p><div class="row"><button type="button" value="no">Cancel</button><button type="button" class="danger" value="yes">'+esc(yes)+'</button></div>';
+  document.body.appendChild(d);d.addEventListener('close',()=>d.remove());
+  d.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{d.close();if(b.value==='yes')onYes()}));
+  d.showModal();d.querySelector('button').focus();
+}
+// a row of shortcuts into the staff page, e.g. staffStrip([['tool=add','Add an item'],...])
+function staffStrip(links){if(!staffSignedIn())return '';return '<div class="staff-strip"><strong>Staff</strong>'+links.map(([h,t])=>'<a href="staff.html#'+h+'">'+esc(t)+'</a>').join('')+'</div>'}
 // One page for the rules every item shares, instead of the same fold on every item page
 function rulesView(){
   document.title='Borrowing rules · IDeATe Lending';
@@ -977,6 +990,15 @@ function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');a
     else link.removeAttribute('aria-current');
   });
   if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  // staff shortcuts at the top of the home, kits and room pages, on a signed-in device only
+  if(!k&&staffSignedIn()){
+    const kitId=hash.startsWith('kit-')?hash.slice(4):'';
+    const strip=hash==='room'?staffStrip([['tool=shelf','Move a shelf'],['tool=add','Add an item'],['tool=lights','Wake-up lights']])
+      :hash==='kits'?staffStrip([['kit=new','Add a new kit'],['tool=kits','Edit kits']])
+      :kitId?staffStrip([['kit='+encodeURIComponent(kitId),'Edit this kit'],['kit=new','Add a new kit']])
+      :!hash&&!query?staffStrip([['tool=add','Add an item'],['tool=many','Move several things'],['tool=edit','Items with no photo'],['tool=sync','Sync website'],['log','Change history']]):'';
+    if(strip)app.insertAdjacentHTML('afterbegin',strip);
+  }
   window.scrollTo(0,0);
 }
 Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */

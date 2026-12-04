@@ -385,3 +385,23 @@
 .pdp-staff a:hover { background: var(--ink); color: var(--paper); }
 .pdp-staff a[href*="do=remove"] { color: #c41230; }
 @media (max-width: 999px) { .pdp-card .pdp-staff { display: none; } .pdp-card.open .pdp-staff { display: block; grid-column: 1 / -1; } }
+
+/* item page: the flat map fills the same box as the 3D room (that box is half as tall as it is wide, 260-460px) */
+.pdp-view { container-type: inline-size; }
+.pdp-view .where-row { max-width: none; height: clamp(260px, 50cqw, 460px); justify-content: center; gap: 16px; padding: 16px; border-radius: 14px; background: var(--soft); box-sizing: border-box; }
+.pdp-view .where-row .mini-room { flex: none; height: 100%; width: auto; aspect-ratio: 4 / 3; }
+.pdp-view .where-row .mini-stack { height: 100%; box-sizing: border-box; }
+:root[data-theme] .public-site .pdp-view .where-row .mini-room, :root[data-theme] .public-site .pdp-view .where-row .mini-stack { background: var(--white); }
+
+/* staff strips on the home and kit pages, and the take-out check */
+.staff-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 22px; padding: 12px 14px; border-radius: 14px; background: var(--soft); }
+.staff-strip strong { font: 750 15px var(--display); margin-right: 4px; }
+.staff-strip a { padding: 7px 12px; border-radius: 9px; background: var(--white); color: var(--ink); font-weight: 650; font-size: 14px; text-decoration: none; }
+.staff-strip a:hover { background: var(--ink); color: var(--paper); }
+dialog.staff-confirm { max-width: 420px; border: 0; border-radius: 16px; padding: 22px; background: var(--white); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+dialog.staff-confirm::backdrop { background: rgba(0,0,0,.45); }
+dialog.staff-confirm h2 { font: 750 20px/1.2 var(--display); margin: 0 0 8px; }
+dialog.staff-confirm p { margin: 0 0 18px; color: var(--muted); }
+dialog.staff-confirm .row { display: flex; gap: 10px; justify-content: flex-end; }
+dialog.staff-confirm button { border: 0; border-radius: 10px; padding: 10px 16px; font: 650 15px var(--body); cursor: pointer; background: var(--soft); color: var(--ink); }
+dialog.staff-confirm button.danger { background: #c41230; color: #fff; }

@@ -1641,7 +1641,22 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   window.__rlSync = { readPage, apply: async lines => { await apply(lines); return { data: outData, room: outRoom }; } };   // (for testing)
   // from an item page's staff box: staff.html#item=<hash>&do=move|edit|remove opens that tool with the item already chosen
   const fromItemPage = () => {
-    const q = new URLSearchParams(location.hash.slice(1)), h = q.get('item'), k = h && kinds.find(x => x.h === h); if (!k) return;
+    const q = new URLSearchParams(location.hash.slice(1));
+    // from the home, kits and room pages: #tool=<tab>, or #kit=<id> / #kit=new
+    const tool = q.get('tool'), kitId = q.get('kit');
+    if (tool && tabs.includes(tool)) {
+      if (allowed(tool)) { $('tab-' + tool).click(); $('tab-' + tool).scrollIntoView({ behavior: 'smooth', block: 'start' }); if (tool === 'edit' && !$('edit-todo').hidden) $('edit-todo').open = true; }
+      else status.textContent = tool === 'lights' ? 'The wake-up lights are for Lending managers.' : 'A Lending manager has turned that tool off for student staff.';
+      history.replaceState(null, '', location.pathname); return;
+    }
+    if (kitId) {
+      if (!allowed('kits')) { status.textContent = 'A Lending manager has turned Edit kits off for student staff.'; return; }
+      $('tab-kits').click();
+      const open = () => { if (kitId === 'new') $('kit-new').click(); else if (kitList.some(x => x.id === kitId)) { kitPick.value = kitId; kitPick.dispatchEvent(new Event('change')); } else return false; $('tool-kits').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; };
+      let tries = 0; const wait = () => { if (!open() && tries++ < 20) setTimeout(wait, 250); }; wait();   // the kit list loads a moment after the page
+      history.replaceState(null, '', location.pathname); return;
+    }
+    const h = q.get('item'), k = h && kinds.find(x => x.h === h); if (!k) return;
     const want = q.get('do') === 'move' ? 'move' : 'edit';
     if (!allowed(want)) { status.textContent = 'A Lending manager has turned ' + (want === 'move' ? 'Move an item' : 'Edit an item') + ' off for student staff.'; return; }
     $('tab-' + want).click();
