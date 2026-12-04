@@ -34,7 +34,7 @@ The full disclosure, with example prompts, is at the top of `firmware/RoomLocato
 - `room.json`: geometry, board positions and the console's type list from the Room Locator SD snapshot.
 - `staff.html`, `staff.js`: staff tools. Make QR codes the Room Locator console reads (move a thing, move a shelf, add a new item) and download a `data.json` update for a new item's guide.
 - `room3d.js`: the 3D model of the room on the staff page. Click a shelf to pick where something goes.
-- `firmware/RoomLocatorV5/`: the Arduino Mega code for the console. `RoomLocatorV5.ino` is the main tab (the project notes, the disclosure, and a list of the other tabs); `01_Settings_and_pins.ino` to `17_Setup_and_loop.ino` hold the code by topic; `dog.h` holds Loki's pictures.
+- `firmware/RoomLocatorV5/RoomLocatorV5.ino`: the Arduino Mega code for the console.
 - `diagrams/`: the block diagram and schematic (draw.io sources and PNG exports).
 - `docs-photos/`: photos used in the class documentation.
 - `STAFF-GUIDE.md`: transfer, publishing, maintenance, and photo instructions.

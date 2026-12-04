@@ -49,7 +49,7 @@ Before the account's owner leaves CMU: transfer the repository to an IDeATe acco
 
 ## The console
 
-- Code: `firmware/RoomLocatorV5/` (open `RoomLocatorV5.ino` in the Arduino IDE; the other tabs, 01 to 17, and `dog.h` open with it. Keep them all in the same folder). Board: Arduino Mega 2560. Libraries: Adafruit GFX, MCUFRIEND_kbv, Adafruit NeoPixel, QRCode (ricmoo), SD.
+- Code: `firmware/RoomLocatorV5/` (open `RoomLocatorV5.ino` in the Arduino IDE; `dog.h` sits beside it). Board: Arduino Mega 2560. Libraries: Adafruit GFX, MCUFRIEND_kbv, Adafruit NeoPixel, QRCode (ricmoo), SD.
 - The top of the code lists every file on the SD card and every command the Serial Monitor takes (115200 baud). `@STATUS`, `@FILES` and `@LIGHTS` are the useful ones for a check-up.
 - Forgotten PIN: take the card out, delete `STAFF.TSV` on a computer, put it back. The PIN is 1234 again.
 - Keep a copy of the SD card's files somewhere safe after each tidy-up. `firmware/tools/push_card.py` sends files to the card over USB.
