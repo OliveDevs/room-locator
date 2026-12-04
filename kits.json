@@ -289,6 +289,46 @@
    "tip": "Check the power adapter fits the camera you are given, and block out window light so it does not change between frames."
   },
   {
+   "id": "scan",
+   "name": "3D scan an object",
+   "why": "Turn a real object into a 3D model you can edit or print, with a depth camera or photos from all around.",
+   "tip": "Matte, non-shiny objects scan best; a light dusting of powder helps with shiny ones. The desk also has an EinScan Pro and a Sense scanner in the catalog: ask if you can borrow them.",
+   "parts": [
+    {
+     "role": "Scanner: an iPad Pro with a scanning app, or a depth camera",
+     "pick": [
+      "iPad Pro",
+      "Kinect2"
+     ]
+    },
+    {
+     "role": "A computer that can process the scan",
+     "pick": [
+      "Alienware PC m15-R7"
+     ]
+    },
+    {
+     "role": "Even, soft light all around the object",
+     "pick": [
+      "LED Light Kit",
+      "Lighting kit"
+     ]
+    },
+    {
+     "role": "A plain background",
+     "pick": [
+      "Backdrop Support Kit"
+     ]
+    },
+    {
+     "role": "Measure the real object, to scale the model",
+     "pick": [
+      "Digital Caliper (0-150mm)"
+     ]
+    }
+   ]
+  },
+  {
    "id": "music",
    "name": "Record music",
    "why": "Vocals or instruments into your own laptop; for a whole band, a mixer takes every microphone at once.",
