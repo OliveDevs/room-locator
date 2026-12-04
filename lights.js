@@ -18,7 +18,7 @@
   function restore(v) {
     frames = v.frames.slice(0, MAX).map(f => {
       const frame = new Uint8Array(N);
-      if (Array.isArray(f)) f.slice(0, N).forEach((value, i) => { frame[i] = value & 15; });
+      if (Array.isArray(f) || ArrayBuffer.isView(f)) f.slice(0, N).forEach((value, i) => { frame[i] = value & 15; });
       return frame;
     });
     speed = [1, 2, 3].includes(v.speed) ? v.speed : 2;
