@@ -22,6 +22,7 @@ The full disclosure, with example prompts, is at the top of `firmware/RoomLocato
 | --- | --- | --- |
 | Staff | [Staff manual](manuals/room-locator-staff-manual-v2.pdf) | [Staff booklet](manuals/room-locator-staff-manual-v2-print.pdf) |
 | Students | [Student guide](manuals/room-locator-guide-v2.pdf) | [Student booklet](manuals/room-locator-guide-v2-print.pdf) |
+| Lending managers | [Features guide](manuals/room-locator-features-guide.pdf) | [Features booklet](manuals/room-locator-features-guide-print.pdf) |
 
 [Staff tools and printing instructions](https://olivedevs.github.io/room-locator/staff.html#manuals)
 
