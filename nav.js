@@ -93,14 +93,19 @@
     var motion = matchMedia('(prefers-reduced-motion: reduce)');
     var atlas = new Image();
     atlas.onload = function () {
-      var sprite = document.createElement('span');
-      sprite.className = 'loki-sprite'; sprite.setAttribute('aria-hidden', 'true');
-      sprite.style.cssText = 'position:absolute;left:0;bottom:0;width:72px;height:60px;background-image:url("loki-header-atlas-v2.png");background-size:288px 180px;background-repeat:no-repeat;transform-origin:center bottom;will-change:transform;pointer-events:none;';
+      var sprite = document.createElement('button');
+      sprite.type = 'button'; sprite.className = 'loki-sprite';
+      sprite.setAttribute('aria-label', 'Say hi to Loki'); sprite.title = 'Say hi to Loki';
+      run.removeAttribute('aria-hidden');
+      var bowArt = new Image(); bowArt.src = 'loki-hero-atlas-v2.png';
+      sprite.style.cssText = 'position:absolute;left:0;bottom:0;width:72px;height:60px;background-image:url("loki-header-atlas-v2.png");background-size:288px 180px;background-repeat:no-repeat;transform-origin:center bottom;will-change:transform;pointer-events:auto;cursor:pointer;border:0;padding:0;border-radius:8px;background-color:transparent;appearance:none;';
       run.appendChild(sprite); fallback.hidden = true; fallback.style.display = 'none'; run.style.overflow = 'hidden';
-      var x = 2, left = false, resting = true, elapsed = 0, last = 0, raf = 0, trips = 0;
+      var x = 2, left = false, resting = true, elapsed = 0, last = 0, raf = 0, trips = 0, reaction = -1;
       var width = function () { return Math.max(0, run.clientWidth - 76); };
       var endpoint = width(), from = 2, to = endpoint, duration = 0;
-      function draw(frame) {
+      function draw(frame, bow) {
+        sprite.style.backgroundImage = bow ? 'url("loki-hero-atlas-v2.png")' : 'url("loki-header-atlas-v2.png")';
+        sprite.style.backgroundSize = bow ? '288px 120px' : '288px 180px';
         sprite.style.backgroundPosition = -(frame % 4) * 72 + 'px ' + -Math.floor(frame / 4) * 60 + 'px';
         sprite.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (left ? ' scaleX(-1)' : '');
       }
@@ -108,7 +113,18 @@
         raf = 0;
         if (document.hidden || motion.matches) return;
         var dt = last ? Math.min(50, now - last) : 0;
-        last = now; elapsed += dt;
+        last = now;
+        if (reaction >= 0) {
+          reaction += dt;
+          var crouch = reaction >= 160 && reaction < 760 && bowArt.complete && bowArt.naturalWidth;
+          draw(crouch ? 5 : reaction < 900 ? 6 : [10,11,10,11,10,6][Math.min(5, Math.floor((reaction - 900) / 240))], !!crouch);
+          sprite.setAttribute('data-reaction', crouch ? 'crouch' : 'wave');
+          if (reaction >= 2340) { reaction = -1; resting = false; elapsed = 0; from = x; to = left ? 2 : width(); duration = Math.max(900, Math.abs(to - from) / 40 * 1000); sprite.setAttribute('data-reaction', 'idle'); draw(6); }
+          raf = requestAnimationFrame(tick); return;
+        }
+        // Keep the moving target still while someone reaches it with the keyboard.
+        if (sprite.matches(':focus-visible')) { draw(6); raf = requestAnimationFrame(tick); return; }
+        elapsed += dt;
         var edge = width();
         if (edge !== endpoint) { endpoint = edge; x = Math.min(x, edge); from = x; to = left ? 2 : edge; duration = Math.max(600, Math.abs(to - from) / 40 * 1000); elapsed = 0; }
         if (resting) {
@@ -135,6 +151,15 @@
         if (motion.matches) { x = 2; left = false; resting = true; elapsed = 0; draw(6); }
         else if (!document.hidden) raf = requestAnimationFrame(tick);
       }
+      sprite.addEventListener('click', function (event) {
+        event.preventDefault(); event.stopPropagation();
+        if (motion.matches) { draw(11); sprite.setAttribute('data-reaction', 'wave'); return; }
+        if (reaction >= 0) return;
+        reaction = 0; last = 0; draw(6); sprite.setAttribute('data-reaction', 'greeting');
+        if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
+      });
+      sprite.addEventListener('focus', function () { if (sprite.matches(':focus-visible')) { sprite.style.outline = '2px solid white'; sprite.style.outlineOffset = '-3px'; } });
+      sprite.addEventListener('blur', function () { sprite.style.outline = ''; });
       draw(6); resume();
       document.addEventListener('visibilitychange', resume);
       motion.addEventListener('change', resume);
