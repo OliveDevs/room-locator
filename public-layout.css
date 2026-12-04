@@ -233,3 +233,9 @@
 /* White product stage in both themes; preserve accurate contrast. */
 :root .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #fff !important; padding: 14px !important; border-bottom: 1px solid #dfe3e5 !important; }
 .public-site #results a.item-card[href="#i61bb28"] .card-thumb { object-fit: contain; }
+
+/* Theme-specific finish for the single-card preview. */
+:root:not([data-theme=light]) .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #c9c8c3 !important; padding: 12px !important; border-bottom: 1px solid #dfe3e5 !important; }
+:root[data-theme=light] .public-site #results a.item-card[href="#i61bb28"] { background: #fff !important; border: 1px solid #dce1e5 !important; box-shadow: 0 2px 8px #18232e0a; color: #20272d; }
+:root[data-theme=light] .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #fff !important; border-bottom: 1px solid #edf0f2 !important; }
+:root[data-theme=light] .public-site #results a.item-card[href="#i61bb28"] .card-where { color: #343f46; }
