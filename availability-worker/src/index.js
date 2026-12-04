@@ -7,6 +7,9 @@
 //   GET /v1/availability?ids=9910...4436,9910...4436    up to 50 records
 //   GET /health
 //
+// Caching, fastest first: this instance's memory; Cloudflare's Cache API in this data center (caches.default, if it
+// works where the Worker is deployed); optionally Workers Caching in front of the whole Worker ([cache] in
+// wrangler.toml). Every answer says which one served it in the X-Avail-Source header, so it can be checked after deploy.
 // Freshness: a record is reused for FRESH_SECONDS (5 minutes). If the catalog then fails, the last good answer is
 // returned with "stale": true and its original retrievedAt. Without one, the record says "error" and has no counts.
 import Core from '../../avail-core.js';
@@ -17,13 +20,15 @@ const UPSTREAM_PER_MINUTE = 40;            // per isolate: protects the library'
 const SNAPSHOT_MIN_GAP_MS = 10 * 60 * 1000; // KV writes at most every 10 minutes (the free plan allows 1,000 a day)
 const ALLOWLIST_TTL_MS = 60 * 60 * 1000;
 const ITEMS_API = 'https://api-na.hosted.exlibrisgroup.com/almaws/v1/bibs/';
+const PAUSE_AFTER_FAILURE_MS = 30 * 1000;   // after the catalog fails, answer from saved copies for 30 s instead of retrying
+const EDGE_KEY = id => 'https://room-locator-availability.cache/v1/record/' + id;
 
 // Memory lasts as long as this Worker instance stays warm. KV (optional) keeps the last good answers across restarts.
 const memory = new Map();       // id -> record
 const inflight = new Map();     // sru url -> promise
 let snapshot = null, snapshotLoaded = false, snapshotSavedAt = 0;
 let allow = null, allowAt = 0;
-let upstreamCalls = [];
+let upstreamCalls = [], downUntil = 0;
 
 const json = (body, status, cors, extra) => new Response(JSON.stringify(body), { status: status || 200,
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': status && status >= 400 ? 'no-store' : 'public, max-age=60',
@@ -80,9 +85,12 @@ async function fromCatalog(ids) {
   const url = Core.sruUrl(ids);
   if (inflight.has(url)) return inflight.get(url);
   const p = (async () => {
+    if (Date.now() < downUntil) throw new Error('catalog failed moments ago; trying again after ' + new Date(downUntil).toISOString());
     if (!upstreamAllowed()) throw new Error('busy: too many catalog requests this minute');
-    const xml = await fetchText(url, { headers: { Accept: 'text/xml', 'User-Agent': 'RoomLocator-Availability/1.0 (IDeATe Lending; +https://olivedevs.github.io/room-locator/)' } });
-    return Core.parseSru(xml, ids, new Date().toISOString());
+    try {
+      const xml = await fetchText(url, { headers: { Accept: 'text/xml', 'User-Agent': 'RoomLocator-Availability/1.0 (IDeATe Lending; +https://olivedevs.github.io/room-locator/)' } });
+      return Core.parseSru(xml, ids, new Date().toISOString());
+    } catch (e) { downUntil = Date.now() + PAUSE_AFTER_FAILURE_MS; throw e; }
   })();
   inflight.set(url, p);
   try { return await p; } finally { inflight.delete(url); }
@@ -103,10 +111,29 @@ async function copiesFor(id, env) {
   });
 }
 
-async function lookup(ids, env, ctx, withCopies) {
+const edge = () => (typeof caches !== 'undefined' && caches.default) || null;
+async function edgeGet(id) {
+  try { const r = edge() && await edge().match(EDGE_KEY(id)); return r ? await r.json() : null; } catch { return null; }
+}
+function edgePut(rec, ctx) {
+  const c = edge(); if (!c || rec.error || rec.stale) return;
+  // kept a day so it can stand in when the catalog is down; whether it is fresh is decided by retrievedAt
+  ctx.waitUntil(c.put(EDGE_KEY(rec.id), new Response(JSON.stringify({ ...rec, copies: null, cached: undefined }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } })).catch(() => {}));
+}
+
+async function lookup(ids, env, ctx, withCopies, from) {
   await loadSnapshot(env);
   const out = {}, need = [];
-  for (const id of ids) { const m = memory.get(id); if (isFresh(m) && (!withCopies || !env.ALMA_API_KEY || m.copies)) out[id] = { ...m, cached: true }; else need.push(id); }
+  const wantCopies = withCopies && !!env.ALMA_API_KEY;
+  for (const id of ids) { const m = memory.get(id); if (isFresh(m) && (!wantCopies || m.copies)) { out[id] = { ...m, cached: true }; from.add('memory'); } else need.push(id); }
+  // the data center's cache next (copy lists are not kept there, so with a key a single item always goes on)
+  const missing = [];
+  await Promise.all(need.map(async id => {
+    const e = wantCopies ? null : await edgeGet(id);
+    if (isFresh(e)) { memory.set(id, e); out[id] = { ...e, cached: true }; from.add('cache-api'); }
+    else { if (e && !lastGood(id)) memory.set(id, { ...e }); missing.push(id); }   // an old copy still helps if the catalog fails
+  }));
+  need.length = 0; need.push(...ids.filter(id => missing.includes(id)));
   for (let i = 0; i < need.length; i += Core.MAX_BATCH) {
     const chunk = need.slice(i, i + Core.MAX_BATCH);
     try {
@@ -120,12 +147,14 @@ async function lookup(ids, env, ctx, withCopies) {
         } catch (e) { rec.copiesError = 'copy list unavailable: ' + e.message; }
       }
       remember(Object.values(got), env, ctx);
-      Object.assign(out, got);
+      for (const rec of Object.values(got)) edgePut(rec, ctx);
+      Object.assign(out, got); from.add('catalog');
     } catch (e) {
       for (const id of chunk) {
         const prev = lastGood(id);
         out[id] = prev ? { ...prev, stale: true, staleReason: String(e.message || e) }
           : { id, found: null, error: 'catalog_unavailable', detail: String(e.message || e), retrievedAt: null };
+        from.add(prev ? 'stale' : 'error');
       }
     }
   }
@@ -171,15 +200,17 @@ export default {
       if (unknown.length) return json({ error: 'unknown_id', detail: 'not a Room Locator item', ids: unknown.slice(0, 5) }, 404, cors);
     }
 
-    const records = await lookup(ids, env, ctx, single !== null);
+    const from = new Set();
+    const records = await lookup(ids, env, ctx, single !== null, from);
+    const source = { 'X-Avail-Source': [...from].sort().join(',') || 'none' };
     if (single !== null) {
       const rec = records[single];
-      return json({ ...rec, catalogUrl: Core.catalogUrl(single), level: Core.level(rec) }, rec.error ? 502 : 200, cors);
+      return json({ ...rec, catalogUrl: Core.catalogUrl(single), level: Core.level(rec) }, rec.error ? 502 : 200, cors, source);
     }
     for (const id of ids) records[id].level = Core.level(records[id]);
-    return json({ records, servedAt: new Date().toISOString() }, 200, cors);
+    return json({ records, servedAt: new Date().toISOString() }, 200, cors, source);
   }
 };
 
 // for tests
-export const _reset = () => { memory.clear(); inflight.clear(); snapshot = null; snapshotLoaded = false; snapshotSavedAt = 0; allow = null; allowAt = 0; upstreamCalls = []; };
+export const _reset = () => { memory.clear(); inflight.clear(); snapshot = null; snapshotLoaded = false; snapshotSavedAt = 0; allow = null; allowAt = 0; upstreamCalls = []; downUntil = 0; };

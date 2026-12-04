@@ -734,10 +734,12 @@ function listing(category='',type=''){
       RLAvail.get(ids, (n, of) => { if (turn === drawn) count.textContent = 'Checking the library catalog\u2026 ' + n + ' of ' + of; }).then(m => {
         if (turn !== drawn) return;
         const ok = listed.filter(k => /^(available|limited)$/.test(RLAvail.level(m[catalogId(k)])));
-        const failed = ids.filter(id => m[id] && m[id].error).length, unlisted = all.length - listed.length;
+        const failed = ids.filter(id => !m[id] || m[id].error).length, unlisted = all.length - listed.length;
+        const unclear = ids.filter(id => m[id] && m[id].found === true && RLAvail.level(m[id]) === 'unknown').length;   // in the catalog, but no count for Lending
+        const gone = ids.filter(id => m[id] && m[id].found === false).length;                                          // the link points at a record the catalog doesn't have
         matches = ok; drawPage(true); clear.hidden = false;
         if (!ok.length) document.getElementById('results').innerHTML = '<div class="empty-state">' + pup('sad') + '<p><strong>' + (failed === ids.length && ids.length ? 'The library catalog isn\u2019t answering right now.' : 'Nothing that matches is in right now.') + '</strong></p><p>Untick \u201cOnly what\u2019s in right now\u201d to see everything, or ask at the desk.</p></div>';
-        count.textContent = (said ? said + '. ' : '') + ok.length + ' of ' + listed.length + ' in right now' + (unlisted ? '. ' + unlisted + (unlisted === 1 ? ' isn\u2019t' : ' aren\u2019t') + ' in the library catalog, so ask at the desk about ' + (unlisted === 1 ? 'it' : 'those') : '') + (failed && failed < ids.length ? '. ' + failed + ' couldn\u2019t be checked' : '') + (RLAvail.mode === 'demo' ? ' (demo numbers, not live)' : '');
+        count.textContent = (said ? said + '. ' : '') + ok.length + ' of ' + listed.length + ' in right now' + (unlisted ? '. ' + unlisted + (unlisted === 1 ? ' isn\u2019t' : ' aren\u2019t') + ' in the library catalog, so ask at the desk about ' + (unlisted === 1 ? 'it' : 'those') : '') + (failed && failed < ids.length ? '. ' + failed + ' couldn\u2019t be checked' : '') + (unclear ? '. ' + unclear + ' with no count from the catalog' : '') + (gone ? '. ' + gone + ' not found in the catalog' : '') + (RLAvail.mode === 'demo' ? ' (demo numbers, not live)' : '');
       });
       return;
     }

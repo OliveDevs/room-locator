@@ -2,14 +2,14 @@
 
 Item pages show how many copies are in right now, straight from the CMU library catalog, for example **3 of 5 available for checkout**. Search results show the same in a short line on each card, and **Only what's in right now** filters to items with a copy in. When every copy of something is out, its page lists similar things that are in.
 
-The numbers are only ever the catalog's. If the catalog can't be reached, the page says so and links to the catalog instead of guessing.
+The numbers are only ever the catalog's, and only for copies on the Lending desk shelves (Alma library `IDeATe`, location `BASEMENT`, shown as "Lending Desk - Hunt A29"). A copy the catalog files somewhere else, such as IDeATe's DAMAGED location, is listed in the data but not counted. If the catalog can't be reached, or gives no count, the page says so and links to the catalog. It never turns a missing number into zero.
 
 | Colour | Means |
 |---|---|
 | Green | In. More than one copy, or the only copy |
 | Amber | One copy left of several, or under a third of the copies |
 | Red | All copies checked out or unavailable |
-| Gray | Unknown: the catalog didn't answer, has no copies listed, or doesn't list the item |
+| Gray | Unknown: the catalog didn't answer, gave no count (Alma's `check_holdings`), has no copies at the Lending desk, or doesn't list the item |
 
 The words always say the same thing as the colour.
 
@@ -39,7 +39,9 @@ Usage notes from Ex Libris: each institution chooses whether SRU returns availab
 1. **Through the Worker** (when `api` is set at the top of `avail.js`): one shared, cached lookup for everyone. See `availability-worker/README.md`.
 2. **Straight from the browser** (while `api` is empty): the browser asks SRU itself. Each visitor's answers are kept for 5 minutes in that browser tab.
 
-Item pages ask for one record. Cards ask only when they scroll into view, gathered into one request. The filter asks about every match at once, 50 to a request; for the whole list that is 7 requests, about 4 seconds the first time, then instant for 5 minutes.
+Item pages ask for one record. Cards ask only when they scroll into view, gathered into one request. The filter asks about every match at once, 50 to a request; for the whole list that is 7 requests, about 5 seconds the first time, then nothing for 5 minutes however much someone types. A record whose lookup failed isn't asked about again for 60 seconds, so a catalog outage can't turn typing into a stream of retries.
+
+On Dec 4, 2026 the 313 linked records read: 275 in, 13 limited, 20 all out, 5 unknown (4 with no physical copies, 1 with no count). Two records also list a copy in DAMAGED, which is left out.
 
 ## Demo numbers
 

@@ -46,7 +46,7 @@ test('catalog errors and odd answers throw instead of becoming numbers', () => {
   assert.throws(() => Core.parseSru(null, ['991020226786304436']));
 });
 
-test('incomplete counts fall back to the available/unavailable flag only', () => {
+test('no counts but the catalog explicitly says available: shown as available, without numbers', () => {
   const xml = fx('single-mini-clamp-arm.xml').replace('<subfield code="f">5</subfield>', '');
   const r = Core.parseSru(xml, ['991020226786304436'])['991020226786304436'];
   assert.equal(r.total, null);
@@ -71,4 +71,43 @@ test('level thresholds', () => {
   assert.equal(L(2, 5), 'available');
   assert.equal(L(0, 3), 'none');
   assert.equal(Core.level({ error: 'x' }), 'unknown');
+});
+
+test('only the Lending desk counts: a copy in DAMAGED is listed but not counted', () => {
+  const r = Core.parseSru(fx('damaged-and-no-count.xml'), ['991020226779804436'])['991020226779804436'];
+  assert.deepEqual([r.total, r.available, r.unavailable], [3, 3, 0], 'was 4 of 4 before this fix');
+  assert.deepEqual(r.locations.map(l => [l.code, l.counted]), [['BASEMENT', true], ['DAMAGED', false]]);
+});
+
+test('no count from the catalog (check_holdings) is unknown, never zero', () => {
+  const r = Core.parseSru(fx('damaged-and-no-count.xml'), ['991020226936204436'])['991020226936204436'];
+  assert.equal(r.title, 'Heat Gun Type 1');
+  assert.equal(r.reason, 'counts-missing');
+  assert.equal(r.total, null); assert.equal(r.available, null);
+  assert.equal(Core.level(r), 'unknown');
+});
+
+test('copies only somewhere other than Lending: unknown, no numbers', () => {
+  const xml = fx('single-mini-clamp-arm.xml').replace('<subfield code="j">BASEMENT</subfield>', '<subfield code="j">DAMAGED</subfield>');
+  const r = Core.parseSru(xml, ['991020226786304436'])['991020226786304436'];
+  assert.equal(r.reason, 'not-at-lending'); assert.equal(r.total, null); assert.equal(Core.level(r), 'unknown');
+});
+
+test('nothing missing or malformed ever comes out as zero available', () => {
+  const base = fx('single-mini-clamp-arm.xml'), id = '991020226786304436';
+  const variants = [
+    base.replace('<subfield code="g">0</subfield>', ''),                                   // no unavailable count
+    base.replace('<subfield code="f">5</subfield>', ''),                                   // no total
+    base.replace('<subfield code="f">5</subfield>', '<subfield code="f"></subfield>'),     // empty total
+    base.replace('<subfield code="g">0</subfield>', '<subfield code="g">9</subfield>'),    // more out than exist
+    base.replace('<subfield code="e">available</subfield>', '<subfield code="e">check_holdings</subfield>').replace('<subfield code="f">5</subfield>', ''),
+  ];
+  for (const xml of variants) {
+    const r = Core.parseSru(xml, [id])[id];
+    assert.notEqual(r.available, 0, 'available must not be 0');
+    assert.notEqual(Core.level(r), 'none');
+  }
+  assert.equal(Core.level(undefined), 'unknown');
+  assert.equal(Core.level({ found: true }), 'unknown');
+  assert.equal(Core.level({ found: true, available: null, total: null }), 'unknown');
 });

@@ -13,7 +13,10 @@
 
   var SRU = 'https://cmu.alma.exlibrisgroup.com/view/sru/01CMU_INST';
   var PRIMO = 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?vid=01CMU_INST:01CMU&docid=alma';
-  var MAX_BATCH = 50;                    // the most records CMU's SRU server returns in one answer
+  var MAX_BATCH = 50;
+  // Only copies on the Lending desk shelves count. The same record can list copies elsewhere (IDeATe's DAMAGED location
+  // does today); those are listed in `locations` with counted:false and left out of the numbers.
+  var LENDING = { library: 'IDeATe', locations: ['BASEMENT'] };   // AVA $b library code, $j location code                    // the most records CMU's SRU server returns in one answer
   var ID_RE = /^99\d{8,18}4436$/;        // Alma record IDs start with 99 and end with CMU's institution code, 4436
 
   function isRecordId(id) { return typeof id === 'string' && ID_RE.test(id); }
@@ -45,24 +48,29 @@
     var rec = { id: id, found: true, title: title ? decode(title).replace(/\s*[\/:;]\s*$/, '').trim() : null,
       total: null, available: null, unavailable: null, checkedOut: null, copies: null, locations: [],
       source: 'alma-sru', retrievedAt: retrievedAt };
-    var re = /<datafield[^>]*tag="AVA"[^>]*>([\s\S]*?)<\/datafield>/g, m, complete = true, anyIn = false;
+    var re = /<datafield[^>]*tag="AVA"[^>]*>([\s\S]*?)<\/datafield>/g, m;
     while ((m = re.exec(marc))) {
       var s = subfields(m[1]), total = count(s.f), out = count(s.g);
-      if (total === null || out === null || out > total) complete = false;
-      if (s.e === 'available') anyIn = true;
-      rec.locations.push({ library: s.q || s.b || null, location: s.c || null, callNumber: s.d || null,
+      if (out !== null && total !== null && out > total) out = null;      // impossible: treat as no count
+      rec.locations.push({ library: s.q || s.b || null, location: s.c || null, code: s.j || null, callNumber: s.d || null,
         status: s.e || null, total: total, unavailable: out,
-        available: total === null || out === null ? null : Math.max(0, total - out) });
+        available: total === null || out === null ? null : total - out,
+        counted: s.b === LENDING.library && LENDING.locations.indexOf(s.j) !== -1 });
     }
+    var here = rec.locations.filter(function (l) { return l.counted; });
     if (!rec.locations.length) { rec.reason = 'no-physical-copies'; return rec; }
-    if (complete) {
-      rec.total = rec.locations.reduce(function (n, l) { return n + l.total; }, 0);
-      rec.unavailable = rec.locations.reduce(function (n, l) { return n + l.unavailable; }, 0);
+    if (!here.length) { rec.reason = 'not-at-lending'; return rec; }
+    if (here.every(function (l) { return l.total !== null && l.unavailable !== null; })) {
+      rec.total = here.reduce(function (n, l) { return n + l.total; }, 0);
+      rec.unavailable = here.reduce(function (n, l) { return n + l.unavailable; }, 0);
       rec.available = rec.total - rec.unavailable;
-    } else {
-      rec.reason = 'counts-missing';     // the catalog said available/unavailable but not how many
-      rec.anyAvailable = anyIn;
+      return rec;
     }
+    // The catalog gave no count (Alma's "check_holdings" does this). Only an explicit word from the catalog is used;
+    // anything else stays unknown, never zero.
+    rec.reason = 'counts-missing';
+    rec.status = here.some(function (l) { return l.status === 'available'; }) ? 'available'
+      : here.every(function (l) { return l.status === 'unavailable'; }) ? 'unavailable' : 'unknown';
     return rec;
   }
 
@@ -87,13 +95,16 @@
   // available: plenty in  ·  limited: one left, or under a third of the copies  ·  none: all out  ·  unknown
   function level(rec) {
     if (!rec || rec.error || !rec.found) return 'unknown';
-    if (rec.available === null || rec.available === undefined) return rec.reason === 'counts-missing' ? (rec.anyAvailable ? 'available' : 'none') : 'unknown';
+    if (typeof rec.available !== 'number' || typeof rec.total !== 'number') {
+      if (rec.reason !== 'counts-missing') return 'unknown';
+      return rec.status === 'available' ? 'available' : rec.status === 'unavailable' ? 'none' : 'unknown';
+    }
     if (rec.available <= 0) return 'none';
     if ((rec.available === 1 && rec.total > 1) || rec.available * 3 < rec.total) return 'limited';
     return 'available';
   }
 
-  var api = { SRU: SRU, MAX_BATCH: MAX_BATCH, isRecordId: isRecordId, catalogUrl: catalogUrl, sruUrl: sruUrl,
+  var api = { SRU: SRU, LENDING: LENDING, MAX_BATCH: MAX_BATCH, isRecordId: isRecordId, catalogUrl: catalogUrl, sruUrl: sruUrl,
     parseSru: parseSru, level: level };
   root.RLAvailCore = api;
   if (typeof module === 'object' && module && module.exports) module.exports = api;

@@ -15,7 +15,8 @@ const RLAvail = (() => {
   const param = new URLSearchParams(location.search).get('avail');
   const mode = !Core || !cfg.enabled || param === 'off' ? 'off' : param === 'demo' ? 'demo' : cfg.api ? 'worker' : 'direct';
   const FRESH_MS = 5 * 60 * 1000, KEY = 'rl-avail-' + mode, PARALLEL = mode === 'worker' ? 4 : 2;
-  const cache = new Map(), inflight = new Map();
+  const RETRY_MS = 60 * 1000;            // after a failed lookup, wait this long before asking about that record again
+  const cache = new Map(), inflight = new Map(), failedAt = new Map();
   try { const saved = JSON.parse(sessionStorage.getItem(KEY) || '{}'); for (const id in saved) cache.set(id, saved[id]); } catch (e) {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(Object.fromEntries(cache))); } catch (e) {} };
   const fresh = r => r && !r.error && !r.stale && Date.now() - Date.parse(r.retrievedAt) < FRESH_MS;
@@ -58,16 +59,18 @@ const RLAvail = (() => {
       save();
     } catch (e) { got = {}; }
     for (const id of chunk) {
-      if (got[id] && !got[id].error) continue;
-      const prev = cache.get(id);
-      got[id] = prev && !prev.error ? { ...prev, stale: true } : { id, error: 'unavailable', retrievedAt: null };
+      if (got[id] && !got[id].error) { failedAt.delete(id); continue; }
+      failedAt.set(id, Date.now());
+      got[id] = fallback(id);
     }
     return got;
   }
+  const fallback = id => { const prev = cache.get(id); return prev && !prev.error ? { ...prev, stale: true } : { id, error: 'unavailable', retrievedAt: null }; };
+  const backingOff = id => Date.now() - (failedAt.get(id) || 0) < RETRY_MS;
   async function get(ids, onProgress) {
     if (mode === 'off') return {};
     ids = [...new Set(ids.filter(id => Core.isRecordId(id)))];
-    const need = ids.filter(id => !fresh(cache.get(id)) && !inflight.has(id));
+    const need = ids.filter(id => !fresh(cache.get(id)) && !inflight.has(id) && !backingOff(id));
     let done = ids.length - need.length;
     for (let i = 0; i < need.length; i += Core.MAX_BATCH) {
       const chunk = need.slice(i, i + Core.MAX_BATCH);
@@ -78,7 +81,7 @@ const RLAvail = (() => {
     const out = {};
     await Promise.all(ids.map(async id => {
       const r = cache.get(id);
-      out[id] = (fresh(r) ? r : await inflight.get(id)) || { id, error: 'unavailable', retrievedAt: null };
+      out[id] = fresh(r) ? r : inflight.has(id) ? await inflight.get(id) : fallback(id);
     }));
     return out;
   }
@@ -96,11 +99,13 @@ const RLAvail = (() => {
     if (!e.isIntersecting) return; seen.unobserve(e.target);
     want(e.target.dataset.avail).then(r => { e.target.innerHTML = cardHtml(r); e.target.dataset.level = level(r); });
   }), { rootMargin: '300px 0px' }) : null;
+  const watched = new Set();
   function watch(root) {
     if (mode === 'off') return;
+    for (const el of watched) if (!el.isConnected || el.dataset.level) { if (seen) seen.unobserve(el); watched.delete(el); }   // cards replaced by a new search
     root.querySelectorAll('[data-avail]:not([data-level])').forEach(el => {
       const r = cache.get(el.dataset.avail);
-      if (fresh(r)) { el.innerHTML = cardHtml(r); el.dataset.level = level(r); } else if (seen) seen.observe(el);
+      if (fresh(r)) { el.innerHTML = cardHtml(r); el.dataset.level = level(r); } else if (seen) { seen.observe(el); watched.add(el); }
     });
   }
 
@@ -118,7 +123,8 @@ const RLAvail = (() => {
     if (r.error) return 'Availability unknown right now';
     if (!r.found) return 'Not in the library catalog';
     if (r.reason === 'no-physical-copies') return 'The catalog lists no copies';
-    if (r.reason === 'counts-missing') return L === 'none' ? 'Not available right now' : 'Available';
+    if (r.reason === 'not-at-lending') return 'No copies listed at the Lending desk';
+    if (r.reason === 'counts-missing') return L === 'available' ? 'Available (the catalog gives no count)' : L === 'none' ? 'Not available right now' : 'The catalog gives no count right now';
     if (L === 'none') return r.total === 1 ? 'Checked out' + (out(r) === 'checked out' ? '' : ' or unavailable') : 'All ' + r.total + ' ' + out(r);
     return r.total === 1 ? 'Available for checkout' : r.available + ' of ' + r.total + ' available for checkout';
   }
@@ -146,7 +152,7 @@ const RLAvail = (() => {
     if (r.demo) meta.push('<strong>Demo numbers, not live.</strong> <a href="' + esc(location.pathname + location.hash) + '">Show the real catalog</a>');
     else if (r.error) meta.push('The library catalog didn’t answer. Open it to check.');
     else if (r.stale) meta.push('Last checked ' + ago(r) + '. The catalog isn’t answering right now, so this may be out of date.');
-    else if (r.found && r.reason !== 'no-physical-copies') meta.push('Checked ' + ago(r));
+    else if (r.found && L !== 'unknown') meta.push('Checked ' + ago(r));
     if (!r.found && !r.error) meta.push('Ask at the desk whether it’s in.');
     if (link) meta.push('<a href="' + esc(link) + '" target="_blank" rel="noopener">Library catalog ↗</a>');
     section.innerHTML = '<p class="avail-head"><span class="avail-dot" aria-hidden="true"></span><strong>' + esc(headline(r)) + '</strong></p>' +

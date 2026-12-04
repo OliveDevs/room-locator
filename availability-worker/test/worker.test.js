@@ -117,6 +117,43 @@ test('input checks: this is not an open proxy', async () => {
   assert.ok(calls.every(u => u.includes('photos.json') || u.startsWith('https://cmu.alma.exlibrisgroup.com/view/sru/01CMU_INST?')), 'only the catalog and the allowlist are ever fetched');
 });
 
+test('after a catalog failure it pauses 30 s instead of retrying every request', async () => {
+  mode = 'down';
+  await get('/v1/availability?id=' + CLAMP);
+  const n = calls.filter(u => u.includes('/view/sru/')).length;
+  for (let i = 0; i < 5; i++) await get('/v1/availability?id=' + CLAMP);
+  assert.equal(calls.filter(u => u.includes('/view/sru/')).length, n, 'no new catalog calls during the pause');
+  mode = 'ok'; now += 31 * 1000;
+  const [res] = await get('/v1/availability?id=' + CLAMP);
+  assert.equal(res.status, 200);
+});
+
+test('X-Avail-Source says where an answer came from', async () => {
+  assert.equal((await get('/v1/availability?id=' + CLAMP))[0].headers.get('X-Avail-Source'), 'catalog');
+  assert.equal((await get('/v1/availability?id=' + CLAMP))[0].headers.get('X-Avail-Source'), 'memory');
+});
+
+test('Cache API layer: a new instance reuses the data center copy instead of asking the catalog', async () => {
+  const store = new Map(), waits = [];
+  globalThis.caches = { default: {
+    match: async k => store.has(k) ? new Response(store.get(k)) : undefined,
+    put: async (k, r) => { store.set(k, await r.text()); } } };
+  try {
+    const c = { waitUntil: p => waits.push(p) };
+    await worker.fetch(new Request('https://w.example/v1/availability?id=' + CLAMP), env(), c);
+    await Promise.all(waits);
+    assert.equal(store.size, 1);
+    _reset(); calls = [];                       // a cold instance
+    const res = await worker.fetch(new Request('https://w.example/v1/availability?id=' + CLAMP), env(), c);
+    assert.equal(res.headers.get('X-Avail-Source'), 'cache-api');
+    assert.equal((await res.json()).available, 5);
+    assert.equal(calls.filter(u => u.includes('/view/sru/')).length, 0);
+    _reset(); mode = 'down'; now += 60 * 60 * 1000;   // an hour later, catalog down: the old copy stands in, marked stale
+    const late = await (await worker.fetch(new Request('https://w.example/v1/availability?id=' + CLAMP), env(), c)).json();
+    assert.equal(late.stale, true); assert.equal(late.available, 5);
+  } finally { delete globalThis.caches; }
+});
+
 test('per-visitor rate limit', async () => {
   const [res] = await get('/v1/availability?id=' + CLAMP, env({ LIMITER: { limit: async () => ({ success: false }) } }));
   assert.equal(res.status, 429);
