@@ -32,57 +32,59 @@
       drop.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; shut = setTimeout(function () { hovered = false; set(false); }, 220); });
     });
 
-    // A fixed sprite box keeps every pose on the same baseline and center.
-    var run = document.querySelector('.loki-run'), img = run && run.querySelector('img');
-    if (!img) return;
-    var PIC = function (name) { return 'dog/console/' + name + '.png?v=1'; };
+    // One matching illustration atlas: six walk frames, sit/blink, two tilts and two wave poses.
+    var run = document.querySelector('.loki-run'), fallback = run && run.querySelector('img');
+    if (!fallback) return;
     var motion = matchMedia('(prefers-reduced-motion: reduce)');
-    var frames = {}, names = ['sit-0', 'sit-1'];
-    for (var i = 0; i < 6; i++) names.push('walk-' + i);
-    img.style.cssText = 'width:72px;height:60px;object-fit:contain;object-position:center bottom;transform-origin:center bottom;will-change:transform;';
-    run.style.overflow = 'hidden';
-    var x = 2, left = false, resting = true, elapsed = 0, last = 0, raf = 0;
-    var width = function () { return Math.max(0, run.clientWidth - 76); };
-    var endpoint = width(), from = 2, to = endpoint, duration = 0;
-    function draw(name) {
-      if (frames[name] && frames[name].complete && frames[name].naturalWidth && img.getAttribute('src') !== PIC(name)) img.src = PIC(name);
-      img.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (left ? ' scaleX(-1)' : '');
-    }
-    function tick(now) {
-      raf = 0;
-      if (document.hidden || motion.matches) return;
-      var dt = last ? Math.min(50, now - last) : 0;
-      last = now; elapsed += dt;
-      var edge = width();
-      // On resize, restart from the visible position instead of snapping to an old endpoint.
-      if (edge !== endpoint) { endpoint = edge; x = Math.min(x, edge); from = x; to = left ? 2 : edge; duration = Math.max(600, Math.abs(to - from) / 40 * 1000); elapsed = 0; }
-      if (resting) {
-        draw(elapsed > 2600 && elapsed < 2780 ? 'sit-1' : 'sit-0');
-        if (elapsed >= 5000 && edge > 4) {
-          resting = false; elapsed = 0; from = x; to = left ? 2 : edge;
-          duration = Math.max(900, Math.abs(to - from) / 40 * 1000);
-        }
-      } else {
-        var p = Math.min(1, elapsed / duration), ease = p * p * (3 - 2 * p);
-        x = from + (to - from) * ease;
-        // Advance feet with distance, so they slow with the walk at either end.
-        draw('walk-' + (Math.floor(Math.abs(x - from) / 6) % 6));
-        if (p >= 1) { resting = true; elapsed = 0; left = !left; draw('sit-0'); }
+    var atlas = new Image();
+    atlas.onload = function () {
+      var sprite = document.createElement('span');
+      sprite.className = 'loki-sprite'; sprite.setAttribute('aria-hidden', 'true');
+      sprite.style.cssText = 'position:absolute;left:0;bottom:0;width:72px;height:60px;background-image:url("loki-header-atlas-v2.png");background-size:288px 180px;background-repeat:no-repeat;transform-origin:center bottom;will-change:transform;pointer-events:none;';
+      run.appendChild(sprite); fallback.hidden = true; fallback.style.display = 'none'; run.style.overflow = 'hidden';
+      var x = 2, left = false, resting = true, elapsed = 0, last = 0, raf = 0, trips = 0;
+      var width = function () { return Math.max(0, run.clientWidth - 76); };
+      var endpoint = width(), from = 2, to = endpoint, duration = 0;
+      function draw(frame) {
+        sprite.style.backgroundPosition = -(frame % 4) * 72 + 'px ' + -Math.floor(frame / 4) * 60 + 'px';
+        sprite.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (left ? ' scaleX(-1)' : '');
       }
-      raf = requestAnimationFrame(tick);
-    }
-    function resume() {
-      cancelAnimationFrame(raf); raf = 0; last = 0;
-      if (motion.matches) { x = 2; left = false; resting = true; elapsed = 0; draw('sit-0'); }
-      else if (!document.hidden) raf = requestAnimationFrame(tick);
-    }
-    Promise.all(names.map(function (name) {
-      return new Promise(function (resolve) {
-        var frame = frames[name] = new Image();
-        frame.onload = resolve; frame.onerror = resolve; frame.src = PIC(name);
-      });
-    })).then(function () { draw('sit-0'); resume(); });
-    document.addEventListener('visibilitychange', resume);
-    motion.addEventListener('change', resume);
+      function tick(now) {
+        raf = 0;
+        if (document.hidden || motion.matches) return;
+        var dt = last ? Math.min(50, now - last) : 0;
+        last = now; elapsed += dt;
+        var edge = width();
+        if (edge !== endpoint) { endpoint = edge; x = Math.min(x, edge); from = x; to = left ? 2 : edge; duration = Math.max(600, Math.abs(to - from) / 40 * 1000); elapsed = 0; }
+        if (resting) {
+          var frame = 6;
+          if (elapsed > 1000 && elapsed < 3100) {
+            var sequence = trips % 3 === 1 ? [6,8,8,6,9,9,6] : trips % 3 === 2 ? [6,10,11,10,11,10,6] : [6,6,7,6,6,6,6];
+            frame = sequence[Math.min(6, Math.floor((elapsed - 1000) / 300))];
+          }
+          draw(frame);
+          if (elapsed >= 5000 && edge > 4) {
+            resting = false; elapsed = 0; from = x; to = left ? 2 : edge;
+            duration = Math.max(900, Math.abs(to - from) / 40 * 1000);
+          }
+        } else {
+          var p = Math.min(1, elapsed / duration), ease = p * p * (3 - 2 * p);
+          x = from + (to - from) * ease;
+          draw(Math.floor(Math.abs(x - from) / 6) % 6);
+          if (p >= 1) { resting = true; elapsed = 0; left = !left; trips++; draw(6); }
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      function resume() {
+        cancelAnimationFrame(raf); raf = 0; last = 0;
+        if (motion.matches) { x = 2; left = false; resting = true; elapsed = 0; draw(6); }
+        else if (!document.hidden) raf = requestAnimationFrame(tick);
+      }
+      draw(6); resume();
+      document.addEventListener('visibilitychange', resume);
+      motion.addEventListener('change', resume);
+    };
+    // If the new art cannot load, retain the original still image instead of a blank header.
+    atlas.src = 'loki-header-atlas-v2.png';
   });
 })();
