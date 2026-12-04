@@ -180,7 +180,8 @@ async function withRecords(files) {
 // Returns true when the branch contains the update.
 async function publish(files, message, button, blobs) {
   if (!keep.get('rl-key')) { afterKey = () => button ? button.click() : publish(files, message, button, blobs); askForKey('Saving to the website needs the staff passcode on this device, once.'); return false; }
-  if (!keep.get('rl-name')) { needName(); return false; }     // every change in Change history says who made it
+  // inventory and kit changes go into Change history, so they need a name; passcodes and settings do not
+  if (!keep.get('rl-name') && Object.keys(files).some(p => /^(data|room|pending|kits)\.json$/.test(p))) { needName(); return false; }
   const label = button ? button.textContent : ''; if (button) { button.disabled = true; button.textContent = 'Saving...'; }
   try {
     const stamp = new Date().toISOString();
