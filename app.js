@@ -993,8 +993,7 @@ function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');a
   // staff shortcuts at the top of the home, kits and room pages, on a signed-in device only
   if(!k&&staffSignedIn()){
     const kitId=hash.startsWith('kit-')?hash.slice(4):'';
-    let manager=false;try{manager=localStorage.getItem('rl-role')==='manager'}catch(e){}   // the wake-up lights are for managers
-    const strip=hash==='room'?staffStrip([['tool=shelf','Move a shelf'],['tool=add','Add an item']].concat(manager?[['tool=lights','Wake-up lights']]:[]))
+    const strip=hash==='room'?staffStrip([['tool=shelf','Move a shelf'],['tool=add','Add an item'],['tool=lights','Wake-up lights']])
       :hash==='kits'?staffStrip([['kit=new','Add a new kit'],['tool=kits','Edit kits']])
       :kitId?staffStrip([['kit='+encodeURIComponent(kitId),'Edit this kit'],['kit=new','Add a new kit']])
       :!hash&&!query?staffStrip([['tool=add','Add an item'],['tool=many','Move several things'],['tool=edit','Items with no photo'],['tool=sync','Sync website'],['log','Change history']]):'';

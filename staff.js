@@ -391,10 +391,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit kits'], ['sync', 'Sync website'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit kits'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
-  const allowed = k => isManager() || (k !== 'lights' && (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false));   // the wake-up lights are for managers only
+  const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
   function applyAccess() {
     tabs.forEach(t => { $('tab-' + t).hidden = !allowed(t); });
     $('edit-remove-box').hidden = !allowed('remove');
@@ -1646,7 +1646,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const tool = q.get('tool'), kitId = q.get('kit');
     if (tool && tabs.includes(tool)) {
       if (allowed(tool)) { $('tab-' + tool).click(); $('tab-' + tool).scrollIntoView({ behavior: 'smooth', block: 'start' }); if (tool === 'edit' && !$('edit-todo').hidden) $('edit-todo').open = true; }
-      else status.textContent = tool === 'lights' ? 'The wake-up lights are for Lending managers.' : 'A Lending manager has turned that tool off for student staff.';
+      else status.textContent = 'A Lending manager has turned that tool off for student staff.';
       history.replaceState(null, '', location.pathname); return;
     }
     if (kitId) {

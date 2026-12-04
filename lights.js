@@ -1,4 +1,4 @@
-// The light board: managers draw what the console's lights do when it wakes up, watch it play here, and send it to
+// The light board: staff draw what the console's lights do when it wakes up, watch it play here, and send it to
 // the console with one code (RL:LIGHTS). Up to 4 pictures of 81 lights, 16 colours. The console keeps it on its SD card.
 (() => {
   const box = document.getElementById('lights'); if (!box) return;
