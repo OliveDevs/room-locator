@@ -484,8 +484,10 @@ function itemView(k,fromConsole){
   if (!location.search) app.querySelector('.back').href = '#';
   if(!fromConsole){const r=app.querySelector('.reminder-top'),lead=app.querySelector('.item-lead');if(r&&lead)lead.after(r)}   // browsing: the item comes first, the return reminder after it (from the console's code it stays on top: you are borrowing it)
   attachCalendar(k,fromConsole);
-  {const lead=app.querySelector('.item-lead');if(lead&&k.in){lead.insertAdjacentHTML('beforeend',whereHtml(k,live));attach3d(app)}}   // the room map sits under the photo on a computer, under the shelf box on a phone
-  if(k.in&&k.h){const loc=app.querySelector('.item-summary .location');if(loc){loc.insertAdjacentHTML('afterend','<div class="item-code" id="item-code"><div class="kit-qr"></div><p><strong>Light its shelf in Lending.</strong> Hold this up to the scanner on the console and its shelf lights up on the model.</p></div>');showItemCode(k)}}
+  // where it is: the room map and the console code share a band under the item (under the photo on a phone it comes first)
+  const whereBand=()=>{const lead=app.querySelector('.item-lead');if(!lead)return null;let b=lead.querySelector('.item-where');if(!b){lead.insertAdjacentHTML('beforeend','<section class="item-where" aria-label="Where it is"></section>');b=lead.querySelector('.item-where')}return b};
+  if(k.in){const map=whereHtml(k,live);if(map){whereBand().insertAdjacentHTML('afterbegin',map);attach3d(app)}}
+  if(k.in&&k.h){const band=whereBand();if(band){band.insertAdjacentHTML('beforeend','<div class="item-code" id="item-code"><div class="kit-qr"></div><p><strong>Light its shelf in Lending.</strong> Hold this up to the scanner on the console and its shelf lights up on the model.</p></div>');showItemCode(k)}}
   if(liveAvail()){const loc=app.querySelector('.item-summary .location');if(loc)attachAvail(k,loc)}
   {const pose=itemPose(k),first=document.querySelector('.guide-stack .guide-section');if(pose&&first)first.insertAdjacentHTML('afterbegin',pup(pose,'pup-item'))}
   const modelChoice=document.getElementById('model-choice');

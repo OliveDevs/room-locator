@@ -206,14 +206,18 @@
   color: var(--catalog-hero-text);
 }
 
-/* Item page: on a computer the room map fills the column under the photo; on a phone it follows the shelf box */
-@media (min-width: 641px) {
-  .public-site .item-lead { grid-template-rows: auto 1fr; }
-  .public-site .item-lead > .item-summary { grid-column: 1; grid-row: 1 / span 2; }
-  .public-site .item-lead > .item-photo { grid-column: 2; grid-row: 1; }
-  .public-site .item-lead > .where-map { grid-column: 2; grid-row: 2; align-self: start; max-width: none; margin-top: 28px; }
-}
+/* Item page: the item and whether it's in on the left, its photo on the right, then where it is across the full width */
+.public-site .item-where { display: contents; }   /* its two parts line up with the columns above: map under the shelf box, code under the photo */
+.public-site .item-where .where-map { grid-column: 1; margin: 16px 0 0; max-width: 540px; }
+.public-site .item-where .item-code { grid-column: 2; align-self: start; margin: 16px 0 0; max-width: 340px; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 30px; }
+.public-site .item-where .item-code .kit-qr { width: 150px; }
+.public-site .item-where .item-code p { font-size: 15px; }
+@media (max-width: 860px) { .public-site .item-where .item-code .kit-qr { width: 130px; } }
 @media (max-width: 640px) {
   .public-site .item-lead > .item-photo { order: 1; }
-  .public-site .item-lead > .where-map { margin-top: 18px; }
+  .public-site .item-where .where-map, .public-site .item-where .item-code { grid-column: 1; }
+  .public-site .item-where .item-code { flex-direction: row; align-items: center; padding-top: 0; max-width: none; }
+  .public-site .item-where .item-code .kit-qr { width: 120px; }
 }
+.public-site .item-lead > .item-photo-own img { background: #fff !important; width: 100% !important; max-width: none; height: auto !important; aspect-ratio: 4 / 3; margin: 0; padding: 28px; object-fit: contain; border-radius: 12px; }
+.public-site .item-lead > .item-photo figcaption { padding: 12px 2px 0; }
