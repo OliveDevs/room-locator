@@ -364,3 +364,15 @@
 :root[data-theme=dark] .public-site{--catalog-hero:#33322f}
 :root[data-theme=dark] .public-site .catalog-hero{background:#33322f;border:1px solid #3d3c38}
 :root[data-theme=dark] .site-footer,:root[data-theme=dark] body.public-site .site-footer{background:#1f1e1d}
+
+/* staff: the word Staff by the title on any page of a signed-in device; calmer tool tabs; the name field when it's needed */
+.site-header a.brand-staff{color:inherit;text-decoration:none}
+.site-header a.brand-staff:hover{text-decoration:underline}
+.staff-main .tool-tabs button{font:650 15px/1.2 var(--body);color:var(--ink);border:0;background:transparent}
+.staff-main .tool-tabs button:hover{background:var(--white)}
+:root[data-theme] .staff-main .tool-tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:transparent}
+:root[data-theme] .staff-main .tool-tabs{background:var(--soft)}
+#tool-lights .lights-in-tool > summary{display:none}
+#device-name.need-name{outline:3px solid #c41230;outline-offset:2px}
+/* the light board now lives in the tools, so the side column keeps its width while it is open */
+@media (min-width: 841px) { body.staff-page .staff-dashboard:has(#lights[open]) { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); } }

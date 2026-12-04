@@ -4,6 +4,15 @@
   function ready(f) { if (document.readyState !== 'loading') f(); else document.addEventListener('DOMContentLoaded', f); }
 
   ready(function () {
+    // a device signed in as staff (it holds the site key) says so next to the title on every page, and the word leads back
+    // to the staff tools
+    var signedIn = false; try { signedIn = !!localStorage.getItem('rl-key'); } catch (e) { }
+    var home = document.querySelector('.brand-home');
+    if (signedIn && home && !document.querySelector('.brand-staff')) {
+      var tag = document.createElement('a'); tag.className = 'brand-staff'; tag.href = 'staff.html'; tag.textContent = 'Staff';
+      tag.setAttribute('aria-label', 'Signed in as staff: open the staff tools'); home.after(' ', tag);
+    }
+
     // Browse items: a menu of the categories. Opens on click, closes on a choice, a click elsewhere or Escape.
     document.querySelectorAll('.nav-drop').forEach(function (drop) {
       var btn = drop.querySelector('.nav-drop-btn'), menu = drop.querySelector('.nav-menu');

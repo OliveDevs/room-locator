@@ -59,6 +59,12 @@ async function openLocked(all, pass, slot) {
 // when it signed in with the owner or manager passcode, or someone pasted the GitHub key on it.
 // (This is a lock on the page: everyone signed in uses the same GitHub key underneath.)
 const isManager = () => keep.get('rl-role') === 'manager';
+// saving waits for a name, so Change history always says who made each change
+function needName() {
+  const field = document.getElementById('device-name'), line = document.getElementById('staff-status');
+  if (line) line.textContent = 'Type your name or initials in \u201cYour name in Change history\u201d at the top first. Then press save again.';
+  if (field) { field.classList.add('need-name'); field.scrollIntoView({ behavior: 'smooth', block: 'center' }); field.focus({ preventScroll: true }); }
+}
 // the folds at the bottom sit in three groups (Records, Settings, Manuals and help): opening one opens its group too
 const openFold = el => { for (let d = el; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; };
 // a name or initials this device signs its changes with in Change history (optional, set under Passcode and sign-out)
@@ -174,6 +180,7 @@ async function withRecords(files) {
 // Returns true when the branch contains the update.
 async function publish(files, message, button, blobs) {
   if (!keep.get('rl-key')) { afterKey = () => button ? button.click() : publish(files, message, button, blobs); askForKey('Saving to the website needs the staff passcode on this device, once.'); return false; }
+  if (!keep.get('rl-name')) { needName(); return false; }     // every change in Change history says who made it
   const label = button ? button.textContent : ''; if (button) { button.disabled = true; button.textContent = 'Saving...'; }
   try {
     const stamp = new Date().toISOString();
@@ -350,7 +357,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     }; i.onerror = () => no(Error('unreadable')); i.src = URL.createObjectURL(file); });
   }
   // ---- tabs
-  const tabs = ['move', 'shelf', 'many', 'add', 'edit', 'kits', 'sync'];
+  const tabs = ['move', 'shelf', 'many', 'add', 'edit', 'kits', 'sync', 'lights'];
   tabs.forEach(t => $('tab-' + t).addEventListener('click', () => {
     if ($('tab-' + t).getAttribute('aria-selected') === 'false' && playTimer) stopPlay(false);
     if (t !== 'sync' && stream) stopCamera();
@@ -360,7 +367,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       tab.tabIndex = tool === t ? 0 : -1;
       $('tool-' + tool).hidden = tool !== t;
     }
-    $('code-out').hidden = !made.length || t === 'sync'; status.textContent = '';
+    $('code-out').hidden = !made.length || t === 'sync' || t === 'lights'; status.textContent = '';
+    if (t === 'lights') $('lights').open = true;   // opening it loads the light board
   }));
   document.querySelector('.tool-tabs').addEventListener('keydown', event => {
     const visibleTabs = tabs.map(tool => $('tab-' + tool)).filter(tab => !tab.hidden);
@@ -386,7 +394,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit kits'], ['sync', 'Sync website'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
-  const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
+  const allowed = k => isManager() || (k !== 'lights' && (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false));   // the wake-up lights are for managers only
   function applyAccess() {
     tabs.forEach(t => { $('tab-' + t).hidden = !allowed(t); });
     $('edit-remove-box').hidden = !allowed('remove');
@@ -1295,7 +1303,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   $('signed-out').addEventListener('click', () => $('device-signout').click());
   $('device-signout').addEventListener('click', () => { keep.set('rl-key', null); keep.set('rl-role', null); keep.set('rl-slot', null); drawRole(); drawHomeStatus(); status.textContent = 'This device is signed out.'; });
   addEventListener('rl-key-changed', drawHomeStatus);
-  $('device-name').value = keep.get('rl-name'); $('device-name').addEventListener('change', e => { keep.set('rl-name', e.target.value.trim() || null); status.textContent = e.target.value.trim() ? 'Your changes from this device now show \u201c' + e.target.value.trim() + '\u201d in Change history.' : 'Changes from this device no longer show a name.'; });
+  $('device-name').value = keep.get('rl-name'); $('device-name').addEventListener('change', e => { keep.set('rl-name', e.target.value.trim() || null); e.target.classList.toggle('need-name', !e.target.value.trim()); status.textContent = e.target.value.trim() ? 'Your changes from this device now show \u201c' + e.target.value.trim() + '\u201d in Change history.' : 'A name is needed before this device can save changes.'; });
   passcodeGone().then(gone => { if (!gone) return; drawRole(); drawHomeStatus(); dispatchEvent(new Event('rl-key-changed')); status.textContent = 'A manager changed the passcode this device signed in with, so it was signed out. Sign in again with the new passcode, or scan the console.'; }).catch(() => {});
   // ---- "Check everything": one button that looks at each link in the chain and says in plain words what is fine and
   // what is not. It only reads; the one thing it can change (renewing the locked copies of the key) has its own button.
