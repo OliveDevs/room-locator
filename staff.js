@@ -1639,4 +1639,19 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   $('home-wait-show').addEventListener('click', () => { if (!made.length) return; madeAt = 0; drawCode(); $('code-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   syncMade(); drawLog(); drawHomeStatus(); if (made.length) { madeAt = 0; drawCode(); }
   window.__rlSync = { readPage, apply: async lines => { await apply(lines); return { data: outData, room: outRoom }; } };   // (for testing)
+  // from an item page's staff box: staff.html#item=<hash>&do=move|edit|remove opens that tool with the item already chosen
+  const fromItemPage = () => {
+    const q = new URLSearchParams(location.hash.slice(1)), h = q.get('item'), k = h && kinds.find(x => x.h === h); if (!k) return;
+    const want = q.get('do') === 'move' ? 'move' : 'edit';
+    if (!allowed(want)) { status.textContent = 'A Lending manager has turned ' + (want === 'move' ? 'Move an item' : 'Edit an item') + ' off for student staff.'; return; }
+    $('tab-' + want).click();
+    if (want === 'move') { mf.elements.thing.value = k.n; mf.elements.thing.dispatchEvent(new Event('input', { bubbles: true })); if (typeof refresh3d === 'function') refresh3d(); mf.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else {
+      selectEditItem(k);
+      if (q.get('do') === 'remove' && !$('edit-remove-box').hidden) { $('edit-remove-box').open = true; $('edit-remove-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else $('edit-fields').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    history.replaceState(null, '', location.pathname);
+  };
+  fromItemPage(); addEventListener('hashchange', fromItemPage);
 }).catch(err => { console.error(err); status.textContent = 'Could not load the inventory. Open this page from the published site or a local web server.'; });

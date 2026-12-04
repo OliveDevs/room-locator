@@ -496,13 +496,13 @@ function itemView(k,fromConsole){
   if(modelNumber)modelNumber.addEventListener('input',()=>{const term=modelNumber.value.trim();document.getElementById('manual-search').href=search(term?term+' official manual':k.n+' manufacturer manual')});
   const img=app.querySelector('.item-photo img');
   if(img)img.addEventListener('error',()=>{img.hidden=true;img.parentElement?.classList.add('photo-unavailable')});
-  arrangeItem(fromConsole);
+  arrangeItem(fromConsole,k);
 }
 // The item page. What most people need comes first and calmly: the photo and what it is, then where it lives (a 3D
 // room or a flat map, switched with one toggle), then how to use it. Whether it's in, which shelf and the console code
 // stay with you in a card on the side as you scroll (on a phone, a bar along the bottom that opens to show the code).
 // The borrowing rules are the same for everything, so they have their own page instead of repeating here.
-function arrangeItem(fromConsole){
+function arrangeItem(fromConsole,k){
   const lead=app.querySelector('.item-lead');if(!lead)return;
   const el=(tag,cls,...kids)=>{const e=document.createElement(tag||'div');if(cls)e.className=cls;kids.filter(Boolean).forEach(k=>e.appendChild(typeof k==='string'?document.createTextNode(k):k));return e};
   const pick=s=>app.querySelector(s);
@@ -558,6 +558,10 @@ function arrangeItem(fromConsole){
   if(reminder){const r=el('div','pdp-card-remind',reminder);if(fromConsole)card.classList.add('borrowing');card.appendChild(r)}   // the return reminder rides along with the code
   const note=loc&&loc.querySelector('p');if(note&&note.querySelector('a, strong')&&!liveAvail())card.appendChild(el('p','pdp-card-note',...note.childNodes));
   card.appendChild(el('a','pdp-rules-link','Borrowing rules and late fees')).href='#rules';
+  // a device signed in as staff gets the item's staff tools right here; each opens the staff page with this item chosen
+  let staff=false;try{staff=!!localStorage.getItem('rl-key')}catch(e){}
+  if(staff&&k&&k.h){const box=el('div','pdp-staff');const go=(what,label)=>'<a href="staff.html#item='+encodeURIComponent(k.h)+'&do='+what+'">'+label+'</a>';
+    box.innerHTML='<h2>Staff tools</h2><p>'+go('move','Move it to another shelf')+go('edit','Edit details or photo')+go('remove','Take it out of Lending')+'</p>';card.appendChild(box)}
   lead.textContent='';lead.className='item-lead pdp';lead.style.setProperty('--tab',getComputedStyle(app).getPropertyValue('--cat'));
   lead.append(main,card);
   if(layout)layout.remove();

@@ -376,3 +376,12 @@
 #device-name.need-name{outline:3px solid #c41230;outline-offset:2px}
 /* the light board now lives in the tools, so the side column keeps its width while it is open */
 @media (min-width: 841px) { body.staff-page .staff-dashboard:has(#lights[open]) { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); } }
+
+/* item page: staff tools in the side card, only on a device signed in as staff */
+.pdp-staff { padding-top: 14px; border-top: 1px solid var(--line); }
+.pdp-staff h2 { font: 750 16px/1.2 var(--display); margin: 0 0 8px; }
+.pdp-staff p { display: grid; gap: 6px; margin: 0; }
+.pdp-staff a { display: block; padding: 9px 12px; border-radius: 10px; background: var(--soft); color: var(--ink); font-weight: 650; font-size: 14px; text-decoration: none; }
+.pdp-staff a:hover { background: var(--ink); color: var(--paper); }
+.pdp-staff a[href*="do=remove"] { color: #c41230; }
+@media (max-width: 999px) { .pdp-card .pdp-staff { display: none; } .pdp-card.open .pdp-staff { display: block; grid-column: 1 / -1; } }
