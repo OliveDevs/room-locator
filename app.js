@@ -816,7 +816,6 @@ function roomView(){
   document.title='Room map · IDeATe Lending';
   const placed=(ROOM.units||[]).filter(u=>u.rect&&u.code!=='DOO');           // Doodads stands on top of Under the Desk: one block for both
   const itemsIn=code=>K.filter(k=>k.u===code);
-  const colourOf=u=>{const n={};itemsIn(u.code).concat(u.code==='UND'?itemsIn('DOO'):[]).forEach(k=>n[k.c]=(n[k.c]||0)+1);const top=Object.entries(n).sort((x,y)=>y[1]-x[1])[0];return top?top[0]:''};
   const nameOf=u=>u.code==='UND'?'Under the Desk + Doodads':u.name;
   const pos=r=>'left:'+(r[0]/2)+'%;top:'+(r[1]/1.5)+'%;width:'+Math.max(4,(r[2]-r[0])/2)+'%;height:'+Math.max(4,(r[3]-r[1])/1.5)+'%';
   const elsewhere=ROOM.units.filter(u=>!u.rect&&itemsIn(u.code).length);
@@ -826,8 +825,8 @@ function roomView(){
     '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
     '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
     DESK_RECTS.map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<span class="room-tag room-tag-desk">Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
-    placed.map(u=>{const c=colourOf(u),small=(u.rect[2]-u.rect[0])<12,tall=(u.rect[3]-u.rect[1])/1.5>(u.rect[2]-u.rect[0])/2*1.4;
-      return '<button type="button" class="room-block'+(small?' small':'')+(tall?' tall':'')+'" data-unit="'+esc(u.code)+'" style="'+pos(u.rect)+';--cat:'+catColor(c)+';--cat-ink:'+(CAT_INK[c]||'#000')+'"><span>'+esc(nameOf(u))+'</span></button>'}).join('')+
+    placed.map(u=>{const small=(u.rect[2]-u.rect[0])<12,tall=(u.rect[3]-u.rect[1])/1.5>(u.rect[2]-u.rect[0])/2*1.4;
+      return '<button type="button" class="room-block'+(small?' small':'')+(tall?' tall':'')+'" data-unit="'+esc(u.code)+'" style="'+pos(u.rect)+';--cat:'+unitHex(u)+';--cat-ink:#1f1e1d"><span>'+esc(nameOf(u))+'</span></button>'}).join('')+
     '</div></div><div id="room-detail" class="room-detail"><h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p></div></div>'+
     (elsewhere.length?'<p class="room-note"><strong>Kept outside this room:</strong> '+elsewhere.map(u=>esc(u.name)+' ('+itemsIn(u.code).length+')').join(', ')+'. Ask at the desk for these.</p>':'')+
     '<p class="room-note">Shelves are numbered from the bottom: shelf 1 is the lowest. In Lending, the console lights the exact shelf when you look an item up.</p>';
@@ -862,10 +861,8 @@ function roomView(){
     detail.querySelector('.room-whole').addEventListener('click',wholeRoom);
     detail.querySelectorAll('.case-row').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;
       pickShelf(row.dataset.unit,Number(row.dataset.shelf));if(matchMedia('(max-width:780px)').matches)document.getElementById('room-3d').scrollIntoView({behavior:'smooth',block:'nearest'})}));
-    const picked=detail.querySelector('.case-row.picked');
-    detail.scrollTop=0;
+      detail.scrollTop=0;
     if(matchMedia('(max-width:780px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
-    else if(picked)picked.scrollIntoView({block:'nearest'});
   };
   app.querySelectorAll('.room-block').forEach(button=>button.addEventListener('click',()=>showUnit(button.dataset.unit)));
   const openUnit=code=>{if(!code){wholeRoom();return}view?.mark([]);view?.focus(together(code));showUnit(code)};
@@ -946,7 +943,8 @@ function kitMapHtml(kit){
   return marks.size?'<div class="where-map kit-map"><h2>Where the pieces are</h2><p>Each shelf lights in the colour of its number in the list. The rest of the room fades back.</p><div class="where-3d room3d" hidden></div>'+miniRoomHtml([...marks.values()],'#c41230')+'<button type="button" class="where-3d-go" data-kit-shelves="'+esc(lit.join(' '))+'">See the pieces in 3D</button></div>':'';
 }
 function kitsView(id){
-  const kit=KITS.find(x=>x.id===id), find=n=>K.find(k=>k.n===n);
+  const MERGED={stream:'interview',band:'music',press:'sew',projection:'present'};   // kits folded into another one
+  const kit=KITS.find(x=>x.id===(MERGED[id]||id)), find=n=>K.find(k=>k.n===n);
   if(!kit){document.title='Kits \u00b7 IDeATe Lending';
     app.innerHTML='<div class="hero-row"><div><h1>Project kits</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
   document.title=kit.name+' \u00b7 IDeATe Lending';

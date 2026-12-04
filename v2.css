@@ -359,3 +359,8 @@
 .kit-side .reminder-top{margin:0;padding:16px 0 0;border-top:1px solid var(--line);max-width:none}
 @media (min-width:1000px){.kit-side{top:96px;max-height:calc(100vh - 116px);overflow:auto}}
 .kit-side .reminder-row{display:flex;flex-wrap:wrap;gap:8px}.kit-side .reminder-row input{flex:1 1 100%;min-width:0}.kit-side .reminder-row button{flex:1 1 auto}.kit-side .reminder-top p{font-size:12px}
+
+/* dark: the welcome box and footer are a warm grey a step lighter than the page, not navy */
+:root[data-theme=dark] .public-site{--catalog-hero:#33322f}
+:root[data-theme=dark] .public-site .catalog-hero{background:#33322f;border:1px solid #3d3c38}
+:root[data-theme=dark] .site-footer,:root[data-theme=dark] body.public-site .site-footer{background:#1f1e1d}
