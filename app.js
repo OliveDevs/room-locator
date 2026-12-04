@@ -366,16 +366,20 @@ function whereHtml(k,live){
 }
 // The same 3D room the staff page uses, loaded only when someone asks for it (it is a big download for a phone)
 const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();no(Error(src))};document.head.appendChild(t)});
-async function load3d(){
-  if(!window.THREE)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
-  if(!THREE.OrbitControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-  if(!window.Room3D)await loadScript('room3d.js?v=room-5');
+let room3dPromise;
+function load3d(){
+  room3dPromise ||= (async () => {
+    if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+    if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
+    if (!window.Room3D) await loadScript('room3d.js?v=catalog-1');
+  })().catch(error => { room3dPromise = undefined; throw error; });
+  return room3dPromise;
 }
 function attach3d(root){
   root.querySelectorAll('.where-3d-go').forEach(b=>b.addEventListener('click',async()=>{
     const box=b.nextElementSibling;b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
     b.disabled=true;b.textContent='Loading the room...';
-    try{await load3d();box.hidden=false;
+    try{await load3d();if(!box.isConnected)return;box.hidden=false;
       if(!box.dataset.ready&&b.dataset.kitShelves!==undefined){const list=b.dataset.kitShelves.split(' ').filter(Boolean).map(x=>{const f=x.split('-');return {unit:f[0],shelf:Number(f[1]),kind:'k'+f[2]}});
         const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{far:1.1,colors:Object.fromEntries(KIT_HEX.map((h,i)=>['k'+i,h])),idleTip:'Drag to turn the room. Each piece\'s shelf is lit in its colour.'});
         if(view){view.mark(list);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
@@ -417,12 +421,13 @@ function itemView(k,fromConsole){
   app.style.setProperty('--cat',catColor(k.c));app.style.setProperty('--cat-ink',CAT_INK[k.c]||'#000');
   document.body.style.setProperty('--cat',catColor(k.c));document.body.style.setProperty('--cat-ink',CAT_INK[k.c]||'#000');document.body.classList.add('in-cat');   // the banner wears the colour the shelf lights in
   const live=fromConsole?consolePlace():null;
-  const guide=guideFor(k), howto=howtoFor(k), group=k.c+'/'+k.t, related=(DATA.goes[group]||[]).filter(g=>K.some(a=>a.c+'/'+a.t===g));
+  const categoryRoute = '#t'+encodeURIComponent(k.c);
+  const guide=guideFor(k), howto=howtoFor(k), group=k.c+'/'+k.t, related=(DATA.goes?.[group]||[]).filter(g=>K.some(a=>a.c+'/'+a.t===g));
   const manual=(k.r||[]).filter(r=>Array.isArray(r)&&/^https:\/\//.test(r[1]));
   document.title=k.n+' · IDeATe Lending';
-  app.innerHTML='<a class="back" href="./">← All items</a>'+reminderHtml(true,k.n)+'<div class="item-lead"><div class="item-summary"><p class="eyebrow">'+esc(categoryName(k.c))+' / '+esc(k.t)+'</p><h1>'+esc(k.n)+'</h1><p class="intro">'+esc(introFor(k))+'</p>'+(goodFor(k)?'<p class="good-for"><strong>Good for</strong> '+esc(goodFor(k))+'</p>':'')+'<aside class="location"><small>Find it in Lending</small><strong>'+esc(live?live.text:k.in?k.w:'Ask at the desk · '+k.w)+'</strong><p>'+(live?'This is the shelf the console in Lending showed when you scanned it.':'Shelf locations and availability can change. The desk has the current information.')+'</p></aside></div>'+photoHtml(k)+'</div>'+
+  app.innerHTML='<nav class="item-crumbs" aria-label="Item path"><a class="back" href="./">← Browse items</a><a href="'+categoryRoute+'">'+esc(categoryName(k.c))+'</a></nav>'+reminderHtml(true,k.n)+'<div class="item-lead"><div class="item-summary"><p class="eyebrow">'+esc(categoryName(k.c))+' / '+esc(k.t)+'</p><h1>'+esc(k.n)+'</h1><p class="intro">'+esc(introFor(k))+'</p>'+(goodFor(k)?'<p class="good-for"><strong>Good for</strong> '+esc(goodFor(k))+'</p>':'')+'<aside class="location"><small>Find it in Lending</small><strong>'+esc(live?live.text:k.in?k.w:'Ask at the desk · '+k.w)+'</strong><p>'+(live?'This is the shelf the console in Lending showed when you scanned it.':'Shelf locations and availability can change. The desk has the current information.')+'</p></aside></div>'+photoHtml(k)+'</div>'+
   '<div class="guide-layout"><div class="guide-stack">'+(howto?howtoHtml(howto):'<section class="guide-section"><h2>Before you start</h2>'+listItems(guide.need)+'<p class="note">This is a preparation list. Confirm what comes in the loan with staff; accessories and supplies may be separate.</p></section><section class="guide-section"><h2>First steps</h2><ol>'+guide.start.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section>')+
-  ((k.tips?.length||TIPS[k.n]||TIPS[group])?'<section class="guide-section"><h2>Useful tips</h2>'+listItems(k.tips||TIPS[k.n]||TIPS[group])+'</section>':'')+((howto&&!manual.length&&!MODEL_CHOICES[k.n])?(makerSupport(k.n)?'<section class="guide-section"><h2>Maker support</h2>'+external('Open '+makerSupport(k.n)[0]+'\u2019s own support site',makerSupport(k.n)[1])+'<p class="note">Read the model on the item to find its exact manual there.</p></section>':''):manualHtml(k,manual))+'</div><aside class="side-stack"><details class="side-block side-fold"><summary>Borrowing rules and late fees</summary><p>At checkout, confirm the exact model, included parts, condition, and return date with staff. For powered devices, test startup before leaving when possible.</p><p>Visit IDeATe Lending in Hunt Library basement, room A29, across from the elevator. Bring your CMU ID. Check current lending hours and borrowing rules before visiting.</p><p>During the semester, the normal loan is three days with a 6 p.m. due time. Weekends count; university holidays may shift the due date.</p><p>Loans cannot be renewed. Hand the item to staff in A29; drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25.</p>'+external('Official IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+external('Browse CMU’s '+categoryName(k.c)+' collection',collectionUrl(k.c))+'</details>'+(related.length?'<div class="side-block"><h2>Often used with</h2>'+related.map(g=>'<a class="source-link" href="#t'+encodeURIComponent(g)+'">'+esc(g.split('/')[1])+'</a>').join('')+'<p>Compatibility and availability vary by model.</p></div>':'')+''+kitsFor(k)+'<div class="side-block"><h2>Something wrong with it?</h2><p>Missing a part, broken, or this page is wrong? Tell the lending staff.</p><a class="source-link" href="'+esc(problemLink(k,live))+'">Report a problem by email</a></div></aside></div>';
+  ((k.tips?.length||TIPS[k.n]||TIPS[group])?'<section class="guide-section"><h2>Useful tips</h2>'+listItems(k.tips?.length?k.tips:TIPS[k.n]||TIPS[group])+'</section>':'')+((howto&&!manual.length&&!MODEL_CHOICES[k.n])?(makerSupport(k.n)?'<section class="guide-section"><h2>Maker support</h2>'+external('Open '+makerSupport(k.n)[0]+'\u2019s own support site',makerSupport(k.n)[1])+'<p class="note">Read the model on the item to find its exact manual there.</p></section>':''):manualHtml(k,manual))+'</div><aside class="side-stack"><details class="side-block side-fold"><summary>Borrowing rules and late fees</summary><p>At checkout, confirm the exact model, included parts, condition, and return date with staff. For powered devices, test startup before leaving when possible.</p><p>Visit IDeATe Lending in Hunt Library basement, room A29, across from the elevator. Bring your CMU ID. Check current lending hours and borrowing rules before visiting.</p><p>During the semester, the normal loan is three days with a 6 p.m. due time. Weekends count; university holidays may shift the due date.</p><p>Loans cannot be renewed. Hand the item to staff in A29; drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25.</p>'+external('Official IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+external('Browse CMU’s '+categoryName(k.c)+' collection',collectionUrl(k.c))+'</details>'+(related.length?'<div class="side-block"><h2>Often used with</h2>'+related.map(g=>'<a class="source-link" href="#t'+encodeURIComponent(g)+'">'+esc(g.split('/')[1])+'</a>').join('')+'<p>Compatibility and availability vary by model.</p></div>':'')+''+kitsFor(k)+'<div class="side-block"><h2>Something wrong with it?</h2><p>Missing a part, broken, or this page is wrong? Tell the lending staff.</p><a class="source-link" href="'+esc(problemLink(k,live))+'">Report a problem by email</a></div></aside></div>';
   if (!location.search) app.querySelector('.back').href = '#';
   if(!fromConsole){const r=app.querySelector('.reminder-top'),lead=app.querySelector('.item-lead');if(r&&lead)lead.after(r)}   // browsing: the item comes first, the return reminder after it (from the console's code it stays on top: you are borrowing it)
   attachCalendar(k,fromConsole);
@@ -430,7 +435,7 @@ function itemView(k,fromConsole){
   if(k.in&&k.h){const loc=app.querySelector('.item-summary .location');if(loc){loc.insertAdjacentHTML('afterend','<div class="item-code" id="item-code"><div class="kit-qr"></div><p><strong>Light its shelf in Lending.</strong> Hold this up to the scanner on the console and its shelf lights up on the model.</p></div>');showItemCode(k)}}
   {const pose=itemPose(k),first=document.querySelector('.guide-stack .guide-section');if(pose&&first)first.insertAdjacentHTML('afterbegin',pup(pose,'pup-item'))}
   const modelChoice=document.getElementById('model-choice');
-  if(modelChoice)modelChoice.addEventListener('change',()=>{const result=document.getElementById('model-result'),selected=MODEL_CHOICES[k.n].options[Number(modelChoice.value)];result.innerHTML=modelChoice.value===''?'If none matches, ask staff for the model number before using a manual.':external('Open '+selected[0]+' guide',selected[1]);});
+  if(modelChoice)modelChoice.addEventListener('change',()=>{const result=document.getElementById('model-result'),selected=MODEL_CHOICES[k.n].options[Number(modelChoice.value)];result.innerHTML=modelChoice.value===''||!selected?'If none matches, ask staff for the model number before using a manual.':external('Open '+selected[0]+' guide',selected[1]);});
   const modelNumber=document.getElementById('model-number');
   if(modelNumber)modelNumber.addEventListener('input',()=>{const term=modelNumber.value.trim();document.getElementById('manual-search').href=search(term?term+' official manual':k.n+' manufacturer manual')});
   const img=app.querySelector('.item-photo img');
@@ -439,14 +444,52 @@ function itemView(k,fromConsole){
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
-function renderCards(rows){const target=document.getElementById('results');document.getElementById('count').textContent=rows.length+' of '+K.length+' items';target.innerHTML=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+thumbHtml(k)+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(k.in?k.w:'Ask at the desk')+'</span></div></a>').join(''):emptyHtml()}
+function renderCards(rows, offset = 0){const target=document.getElementById('results');const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+thumbHtml(k)+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(k.in?k.w:'Ask at the desk')+'</span></div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;}
 const homeSearch = { query: '', category: '', mode: 'name' };
 function listing(category='',type=''){
   const isHome = !category && !type;
   if (isHome) category = homeSearch.category;
   document.title='IDeATe Lending · Item guides';
   const categories=[...new Set(K.map(k=>k.c))].sort();
-  app.innerHTML='<div class="hero-row"><div><h1>Find it in Lending</h1><p class="intro">'+K.length+' things to borrow in Hunt Library A29, each with its shelf, how to use it and a return reminder.</p><p class="how-borrow"><strong>New to Lending?</strong> Find what you need here, then bring your CMU ID to the desk in Hunt A29 (basement, across from the elevator). Staff check it out to you and confirm when it is due. <a href="#rules">Hours, loan length and fees</a></p></div>'+(loans().some(x=>x.due<Date.now())?'':'<img class="pup pup-peek" width="280" height="300" src="dog/'+(matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp')+'?v=2" alt="" aria-hidden="true">')+'</div>'+loansHtml()+'<div class="search-mode" role="group" aria-label="How to search"><button type="button" data-mode="name" aria-pressed="true">Find an item</button><button type="button" data-mode="use" aria-pressed="false">What it is good for</button><a href="#kits">Kits for a whole project</a></div><div class="search-tools"><input id="query" type="search" placeholder="Item name: tripod, HDMI, Zoom..." aria-label="Search" autocomplete="off"><select id="category" class="visually-hidden" aria-label="Filter by category" tabindex="-1"><option value="">All categories</option>'+categories.map(c=>'<option value="'+esc(c)+'"'+(c===category?' selected':'')+'>'+esc(categoryName(c))+'</option>').join('')+'</select></div><div class="cat-tiles" role="group" aria-label="Category">'+CAT_ORDER.filter(x=>categories.includes(x)).map(x=>'<button type="button" class="cat-tile" style="'+catStyle(x)+'" data-cat="'+esc(x)+'" aria-pressed="'+(x===category)+'"><strong>'+esc(CAT_SHORT[x]||x)+'</strong><span>'+K.filter(k=>k.c===x).length+'</span></button>').join('')+'</div><div id="kit-hits"></div><p class="result-count" id="count"></p><div class="item-grid" id="results"></div>';
+  const categoryButtons = CAT_ORDER.filter(name => categories.includes(name)).map(name =>
+    '<button type="button" class="cat-tile" style="'+catStyle(name)+'" data-cat="'+esc(name)+'" aria-pressed="'+(name===category)+'"><strong>'+esc(CAT_SHORT[name]||name)+'</strong><span>'+K.filter(item=>item.c===name).length+'</span></button>'
+  ).join('');
+  const title = isHome ? 'Find it in Lending' : esc(type || categoryName(category));
+  app.innerHTML = `<section class="catalog-hero">
+    <div class="catalog-intro">
+      <p class="catalog-location">Hunt Library · A29</p>
+      <h1>${title}</h1>
+      <p class="intro">Find equipment, see where it lives, and pull up the instructions when you need them.</p>
+      <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Lending hours and borrowing rules ↗</a>
+    </div>
+    <img src="dog/hero.png?v=2" width="280" height="300" alt="">
+    <div class="catalog-search">
+      <label for="query">Search the catalog</label>
+      <div class="search-mode" role="group" aria-label="How to search">
+        <button type="button" data-mode="name" aria-pressed="true">By item name</button>
+        <button type="button" data-mode="use" aria-pressed="false">By project or use</button>
+      </div>
+      <div class="search-tools"><input id="query" type="search" autocomplete="off"></div>
+      <select id="category" class="visually-hidden" aria-label="Filter by category" tabindex="-1">
+        <option value="">All categories</option>
+        ${categories.map(c=>'<option value="'+esc(c)+'"'+(c===category?' selected':'')+'>'+esc(categoryName(c))+'</option>').join('')}
+      </select>
+    </div>
+  </section>
+  <div class="catalog-shortcuts">
+    <a href="#kits"><strong>Project kits</strong><span>Find everything for a setup</span></a>
+    <a href="#room"><strong>Room map</strong><span>Browse by shelving unit</span></a>
+    <a href="#loans"><strong>My loans</strong><span>Check your return reminders</span></a>
+  </div>
+  ${loansHtml()}
+  <section class="catalog-list" aria-labelledby="browse-heading">
+    <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
+    <div class="cat-tiles" role="group" aria-label="Category">${categoryButtons}</div>
+    <div id="kit-hits"></div>
+    <p class="result-count" id="count" role="status"></p>
+    <div class="item-grid" id="results"></div>
+    <button type="button" id="more-items" class="catalog-more" hidden>Show more items</button>
+  </section>`;
   attachLoans(app);
   const q=document.getElementById('query'),c=document.getElementById('category');
   // the colour tiles drive the (hidden) category list: tap one to filter, tap it again for everything
@@ -501,6 +544,32 @@ function listing(category='',type=''){
     q.placeholder = mode === 'use' ? 'What do you need to do? record an interview, hang a poster...' : 'Item name: tripod, HDMI, Zoom...';
   }
   showSearchMode();
+  const pageSize = 48;
+  const more = document.getElementById('more-items');
+  const clear = document.getElementById('clear-filter');
+  let matches = [], shown = 0;
+  function drawPage(reset) {
+    if (reset) shown = 0;
+    renderCards(matches.slice(shown, shown + pageSize), shown);
+    shown = Math.min(shown + pageSize, matches.length);
+    more.hidden = shown >= matches.length;
+    more.textContent = 'Show more items (' + (matches.length - shown) + ' remaining)';
+  }
+  more.addEventListener('click', () => {
+    const firstNew = shown;
+    drawPage(false);
+    document.getElementById('results').children[firstNew]?.focus();
+  });
+  clear.addEventListener('click', () => {
+    if (!isHome) {
+      Object.assign(homeSearch, { query: '', category: '', mode });
+      location.hash = '';
+      return;
+    }
+    q.value = ''; c.value = ''; type = '';
+    app.querySelectorAll('.cat-tile').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    draw(); q.focus();
+  });
   function draw(){
     if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
@@ -521,7 +590,9 @@ function listing(category='',type=''){
       if(!rows.length){rows=pool.filter(k=>{const hay=nameHay(k);return words.every(w=>hay.includes(w)||near(w,hay))});if(rows.length)said='Nothing spelled exactly like that. '+rows.length+(rows.length===1?' close match':' close matches')}
       if(!rows.length){const ks=[...new Set(keysOf(words))],need=ks.length<=2?ks.length:Math.ceil(ks.length/2);rows=byUse(pool,words).filter(k=>{const t=wordsOf(k);return ks.filter(w=>has(t,w)||alsoOf(w).some(a=>has(t,a))).length>=need});if(rows.length)said='No item has that name. '+rows.length+(rows.length===1?' thing is':' things are')+' good for it'}
     }
-    renderCards(rows);
+    matches = rows; drawPage(true);
+    clear.hidden = !(q.value || c.value || type);
+    document.getElementById('count').textContent = rows.length === 1 ? '1 matching item' : rows.length + ' matching items';
     const kits=words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
     document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A kit for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
     if(said)document.getElementById('count').textContent=said;
@@ -531,15 +602,16 @@ function listing(category='',type=''){
   q.addEventListener('input',draw);c.addEventListener('change',()=>{type='';draw()});draw();
 }
 function roomView(){
-  document.title='Room view · IDeATe Lending';
-  const placed=ROOM.units.filter(u=>u.rect&&u.code!=='DOO');           // Doodads stands on top of Under the Desk: one block for both
+  document.title='Room map · IDeATe Lending';
+  const placed=(ROOM.units||[]).filter(u=>u.rect&&u.code!=='DOO');           // Doodads stands on top of Under the Desk: one block for both
   const itemsIn=code=>K.filter(k=>k.u===code);
   const colourOf=u=>{const n={};itemsIn(u.code).concat(u.code==='UND'?itemsIn('DOO'):[]).forEach(k=>n[k.c]=(n[k.c]||0)+1);const top=Object.entries(n).sort((x,y)=>y[1]-x[1])[0];return top?top[0]:''};
   const nameOf=u=>u.code==='UND'?'Under the Desk + Doodads':u.name;
   const pos=r=>'left:'+(r[0]/2)+'%;top:'+(r[1]/1.5)+'%;width:'+Math.max(4,(r[2]-r[0])/2)+'%;height:'+Math.max(4,(r[3]-r[1])/1.5)+'%';
   const elsewhere=ROOM.units.filter(u=>!u.rect&&itemsIn(u.code).length);
-  app.innerHTML='<a class="back" href="./">← All items</a>'+pup('map','pup-room')+'<h1>Explore the lending room</h1><p class="intro">Drag to turn the room. Tap a shelf to see what is on it. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console in Lending had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+' It shows where things live, not whether they are checked out.</p>'+
-    '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><button type="button" class="where-3d-go" id="room-flat" hidden>Show the flat map instead</button><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
+  app.innerHTML='<a class="back" href="./">← All items</a>'+pup('map','pup-room')+'<h1>Room map</h1><p class="intro">Drag to turn the room. Tap a shelf to see what is on it. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console in Lending had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+' It shows where things live, not whether they are checked out.</p>'+
+    '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
+    '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
     DESK_RECTS.map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<span class="room-tag room-tag-desk">Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
     placed.map(u=>{const c=colourOf(u),small=(u.rect[2]-u.rect[0])<12,tall=(u.rect[3]-u.rect[1])/1.5>(u.rect[2]-u.rect[0])/2*1.4;
       return '<button type="button" class="room-block'+(small?' small':'')+(tall?' tall':'')+'" data-unit="'+esc(u.code)+'" style="'+pos(u.rect)+';--cat:'+catColor(c)+';--cat-ink:'+(CAT_INK[c]||'#000')+'"><span>'+esc(nameOf(u))+'</span></button>'}).join('')+
@@ -555,20 +627,40 @@ function roomView(){
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));
     const doo=unit.code==='UND'?ROOM.units.find(u=>u.code==='DOO'):null;
     const parts=doo?(code==='UND'?[[unit,'Under the Desk'],[doo,'Doodads, on top']]:[[doo,'Doodads, on top'],[unit,'Under the Desk']]):[[unit,'']];   // the part that was tapped first
+    document.getElementById('room-unit-choice').value=unit.code;
     detail.innerHTML='<h2>'+esc(nameOf(unit))+'</h2>'+parts.map(([u,t],i)=>unitHtml(u,t,i===0?shelf:0)).join('');
     detail.scrollTop=0;
     if(matchMedia('(max-width:780px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
   };
   app.querySelectorAll('.room-block').forEach(button=>button.addEventListener('click',()=>showUnit(button.dataset.unit)));
-  // the 3D room, each unit in its own colour. If it cannot load (old phone, no WebGL), the flat map is there instead
-  const flat=()=>{document.getElementById('room-3d').hidden=true;document.getElementById('room-3d-status').hidden=true;document.getElementById('room-flat').hidden=true;document.getElementById('room-map2').hidden=false};
-  document.getElementById('room-flat').addEventListener('click',flat);
-  load3d().then(()=>{
-    const box=document.getElementById('room-3d');if(!box)return;box.hidden=false;
-    const view=Room3D.init(box,ROOM,(code,shelf)=>itemsIn(code).filter(k=>boardFor(ROOM.units.find(x=>x.code===code)||{},k.s)===shelf).length,(code,shelf)=>{view&&view.mark([{unit:code,shelf,kind:'pick'}]);showUnit(code,shelf)},{unitColors:UNIT_COLORS,far:1.2,idleTip:'Drag to turn the room. Tap a shelf to see what is on it.'});
-    if(!view){flat();return}
-    document.getElementById('room-3d-status').hidden=true;document.getElementById('room-flat').hidden=false;
-  }).catch(flat);
+  document.getElementById('room-unit-choice').addEventListener('change', event => showUnit(event.target.value));
+  const box = document.getElementById('room-3d');
+  const status = document.getElementById('room-3d-status');
+  const flatMap = document.getElementById('room-map2');
+  const toggle = document.getElementById('room-flat');
+  let view, flatSelected = false;
+  function showMap(flat) {
+    flatSelected = flat;
+    box.hidden = flat || !view;
+    flatMap.hidden = !flat;
+    status.hidden = flat || !!view;
+    toggle.textContent = flat ? 'Show 3D map' : 'Show flat map';
+    if (view && !flat) view.resize();
+  }
+  toggle.addEventListener('click', () => showMap(!flatSelected));
+  load3d().then(() => {
+    if (!box.isConnected) return;
+    box.hidden = false;
+    view = Room3D.init(box, ROOM, (code, shelf) => itemsIn(code).filter(k => boardFor(ROOM.units.find(x => x.code === code) || {}, k.s) === shelf).length,
+      (code, shelf) => { view?.mark([{unit:code,shelf,kind:'pick'}]); showUnit(code,shelf); },
+      {unitColors:UNIT_COLORS,far:1.2,idleTip:'Drag to turn the room. Tap a shelf to see what is on it.'});
+    if (!view) throw new Error('3D map unavailable');
+    showMap(flatSelected);
+  }).catch(() => {
+    if (!box.isConnected) return;
+    showMap(true);
+    toggle.hidden = true;
+  });
 }
 // a colour for each unit in the 3D room, far apart from its neighbours'
 const UNIT_COLORS={TRN:0xe9a36b,CBL:0x6fb3d9,UND:0xe7c35c,DOO:0xb48be0,TRI:0x7cc88a,PV:0xe68aa6,LP:0x8fa0e8,AUDW:0x5cc2b0,AUD:0xf0a95c,CMP:0x9b8ae6,VR:0xe57373,ST1:0x75c9e0,ST2:0xd9b26a,SHOP:0x8fcf7a,DSK:0xc9a0dc};
@@ -593,10 +685,12 @@ function thanksNote(){
 }
 // ---------- The code a kit page shows for the console: RL:KIT: and the page code of each first-choice piece
 function kitCodeText(kit){return 'RL:KIT:'+kit.parts.map(p=>K.find(k=>k.n===p.pick[0])).filter(Boolean).slice(0,8).map(k=>k.h).join(',')}
+let qrPromise;
 function loadQR(){
-  if(window.qrcode)return Promise.resolve();
-  return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
-    script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('QR library unavailable'))};document.head.appendChild(script)});
+  if (window.qrcode) return Promise.resolve();
+  qrPromise ||= loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js')
+    .catch(error => { qrPromise = undefined; throw error; });
+  return qrPromise;
 }
 // An item page's code for the console: the same RL:KIT: code a kit uses, with just this item in it. The console shows it
 // on its list screen and lights its shelf. It changes nothing, so it needs no PIN, and it works on the console as it is (5.14+).
@@ -606,15 +700,8 @@ function showItemCode(k){
 }
 function showKitCode(kit,box){
   const draw=()=>{const q=qrcode(0,'M');q.addData(kitCodeText(kit));q.make();box.innerHTML='<div class="kit-qr">'+q.createSvgTag({cellSize:5,margin:4,scalable:true})+'</div><p>Hold this up to the scanner on the console in Lending. The shelf of every piece lights up, each in its own colour.</p><p class="note">It lights the first choice in each row, up to 8 pieces, and changes nothing. The console needs version 5.14 or newer.</p>'};
-  if(window.qrcode){draw();return Promise.resolve()}
-  box.textContent='Making the code...';
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
-    script.onload = () => { try { draw(); resolve(); } catch (err) { reject(err); } };
-    script.onerror = () => { script.remove(); reject(Error('QR library unavailable')); };
-    document.head.appendChild(script);
-  });
+  box.textContent='Making the code…';
+  return loadQR().then(draw);
 }
 function placeOf(k){const u=(ROOM.units||[]).find(x=>x.code===k.u);return u&&u.rect&&u.shelves?u:null}
 // The console lights a kit's pieces in these colours, in the order of its code (the first item of each piece, up to 8),
@@ -635,7 +722,7 @@ function kitMapHtml(kit){
 function kitsView(id){
   const kit=KITS.find(x=>x.id===id), find=n=>K.find(k=>k.n===n);
   if(!kit){document.title='Kits \u00b7 IDeATe Lending';
-    app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="hero-row"><div><h1>Kits for a whole project</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
+    app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="hero-row"><div><h1>Project kits</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
   document.title=kit.name+' \u00b7 IDeATe Lending';
   app.innerHTML='<a class="back" href="#kits">\u2190 All kits</a>'+reminderHtml(true,kit.name+' kit')+'<div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
     const pu=first.in&&placeOf(first),pc=KIT_RGB[kc[pi]!==undefined?kc[pi]:0];
@@ -654,9 +741,14 @@ function route(){if(!DATA)return;app.style.removeProperty('--cat');app.style.rem
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
   else if(/^k\d+$/.test(hash))k=K[Number(hash.slice(1))];             // (old links by position still open)
   else if(query&&!hash)k=ALL.find(x=>x.h===query.toLowerCase());
-  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='loans'){document.title='My loans \u00b7 IDeATe Lending';app.innerHTML='<a class="back" href="./">\u2190 All items</a><h1>My loans</h1>'+loansHtml(true);attachLoans(app)}else if(hash==='room')roomView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  const navView = hash === 'room' || hash === 'loans' ? hash : hash === 'kits' || hash.startsWith('kit-') ? 'kits' : 'catalog';
+  document.querySelectorAll('.header-nav [data-view]').forEach(link => {
+    if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='loans'){document.title='My loans \u00b7 IDeATe Lending';app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="public-page-heading"><h1>My loans</h1><p class="intro">Return reminders saved in this browser.</p></div>'+loansHtml(true);attachLoans(app)}else if(hash==='room')roomView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
   window.scrollTo(0,0);
 }
-Promise.all([fetch('data.json?v=20261116t').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-4').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=20261116a').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
+Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-4').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
   if(kits&&Array.isArray(kits.kits)){const by=Object.fromEntries(ALL.map(k=>[k.n,k]));KITS=kits.kits.map(x=>({...x,parts:x.parts.map(p=>({...p,pick:p.pick.filter(n=>!by[n]||by[n].x!==0)}))}))}   /* a removed item drops out of its kits */
   PHOTO=photos;ROOM=room;if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'});

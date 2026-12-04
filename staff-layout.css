@@ -309,3 +309,29 @@
 @media (prefers-reduced-motion: reduce) {
   html:has(.staff-page) { scroll-behavior: auto; }
 }
+
+/* Wake-up lights editor */
+#lights .lights-toolbar { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; }
+#lights .lights-pictures { margin: 0; }
+.lights-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lights-actions button {
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 8px;
+  min-height: 36px;
+  font: 650 13px var(--body);
+  cursor: pointer;
+}
+.lights-actions button:disabled { opacity: .52; cursor: default; }
+#lights .lights-pictures .picked { background: var(--ink); color: var(--white); }
+#lights .lights-board { align-content: start; }
+#lights .lights-cell { height: 26px; }
+.lights-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+#lights .lights-row select { flex-basis: auto; max-width: 100%; min-width: 0; }
+#lights .lights-qr { width: min(100%, 360px); }
+#lights .lights-qr svg { color: #000; }
+@media (min-width: 841px) {
+  .staff-dashboard:has(#lights[open]) { grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); }
+}

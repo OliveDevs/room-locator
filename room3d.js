@@ -124,9 +124,29 @@ window.Room3D = {
     const size = () => { const w = holder.clientWidth, h = opts.fill ? window.innerHeight : Math.round(Math.min(460, Math.max(260, w * 0.5))); if (!w) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
       if (!touched) camera.position.copy(controls.target).add(baseOff.clone().multiplyScalar(camera.aspect < 1.8 ? 1 + (1.8 - camera.aspect) * 0.9 : 1)); };
     size(); window.addEventListener('resize', size);
-    (function loop() { requestAnimationFrame(loop); if (holder.offsetParent !== null) {
-      if (blinks && marks.size) { const off = performance.now() % 1000 >= 600; if (off !== blinkOff) { blinkOff = off; paint(); } }
-      controls.update(); renderer.render(scene, camera); } })();
+    (function loop() {
+      if (!holder.isConnected) {
+        window.removeEventListener('resize', size);
+        controls.dispose();
+        const resources = new Set();
+        scene.traverse(object => {
+          if (object.geometry) resources.add(object.geometry);
+          if (object.material) [object.material].flat().forEach(material => resources.add(material));
+        });
+        resources.forEach(resource => resource.dispose());
+        renderer.dispose();
+        renderer.forceContextLoss();
+        return;
+      }
+      requestAnimationFrame(loop);
+      if (holder.offsetParent === null) return;
+      if (blinks && marks.size) {
+        const off = performance.now() % 1000 >= 600;
+        if (off !== blinkOff) { blinkOff = off; paint(); }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    })();
 
     const retint = () => { shelves.forEach(m => { m.userData.base = m.userData.board && tintOn ? tintFor(m.userData.unit, m.userData.shelf) : m.userData.plain; }); paint(); };
     return { retint, setTint(on) { tintOn = !!on; retint(); }, mark(list) { marks.clear(); (list || []).forEach(x => x && x.unit && x.shelf && marks.set(x.unit + '-' + x.shelf, x.kind || 'pick')); paint(); }, resize: size };

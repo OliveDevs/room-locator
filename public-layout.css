@@ -1,0 +1,165 @@
+.public-site {
+  --catalog-accent: #a6192e;
+  --catalog-hero: #18232e;
+  --catalog-hero-text: #f6f3ee;
+}
+
+.public-site .site-header,
+.public-site .site-footer {
+  background: var(--catalog-hero);
+}
+
+.public-site .site-header .brand,
+.public-site .site-header .header-nav a {
+  color: var(--catalog-hero-text);
+}
+
+.public-site .header-nav a {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+
+.public-site .header-nav a[aria-current="page"] {
+  border-bottom-color: #f0928c;
+}
+
+.public-site #app {
+  max-width: 1270px;
+  padding-top: clamp(18px, 3vw, 36px);
+}
+
+.catalog-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  padding: clamp(18px, 4vw, 48px);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 85% 12%, #3d4b58, transparent 55%), var(--catalog-hero);
+  color: var(--catalog-hero-text);
+}
+
+.catalog-hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(36px, 6.2vw, 74px);
+  line-height: 1.02;
+  letter-spacing: -.035em;
+}
+
+.catalog-location { color: #f4aea8; font-weight: 750; margin: 0 0 8px; }
+.catalog-hero .intro { color: #dce1e5; }
+.catalog-intro a { color: inherit; font-size: 14px; display: inline-block; margin-top: 12px; }
+.catalog-hero img { width: clamp(76px, 19vw, 208px); height: auto; }
+.catalog-search { grid-column: 1 / -1; max-width: 820px; }
+.catalog-search > label { display: block; font-weight: 750; margin-bottom: 8px; }
+.catalog-search .search-mode button { border: 1px solid #84909b; background: transparent; color: #fff; }
+.catalog-search .search-mode button[aria-pressed="true"] { background: #fff; color: #202b36; }
+.catalog-search .search-tools #query { border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+.catalog-search #query::placeholder { color: var(--muted); font-size: 16px; }
+
+.catalog-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 32px;
+}
+
+.catalog-shortcuts a {
+  display: grid;
+  gap: 2px;
+  min-height: 54px;
+  align-content: center;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  padding: 12px 14px;
+}
+.catalog-shortcuts a:hover { background: var(--soft); }
+.catalog-shortcuts strong { font: 750 17px var(--display); }
+.catalog-shortcuts span { color: var(--muted); font-size: 13px; }
+
+.catalog-list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.catalog-list-heading h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); }
+.catalog-clear,.catalog-more {
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: 700 15px var(--body);
+  cursor: pointer;
+}
+.catalog-clear:hover,.catalog-more:hover { background: var(--soft); }
+.catalog-more { display: block; margin: 24px auto 0; }
+.public-site .cat-tile {
+  gap: 10px;
+  min-height: 68px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--cat);
+  background: var(--white);
+  color: var(--ink);
+}
+.public-site .cat-tile[aria-pressed="true"] { background: var(--cat); color: var(--cat-ink); box-shadow: none; }
+.public-site .cat-tile:hover:not([aria-pressed="true"]) { background: var(--soft); }
+
+.public-site #results a.item-card,.public-site .kit-directory a.item-card {
+  border: 1px solid var(--line) !important;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--white) !important;
+}
+.public-site #results .card-photo { aspect-ratio: 4 / 2.65; border-radius: 0; border-bottom-width: 4px; }
+.public-site #results a.item-card > div { padding: 0 12px 12px; }
+.public-site #results .card-thumb-none,
+.public-site #results .card-photo-none { background: color-mix(in srgb, var(--cat) 20%, var(--soft)); }
+.public-site .card-where { line-height: 1.35; }
+.public-site .kit-directory a.item-card { min-height: 106px !important; padding: 16px !important; }
+.public-site .kit-directory .card-where { color: var(--muted); }
+
+.item-crumbs { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; font-size: 15px; }
+.item-crumbs .back { margin: 0; }
+.public-site .item-lead {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--cat);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 32px);
+  margin-bottom: 22px;
+}
+.public-site .item-lead h1 { font-size: clamp(30px, 4.4vw, 55px); }
+.public-site .item-summary .location { margin-top: 20px; }
+.public-site .item-photo { overflow: hidden; border-radius: 12px; }
+.public-site .reminder-top { max-width: none; }
+.public-site .guide-layout { gap: clamp(18px, 4vw, 48px); }
+.public-site .guide-stack .guide-section {
+  padding: clamp(14px, 2.5vw, 24px) !important;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white) !important;
+  margin: 0 0 12px !important;
+}
+.public-site .side-stack .side-block { border: 1px solid var(--line); border-radius: 12px; }
+.public-site .item-code:has(.kit-qr:empty) .kit-qr { display: none; }
+.public-site .kit-body,.public-site .room-layout { align-items: start; }
+.public-page-heading { margin-bottom: 18px; }
+.room-controls { display: flex; flex-wrap: wrap; gap: 9px 12px; align-items: center; margin: 16px 0; }
+.room-controls label { font-weight: 700; }
+.room-controls select { width: auto; max-width: 100%; min-height: 44px; }
+.room-controls button { min-height: 44px; margin: 0; }
+.public-site .room-detail { border: 1px solid var(--line); border-radius: 12px; }
+
+@media (max-width: 600px) {
+  .public-site .header-nav { gap: 14px; }
+  .public-site .header-nav a { min-height: 34px; }
+  .catalog-shortcuts { gap: 6px; }
+  .catalog-shortcuts a { padding: 8px; }
+  .catalog-shortcuts strong { font-size: 14px; }
+  .catalog-shortcuts span { display: none; }
+  .catalog-search .search-tools #query { min-height: 48px; padding: 10px 12px; }
+  .public-site .cat-tile strong { font-size: 13px; overflow-wrap: anywhere; }
+  .room-controls select { flex: 1 1 160px; }
+}

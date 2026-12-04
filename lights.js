@@ -7,17 +7,49 @@
   const COLORS = ['#000000', '#ff0000', '#ff5a00', '#ffc800', '#00c800', '#00b4a0', '#0050ff', '#7800ff', '#ff2896', '#ffffff', '#ffb46e', '#64ff64', '#64c8ff', '#500000', '#003c00', '#000050'];
   const NAMES = ['Off', 'Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Purple', 'Pink', 'White', 'Warm white', 'Light green', 'Light blue', 'Dim red', 'Dim green', 'Dim blue'];
   const SPEED_MS = { 1: 1200, 2: 700, 3: 350 };
-  const N = 81, MAX = 4;
+  const N = 81, MAX = 4, HISTORY_LIMIT = 30;
+  const undo = [], redo = [];
   let units = [], frames = [new Uint8Array(N)], at = 0, color = 1, speed = 2, twinkle = false, playing = null, cells = [];
 
   const keep = { get() { try { return JSON.parse(localStorage.getItem('rl-lights') || 'null'); } catch (e) { return null; } },
                  set(v) { try { localStorage.setItem('rl-lights', JSON.stringify(v)); } catch (e) {} } };
-  function remember() { keep.set({ frames: frames.map(f => Array.from(f)), speed, twinkle }); }
-  function recall() {
-    const v = keep.get(); if (!v || !Array.isArray(v.frames) || !v.frames.length) return;
-    frames = v.frames.slice(0, MAX).map(f => { const a = new Uint8Array(N); (f || []).slice(0, N).forEach((x, i) => { a[i] = x & 15; }); return a; });
-    speed = [1, 2, 3].includes(v.speed) ? v.speed : 2; twinkle = !!v.twinkle;
+  function snapshot() { return { frames: frames.map(f => Array.from(f)), speed, twinkle, at }; }
+  function remember() { keep.set(snapshot()); }
+  function restore(v) {
+    frames = v.frames.slice(0, MAX).map(f => {
+      const frame = new Uint8Array(N);
+      if (Array.isArray(f)) f.slice(0, N).forEach((value, i) => { frame[i] = value & 15; });
+      return frame;
+    });
+    speed = [1, 2, 3].includes(v.speed) ? v.speed : 2;
+    twinkle = !!v.twinkle;
+    at = Math.max(0, Math.min(Number.isInteger(v.at) ? v.at : 0, frames.length - 1));
+    $('lights-speed').value = speed;
+    $('lights-twinkle').checked = twinkle;
   }
+  function checkpoint(before) {
+    if (JSON.stringify(before) === JSON.stringify(snapshot())) return;
+    undo.push(before);
+    if (undo.length > HISTORY_LIMIT) undo.shift();
+    redo.length = 0;
+    remember();
+    show();
+  }
+  function edit(change) {
+    if (playing) stop();
+    const before = snapshot();
+    change();
+    checkpoint(before);
+  }
+  function step(from, to) {
+    if (!from.length) return;
+    if (playing) stop();
+    to.push(snapshot());
+    restore(from.pop());
+    remember();
+    show();
+  }
+  const duration = () => Math.max(4000, SPEED_MS[speed] * frames.length * 2);
 
   // ---- what the console will get ----
   function code() {
@@ -49,24 +81,53 @@
       }
       const name = document.createElement('button'); name.type = 'button'; name.className = 'lights-name'; name.textContent = u.code; name.title = 'Colour all of ' + u.name;
       name.setAttribute('aria-label', 'Colour all of ' + u.name);
-      name.addEventListener('click', () => { if (playing) stop(); for (let s = 0; s < u.shelves; s++) if (u.first + s < N) frames[at][u.first + s] = color; show(); remember(); });
+      name.addEventListener('click', () => edit(() => frames[at].fill(color, u.first, u.first + u.shelves)));
       col.appendChild(stack); col.appendChild(name); board.appendChild(col);
     });
     show();
   }
   function show() {
     cells.forEach((el, i) => { if (!el) return; const v = frames[at][i]; paint(el, v, false); el.setAttribute('aria-label', el.dataset.where + ': ' + NAMES[v]); el.title = el.dataset.where; });
-    drawTabs(); $('lights-code').hidden = true;
+    drawTabs();
+    $('lights-undo').disabled = !undo.length;
+    $('lights-redo').disabled = !redo.length;
+    const lit = frames[at].filter(Boolean).length;
+    $('lights-summary').textContent = 'Frame ' + (at + 1) + ' of ' + frames.length + ' · ' + lit + ' of ' + N + ' lights on · ' + (duration() / 1000) + ' s total';
+    $('lights-code').hidden = true;
   }
   function setLight(i) { if (i == null || isNaN(i) || frames[at][i] === color) return; frames[at][i] = color; paint(cells[i], color, false); cells[i].setAttribute('aria-label', cells[i].dataset.where + ': ' + NAMES[color]); $('lights-code').hidden = true; }
   function wireBoard() {
-    const board = $('lights-board'); let down = false;
-    const hit = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.classList.contains('lights-cell') ? +el.dataset.i : null; };
-    board.addEventListener('pointerdown', e => { const i = hit(e); if (i == null) return; if (playing) stop(); down = true; setLight(i); e.preventDefault(); });
-    board.addEventListener('pointermove', e => { if (down) { const i = hit(e); if (i != null) setLight(i); } });
-    const up = () => { if (down) { down = false; remember(); } };
-    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    board.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('lights-cell')) { e.preventDefault(); if (playing) stop(); setLight(+e.target.dataset.i); remember(); } });
+    const board = $('lights-board');
+    let stroke = null;
+    const hit = event => {
+      const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest('.lights-cell');
+      return cell && board.contains(cell) ? Number(cell.dataset.i) : null;
+    };
+    board.addEventListener('pointerdown', event => {
+      const i = hit(event);
+      if (i === null || stroke || !event.isPrimary || event.button !== 0) return;
+      if (playing) stop();
+      stroke = { id: event.pointerId, before: snapshot() };
+      event.target.focus({ preventScroll: true });
+      setLight(i);
+      event.preventDefault();
+    });
+    window.addEventListener('pointermove', event => {
+      if (stroke?.id === event.pointerId) setLight(hit(event));
+    });
+    const finish = event => {
+      if (stroke?.id !== event.pointerId) return;
+      const { before } = stroke;
+      stroke = null;
+      checkpoint(before);
+    };
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+    board.addEventListener('click', event => {
+      if (event.detail === 0 && event.target.classList.contains('lights-cell')) {
+        edit(() => setLight(Number(event.target.dataset.i)));
+      }
+    });
   }
 
   // ---- colours, pictures, settings ----
@@ -75,24 +136,28 @@
     COLORS.forEach((c, v) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'lights-swatch' + (v === color ? ' picked' : '') + (v ? '' : ' off');
       if (v) b.style.background = c; else b.textContent = 'Off'; b.title = NAMES[v]; b.setAttribute('aria-label', NAMES[v]); b.setAttribute('aria-pressed', v === color);
-      b.addEventListener('click', () => { color = v; drawPalette(); });
+      b.addEventListener('click', () => { color = v; drawPalette(); p.children[v].focus(); });
       p.appendChild(b);
     });
-    $('lights-picked').textContent = NAMES[color] + (color ? '' : ' (rubs a light out)');
+    $('lights-picked').textContent = NAMES[color] + (color ? '' : ' (erase)');
   }
   function drawTabs() {
     const t = $('lights-pictures'); t.innerHTML = '';
     frames.forEach((f, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'lights-tab' + (i === at ? ' picked' : ''); b.textContent = 'Picture ' + (i + 1); b.setAttribute('aria-pressed', i === at);
-      b.addEventListener('click', () => { if (playing) stop(); at = i; show(); });
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lights-tab' + (i === at ? ' picked' : ''); b.textContent = 'Frame ' + (i + 1); b.setAttribute('aria-pressed', i === at);
+      b.addEventListener('click', () => { if (playing) stop(); at = i; show(); remember(); t.children[i].focus(); });
       t.appendChild(b);
     });
-    $('lights-add').hidden = frames.length >= MAX; $('lights-drop').hidden = frames.length < 2;
+    $('lights-add').disabled = frames.length >= MAX; $('lights-drop').disabled = frames.length < 2;
     $('lights-speed-row').hidden = frames.length < 2;
   }
   function starters(kind) {
     const live = units.filter(u => u.shelves > 0).sort((a, b) => a.first - b.first);
     const make = fn => { const f = new Uint8Array(N); live.forEach((u, ui) => { for (let s = 0; s < u.shelves; s++) if (u.first + s < N) f[u.first + s] = fn(u.first + s, ui, s); }); return f; };
+    if (kind === 'cmu-wave') return {
+      frames: [0, 1, 2].map(step => make((i, unit, shelf) => Math.floor(unit / 5) === step ? (shelf % 3 === 0 ? 10 : 1) : 13)),
+      speed: 1, twinkle: false
+    };
     if (kind === 'christmas') return { frames: [make(i => i % 5 === 4 ? 9 : i % 2 ? 4 : 1), make(i => i % 5 === 4 ? 9 : i % 2 ? 1 : 4)], speed: 2, twinkle: true };
     if (kind === 'halloween') return { frames: [make((i, u) => u % 2 ? 7 : 2), make((i, u) => u % 2 ? 2 : 7)], speed: 2, twinkle: false };
     if (kind === 'cmu') return { frames: [make((i, u) => u % 2 ? 9 : 1), make((i, u) => u % 2 ? 1 : 9)], speed: 1, twinkle: false };
@@ -102,11 +167,11 @@
   }
 
   // ---- play it here the way the console will ----
-  function stop() { if (playing) { clearInterval(playing); playing = null; } $('lights-play').textContent = 'Play it here'; show(); }
+  function stop() { if (playing) { clearInterval(playing); playing = null; } $('lights-play').textContent = 'Preview show'; show(); }
   function play() {
     if (playing) { stop(); return; }
-    const each = SPEED_MS[speed], whole = Math.max(4000, each * frames.length * 2), began = performance.now();
-    $('lights-play').textContent = 'Stop';
+    const each = SPEED_MS[speed], whole = duration(), began = performance.now();
+    $('lights-play').textContent = 'Stop preview';
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     playing = setInterval(() => {
       const t = performance.now() - began; if (t >= whole) { stop(); return; }
@@ -117,38 +182,88 @@
 
   function showCode(text, note) {
     if (playing) stop();
-    const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
-    $('lights-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
-    $('lights-qr').dataset.code = text; $('lights-code-note').textContent = note; $('lights-code').hidden = false;
-    $('lights-code').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const target = $('lights-qr');
+    target.replaceChildren();
+    delete target.dataset.code;
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+      target.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 24, scalable: true });
+      target.dataset.code = text;
+    } catch {
+      note = 'The QR code could not load. Check your connection and reload the page. Your draft is saved here.';
+    }
+    $('lights-code-note').textContent = note;
+    $('lights-code').hidden = false;
+    $('lights-code').scrollIntoView({ block: 'nearest' });
   }
 
   function wire() {
     wireBoard();
-    $('lights-add').addEventListener('click', () => { if (frames.length >= MAX) return; if (playing) stop(); frames.splice(at + 1, 0, new Uint8Array(frames[at])); at++; show(); remember(); });
-    $('lights-drop').addEventListener('click', () => { if (frames.length < 2) return; if (playing) stop(); frames.splice(at, 1); at = Math.min(at, frames.length - 1); show(); remember(); });
-    $('lights-fill').addEventListener('click', () => { if (playing) stop(); frames[at].fill(color); show(); remember(); });
-    $('lights-speed').addEventListener('change', e => { speed = +e.target.value; if (playing) stop(); $('lights-code').hidden = true; remember(); });
-    $('lights-twinkle').addEventListener('change', e => { twinkle = e.target.checked; if (playing) stop(); $('lights-code').hidden = true; remember(); });
+    $('lights-add').addEventListener('click', () => edit(() => {
+      if (frames.length >= MAX) return;
+      frames.splice(at + 1, 0, new Uint8Array(frames[at]));
+      at++;
+    }));
+    $('lights-drop').addEventListener('click', () => edit(() => {
+      if (frames.length < 2) return;
+      frames.splice(at, 1);
+      at = Math.min(at, frames.length - 1);
+    }));
+    $('lights-undo').addEventListener('click', () => step(undo, redo));
+    $('lights-redo').addEventListener('click', () => step(redo, undo));
+    $('lights-fill').addEventListener('click', () => edit(() => frames[at].fill(color)));
+    $('lights-speed').addEventListener('change', e => edit(() => { speed = +e.target.value; }));
+    $('lights-twinkle').addEventListener('change', e => edit(() => { twinkle = e.target.checked; }));
     $('lights-start').addEventListener('change', e => {
-      const k = e.target.value; e.target.value = ''; if (!k) return; if (playing) stop();
-      const s = starters(k); frames = s.frames; speed = s.speed; twinkle = s.twinkle; at = 0;
-      $('lights-speed').value = speed; $('lights-twinkle').checked = twinkle; show(); remember();
+      const kind = e.target.value;
+      e.target.value = '';
+      if (kind) edit(() => restore(starters(kind)));
     });
     $('lights-play').addEventListener('click', play);
     $('lights-make').addEventListener('click', () => {
-      if (!frames.some(f => f.some(v => v))) { $('lights-code-note').textContent = 'Every light is off. Colour at least one light first.'; $('lights-qr').innerHTML = ''; $('lights-code').hidden = false; return; }
+      if (!frames.some(f => f.some(v => v))) {
+        $('lights-code-note').textContent = 'Paint at least one light before making a code.';
+        $('lights-qr').replaceChildren();
+        delete $('lights-qr').dataset.code;
+        $('lights-code').hidden = false;
+        return;
+      }
       showCode(code(), 'Hold this up to the scanner on the side of the console and type the staff PIN if it asks. The console says “Saved” and plays your design each time it wakes up.');
     });
     $('lights-usual').addEventListener('click', () => showCode('RL:LIGHTS:0', 'Scan this at the console to go back to the usual wave of light. Your drawing stays here on this device.'));
   }
 
   async function start() {
-    try { const r = await fetch('room.json', { cache: 'no-cache' }); units = (await r.json()).units || []; } catch (e) { units = []; }
-    if (!units.some(u => u.shelves > 0)) { $('lights-board').textContent = 'The room map did not load. Reload the page.'; return; }
-    recall(); $('lights-speed').value = speed; $('lights-twinkle').checked = twinkle;
+    $('lights-status').textContent = 'Loading the shelf lights…';
+    try {
+      const response = await fetch('room.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Room map unavailable');
+      units = (await response.json()).units || [];
+      const indices = units.filter(unit => unit.shelves > 0).flatMap(unit =>
+        Array.from({ length: unit.shelves }, (_, index) => unit.first + index)
+      );
+      if (indices.length !== N || new Set(indices).size !== N ||
+          indices.some(i => !Number.isInteger(i) || i < 0 || i >= N)) {
+        throw new Error('The room map does not match the console’s 81 lights');
+      }
+    } catch {
+      $('lights-status').textContent = 'Could not load the 81-light layout. Close and reopen this section to retry.';
+      return false;
+    }
+    const draft = keep.get();
+    if (draft && Array.isArray(draft.frames) && draft.frames.length) restore(draft);
     drawPalette(); drawBoard(); wire();
+    $('lights-status').hidden = true;
+    $('lights-editor').hidden = false;
+    return true;
   }
-  let started = false;
-  box.addEventListener('toggle', () => { if (box.open && !started) { started = true; start(); } if (!box.open && playing) stop(); });
+
+  let starting = false, started = false;
+  box.addEventListener('toggle', async () => {
+    if (!box.open && playing) stop();
+    if (!box.open || started || starting) return;
+    starting = true;
+    started = await start();
+    starting = false;
+  });
 })();
