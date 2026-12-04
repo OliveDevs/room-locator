@@ -1689,3 +1689,18 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   };
   fromItemPage(); addEventListener('hashchange', fromItemPage);
 }).catch(err => { console.error(err); status.textContent = 'Could not load the inventory. Open this page from the published site or a local web server.'; });
+
+// an eye on every passcode box, to see what you're typing
+(() => {
+  const eye = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const shut = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  document.querySelectorAll('input[type="password"]').forEach(input => {
+    const wrap = document.createElement('span'); wrap.className = 'pass-wrap';
+    input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pass-eye'; b.innerHTML = eye; b.setAttribute('aria-label', 'Show passcode'); b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('mousedown', e => e.preventDefault());   // keep the cursor in the box
+    b.addEventListener('click', () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; b.innerHTML = show ? shut : eye; b.setAttribute('aria-label', show ? 'Hide passcode' : 'Show passcode'); b.setAttribute('aria-pressed', String(show)); });
+    input.form?.addEventListener('submit', () => { input.type = 'password'; b.innerHTML = eye; });
+    wrap.appendChild(b);
+  });
+})();
