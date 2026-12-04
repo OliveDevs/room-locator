@@ -197,7 +197,7 @@ window.Room3D = {
 
     const retint = () => { shelves.forEach(m => { m.userData.base = m.userData.board && tintOn ? tintFor(m.userData.unit, m.userData.shelf) : m.userData.plain; }); paint(); };
     return { retint, setTint(on) { tintOn = !!on; retint(); }, mark(list) { marks.clear(); (list || []).forEach(x => x && x.unit && x.shelf && marks.set(x.unit + '-' + x.shelf, x.kind || 'pick'));
-      if (opts.dim) { const us = [...new Set([...marks.keys()].map(k => k.split('-')[0]))]; focusUnits = us.length ? new Set(us) : null; focusShelf = marks.size === 1 ? [...marks.keys()][0].split('-').map((v, i) => i ? Number(v) : v) : null; fade(); }
+      if (opts.dim) { const us = [...new Set([...marks.keys()].map(k => k.split('-')[0]))]; focusUnits = us.length ? new Set(us) : null; focusShelf = opts.dim === 'shelf' && marks.size === 1 ? [...marks.keys()][0].split('-').map((v, i) => i ? Number(v) : v) : null; fade(); }
       paint(); }, focus, resize: size };
   }
 };

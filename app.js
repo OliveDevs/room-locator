@@ -404,22 +404,22 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=focus-1');
+    if (!window.Room3D) await loadScript('room3d.js?v=focus-2');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
 function attach3d(root){
   root.querySelectorAll('.where-3d-go').forEach(b=>b.addEventListener('click',async()=>{
-    const near=b.nextElementSibling,box=near&&near.classList.contains('where-3d')?near:(b.closest('.pdp-where')||b.closest('.item-where')||document).querySelector('.where-3d');b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
+    const near=b.nextElementSibling,box=near&&near.classList.contains('where-3d')?near:(b.closest('.pdp-where')||b.closest('.where-map')||b.closest('.item-where')||document).querySelector('.where-3d');b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
     b.disabled=true;b.textContent='Loading the room...';
     try{await load3d();if(!box.isConnected)return;box.hidden=false;
       if(!box.dataset.ready&&b.dataset.kitShelves!==undefined){const list=b.dataset.kitShelves.split(' ').filter(Boolean).map(x=>{const f=x.split('-');return {unit:f[0],shelf:Number(f[1]),kind:'k'+f[2]}});
-        const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{far:1.1,colors:Object.fromEntries(KIT_HEX.map((h,i)=>['k'+i,h])),idleTip:'Drag to turn the room. Each piece\'s shelf is lit in its colour.'});
+        const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{far:0.85,dim:true,colors:Object.fromEntries(KIT_HEX.map((h,i)=>['k'+i,h])),idleTip:'Drag to turn the room. Each piece\'s shelf is lit in its colour.'});
         if(view){view.mark(list);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
       if(!box.dataset.ready){const u=b.dataset.u,n=Number(b.dataset.s);
         const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{focus:u,blink:true,dim:true,far:1.3,idleTip:'Drag to turn the room. The flashing shelf is where it lives.'});
         if(view){view.mark([{unit:u,shelf:n,kind:'pick'}]);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
-      b.textContent='Hide the 3D room'}
+      b.textContent=b.closest('.kit-map')?'Show the flat map':'Hide the 3D room'}
     catch(e){b.textContent='The 3D room could not load. Try again';box.hidden=true}
     finally{b.disabled=false}
   }));
@@ -550,11 +550,11 @@ function arrangeItem(fromConsole){
   main.appendChild(more);
   // the card that stays with you
   const card=el('aside','pdp-card');card.setAttribute('aria-label','Is it in, and where');
-  if(avail)card.appendChild(avail);
-  if(place)card.appendChild(shelf());
+  if(place)card.appendChild(shelf());   // where it is and the code for the console first, then whether it is in
   if(code){const t=el('button','pdp-code-toggle','Code and reminder');t.type='button';t.setAttribute('aria-expanded','false');
     t.addEventListener('click',()=>{const open=!card.classList.contains('open');card.classList.toggle('open',open);t.setAttribute('aria-expanded',String(open));t.textContent=open?'Close':'Code and reminder'});
     card.append(t,code)}
+  if(avail)card.appendChild(avail);
   if(reminder){const r=el('div','pdp-card-remind',reminder);if(fromConsole)card.classList.add('borrowing');card.appendChild(r)}   // the return reminder rides along with the code
   const note=loc&&loc.querySelector('p');if(note&&note.querySelector('a, strong')&&!liveAvail())card.appendChild(el('p','pdp-card-note',...note.childNodes));
   card.appendChild(el('a','pdp-rules-link','Borrowing rules and late fees')).href='#rules';
@@ -579,7 +579,7 @@ function rulesView(){
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
-function renderCards(rows, offset = 0){const target=document.getElementById('results');const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(k.in?k.w:'Ask at the desk')+'</span>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
+function renderCards(rows, offset = 0){const target=document.getElementById('results');const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
 const homeSearch = { query: '', category: '', mode: 'name' };
 function listing(category='',type=''){
   const isHome = !category && !type;
@@ -943,17 +943,19 @@ function kitMapHtml(kit){
   const col=kitColours(kit),marks=new Map(),lit=[];
   kit.parts.forEach((p,i)=>{const k=p.pick.map(n=>K.find(x=>x.n===n)).filter(Boolean)[0];if(!k||!k.in||!placeOf(k))return;const u=placeOf(k),c=col[i]!==undefined?col[i]:0;
     const m=marks.get(k.u)||{u:k.u,chips:[],c:KIT_RGB[c]};m.chips.push([i+1,KIT_RGB[c]]);marks.set(k.u,m);lit.push(u.code+'-'+boardFor(u,k.s)+'-'+c)});
-  return marks.size?'<div class="where-map kit-map"><p><strong>Where the pieces are.</strong> Each number is a piece in the list, in the colour its shelf lights at the console.</p>'+miniRoomHtml([...marks.values()],'#c41230')+'<button type="button" class="where-3d-go" data-kit-shelves="'+esc(lit.join(' '))+'">See the pieces in 3D</button><div class="where-3d room3d" hidden></div></div>':'';
+  return marks.size?'<div class="where-map kit-map"><h2>Where the pieces are</h2><p>Each shelf lights in the colour of its number in the list. The rest of the room fades back.</p><div class="where-3d room3d" hidden></div>'+miniRoomHtml([...marks.values()],'#c41230')+'<button type="button" class="where-3d-go" data-kit-shelves="'+esc(lit.join(' '))+'">See the pieces in 3D</button></div>':'';
 }
 function kitsView(id){
   const kit=KITS.find(x=>x.id===id), find=n=>K.find(k=>k.n===n);
   if(!kit){document.title='Kits \u00b7 IDeATe Lending';
     app.innerHTML='<div class="hero-row"><div><h1>Project kits</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
   document.title=kit.name+' \u00b7 IDeATe Lending';
-  app.innerHTML='<a class="back" href="#kits">\u2190 All kits</a>'+reminderHtml(true,kit.name+' kit')+'<div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
+  app.innerHTML='<a class="back" href="#kits">\u2190 All kits</a><div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+
+    '<div class="kit-light"><h2>Light the shelves in Lending</h2><p><button type="button" id="kit-code-go" class="kit-code-go">Show the code for the console</button></p><div id="kit-code" aria-live="polite"></div></div>'+reminderHtml(true,kit.name+' kit')+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
     const pu=first.in&&placeOf(first),pc=KIT_RGB[kc[pi]!==undefined?kc[pi]:0];
-    return '<div class="kit-row"><p class="kit-role">'+(pu?'<span class="kit-num" style="--kc:'+pc+(pc==='#1f5bff'?';color:#fff':'')+'">'+(pi+1)+'</span>':'')+esc(p.role)+'</p><div class="kit-piece"><a class="item-card" href="#i'+first.h+'">'+thumbHtml(first)+'<div><strong>'+esc(first.n)+'</strong><span class="card-where">'+esc(first.in?first.w:'Ask at the desk')+'</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>'+(pu?shelfStackHtml(pu,boardFor(pu,first.s),pc):'')+'</div>'+(items.length>1?'<p class="kit-or">or '+items.slice(1).map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a> ('+esc(k.in?k.w:'ask at the desk')+')').join(', or ')+'</p>':'')+'</div>'}).join('')+'</div><div class="guide-section kit-tip"><h2>Light the shelves in Lending</h2><p><button type="button" id="kit-code-go" class="kit-code-go">Show the code for the console</button></p><div id="kit-code" aria-live="polite"></div></div><div class="guide-section kit-tip"><h2>Before you go</h2><p>'+esc(kit.tip)+'</p><p class="note">Each piece is checked out separately and may already be on loan. The desk has what is in today.</p></div></div></div>';
+    return '<div class="kit-row"><p class="kit-role">'+(pu?'<span class="kit-num" style="--kc:'+pc+(pc==='#1f5bff'?';color:#fff':'')+'">'+(pi+1)+'</span>':'')+esc(p.role)+'</p><div class="kit-piece"><a class="item-card" href="#i'+first.h+'">'+thumbHtml(first)+'<div><strong>'+esc(first.n)+'</strong><span class="card-where">'+esc(first.in?first.w:'Ask at the desk')+'</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>'+(pu?shelfStackHtml(pu,boardFor(pu,first.s),pc):'')+'</div>'+(items.length>1?'<p class="kit-or">or '+items.slice(1).map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a> ('+esc(k.in?k.w:'ask at the desk')+')').join(', or ')+'</p>':'')+'</div>'}).join('')+'</div><div class="guide-section kit-tip"><h2>Before you go</h2><p>'+esc(kit.tip)+'</p><p class="note">Each piece is checked out separately and may already be on loan. The desk has what is in today.</p></div></div></div>';
   attach3d(app);
+  const go3d=app.querySelector('.kit-map .where-3d-go');if(go3d)go3d.click();   // the 3D room opens by itself; the button then swaps back to the flat map
   document.getElementById('kit-code-go').addEventListener('click', async e => {
     const button = e.currentTarget, box = document.getElementById('kit-code');
     button.disabled = true;

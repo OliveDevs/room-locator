@@ -8,12 +8,16 @@
     document.querySelectorAll('.nav-drop').forEach(function (drop) {
       var btn = drop.querySelector('.nav-drop-btn'), menu = drop.querySelector('.nav-menu');
       if (!btn || !menu) return;
+      var shut = 0, hovered = false;                                  // hovered: the pointer opened it, so a click keeps it open
       function set(open) { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); }
-      btn.addEventListener('click', function (e) { e.stopPropagation(); set(menu.hidden); if (!menu.hidden) { var first = menu.querySelector('a'); if (first && e.detail === 0) first.focus(); } });
+      btn.addEventListener('click', function (e) { e.stopPropagation(); set(hovered ? true : menu.hidden); hovered = false; if (!menu.hidden) { var first = menu.querySelector('a'); if (first && e.detail === 0) first.focus(); } });
       menu.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
       document.addEventListener('click', function (e) { if (!drop.contains(e.target)) set(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { set(false); btn.focus(); } });
       window.addEventListener('hashchange', function () { set(false); });
+      // with a mouse, resting on "Browse items" opens the menu; it closes a moment after the pointer leaves
+      drop.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(shut); if (menu.hidden) hovered = true; set(true); });
+      drop.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; shut = setTimeout(function () { hovered = false; set(false); }, 220); });
     });
 
     // Loki, the same way he moves on the Lending console (RoomLocatorV5.ino, dogTick): he walks across, sits for a few

@@ -334,3 +334,28 @@
 .sz-photo .card-thumb-none, .sz-photo.card-photo-none { background: color-mix(in srgb, var(--cat) 18%, #fff); }
 @media (prefers-reduced-motion: no-preference) { .shelf-zoom-grid a { animation: sz-in .25s ease-out both; } }
 @keyframes sz-in { from { opacity: 0; transform: scale(.94); } }
+
+/* Dec 4, later: an eggshell page in light mode, a bigger nav without "Home" (the title goes home), the menu opens on hover */
+:root[data-theme=light]{--paper:#f4efe4;--soft:#ebe5d6;--line:#ddd5c4}
+:root[data-theme=light] .site-footer p{color:#55534d}
+.site-header .header-nav{gap:clamp(6px,1.2vw,14px)}
+.site-header .header-nav > a,.site-header .nav-drop-btn{font-size:17px;padding:8px 12px;min-height:42px;border-radius:10px;display:inline-flex;align-items:center}
+:root[data-theme] body .site-header .header-nav > a:hover,:root[data-theme] body .site-header .nav-drop-btn:hover,:root[data-theme] body .site-header .nav-drop-btn[aria-expanded=true]{background:rgba(255,255,255,.16);border-bottom-color:transparent}
+:root[data-theme] body .site-header .header-nav > a[aria-current=page],:root[data-theme] body .site-header .nav-drop[aria-current=page] .nav-drop-btn{background:rgba(255,255,255,.2);border-bottom-color:transparent}
+.nav-menu::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}   /* no gap for the pointer to fall through on its way down */
+@media (max-width:640px){.site-header .header-nav > a,.site-header .nav-drop-btn{font-size:16px;padding:6px 8px;min-height:36px}}
+
+/* item page card: where it is and the code first, then whether it is in */
+@media (min-width:1000px){.pdp-card .item-code + .avail,.pdp-card .pdp-code-toggle + .item-code + .avail{padding-top:14px;border-top:1px solid var(--line)}}
+
+/* kit page: the room, the code and the reminder in one card that stays beside the list */
+.kit-side{display:grid;gap:18px;padding:22px;border-radius:18px;background:var(--white);border:1px solid var(--line)}
+.kit-side h2{font:750 19px/1.2 var(--display);margin:0 0 6px}
+.kit-side .kit-map{max-width:none;margin:0}
+.kit-side .kit-map > p{font-size:14px;color:var(--muted);margin:0 0 12px}
+.kit-side .where-3d{margin:0 0 10px;border-radius:12px;overflow:hidden}
+.kit-map:has(.where-3d:not([hidden])) .mini-room{display:none}
+.kit-side .kit-light{padding-top:16px;border-top:1px solid var(--line)}
+.kit-side .reminder-top{margin:0;padding:16px 0 0;border-top:1px solid var(--line);max-width:none}
+@media (min-width:1000px){.kit-side{top:96px;max-height:calc(100vh - 116px);overflow:auto}}
+.kit-side .reminder-row{display:flex;flex-wrap:wrap;gap:8px}.kit-side .reminder-row input{flex:1 1 100%;min-width:0}.kit-side .reminder-row button{flex:1 1 auto}.kit-side .reminder-top p{font-size:12px}
