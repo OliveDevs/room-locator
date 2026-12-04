@@ -598,20 +598,29 @@ function rulesView(){
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p><p>Think Lending should have it? <a href="'+wishMail(q.trim())+'">Suggest it to Lending</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
-function renderCards(rows, offset = 0){const target=document.getElementById('results');if(!target)return;const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
+function itemCardHtml(k){
+  const shelf=k.in?'<span class="card-where">Shelf: '+esc(k.w)+'</span>':'';
+  return '<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+shelf+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>';
+}
+function renderCards(rows, offset = 0){const target=document.getElementById('results');if(!target)return;const cards=rows.length?rows.map(itemCardHtml).join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
 const homeSearch = { query: '', category: '', mode: 'name', all: false };
-// A row per category for the home page: its name, then one thing from each of its five biggest kinds
+// A calm category grid with one representative item image for each collection.
 const CAT_SKIP={'Photo & Video':"10-18mm Ultra Wide-Angle Contemporary Lens (Sony E-mount)"};
 function categoryCards(){
   const cats=[...new Set(K.map(k=>k.c))].sort();
-  return cats.map(c=>{
-    const items=K.filter(k=>k.c===c),n=t=>items.filter(k=>k.t===t).length,types=[...new Set(items.map(k=>k.t))].sort((a,b)=>(/^(other|accessories)$/i.test(a)-/^(other|accessories)$/i.test(b))||n(b)-n(a));
-    const first=[];
-    for(const t of types){const k=items.find(x=>x.t===t&&photoFor(x)&&x.n!==CAT_SKIP[c]);if(k)first.push(k);if(first.length===5)break}
-    for(const k of items){if(first.length>=5)break;if(!first.includes(k)&&photoFor(k)&&k.n!==CAT_SKIP[c])first.push(k)}
-    return '<section class="cat-row" style="'+catStyle(c)+'"><a class="cat-name" href="#t'+encodeURIComponent(c)+'"><strong>'+esc(categoryName(c))+'</strong><span>See all '+items.length+'</span></a>'
-      +'<div class="cat-items">'+first.map(k=>'<a class="cat-item" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy">':thumbHtml(k))+'</span><b>'+esc(k.n)+'</b></a>').join('')+'</div></section>';
-  }).join('');
+  return '<div class="home-categories">'+cats.map(c=>{
+    const items=K.filter(k=>k.c===c);
+    const picture=items.find(k=>photoFor(k)&&k.n!==CAT_SKIP[c]);
+    return '<a class="home-category" style="'+catStyle(c)+'" href="#t'+encodeURIComponent(c)+'"><span class="home-category-copy"><span class="category-mark" aria-hidden="true"></span><strong>'+esc(categoryName(c))+'</strong><small>'+items.length+' items <span aria-hidden="true">↗</span></small></span><span class="home-category-photo" aria-hidden="true">'+(picture?thumbHtml(picture):'')+'</span></a>';
+  }).join('')+'</div>';
+}
+function featuredCards(){
+  const names=['AKG P420 Microphone','HDMI Cable','AAXA M6 Pico Projector','Canon EOS 6D Camera'];
+  const picked=names.map(name=>K.find(k=>k.n.toLowerCase()===name.toLowerCase()&&photoFor(k))).filter(Boolean);
+  if(picked.length<4){
+    for(const k of K){if(picked.length>=4)break;if(photoFor(k)&&!picked.includes(k)&&!picked.some(x=>x.c===k.c))picked.push(k)}
+  }
+  return '<section class="home-featured" aria-labelledby="featured-heading"><div class="home-section-heading"><div><p class="section-kicker">A few places to start</p><h2 id="featured-heading">Explore equipment</h2></div><span>See an item’s shelf, guide, and availability</span></div><div class="item-grid">'+picked.map(itemCardHtml).join('')+'</div></section>';
 }
 function listing(category='',type=''){
   const isHome = !category && !type;
@@ -622,7 +631,7 @@ function listing(category='',type=''){
   // on a category's own page, its kinds of things are one tap away
   const kinds = !isHome && category ? [...new Set(K.filter(k=>k.c===category).map(k=>k.t))].sort((a,b)=>a.localeCompare(b)) : [];
   const kindLinks = kinds.length ? '<nav class="kind-links" aria-label="Kinds of '+esc(categoryName(category))+'"><a href="#t'+encodeURIComponent(category)+'"'+(!type?' aria-current="page"':'')+'>Everything</a>'+kinds.map(t=>'<a href="#t'+encodeURIComponent(category+'/'+t)+'"'+(t===type?' aria-current="page"':'')+'>'+esc(t)+'</a>').join('')+'</nav>' : '';
-  app.innerHTML = `<section class="catalog-hero">
+  app.innerHTML = `<section class="catalog-hero${isHome ? ' is-home' : ''}">
     <div class="catalog-intro">
       ${!isHome && type ? '<a class="hero-back" href="#t'+encodeURIComponent(category)+'">\u2190 '+esc(categoryName(category))+'</a>' : '<p class="catalog-location">Hunt Library \u00b7 A29</p>'}
       <h1>${isHome ? 'Find it in Lending' : title}</h1>
@@ -645,7 +654,7 @@ function listing(category='',type=''){
     </div>
   </section>
   <section class="catalog-list" aria-labelledby="browse-heading">
-    <div class="catalog-list-heading"><h2 id="browse-heading" class="visually-hidden">Items</h2><p class="result-count" id="count" role="status"></p><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear search</button></div>
+    <div class="catalog-list-heading"><h2 id="browse-heading"${isHome ? '' : ' class="visually-hidden"'}>${isHome ? 'Browse by category' : 'Items'}</h2><p class="result-count" id="count" role="status"></p><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear search</button></div>
     <div id="kit-hits"></div>
     <div class="item-grid" id="results"></div>
     <button type="button" id="more-items" class="catalog-more" hidden>Show more items</button>
@@ -807,6 +816,7 @@ function listing(category='',type=''){
   clear.addEventListener('click', () => { q.value = ''; if (isHome) c.value = ''; draw(); q.focus(); });   // a category page keeps its category
   function draw(){
     if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
+    if(isHome)document.getElementById('browse-heading').textContent=q.value.trim()?'Search results':homeSearch.all?'All items':'Browse by category';
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
     let rows=pool, said='';
     let projects=[];
@@ -832,9 +842,10 @@ function listing(category='',type=''){
     }
     // the home page opens on the categories; a search, a category or "Show every item" brings the list
     if(isHome&&!q.value.trim()&&!c.value&&!homeSearch.all){
-      matches=[];document.getElementById('results').innerHTML=categoryCards();more.hidden=true;clear.hidden=true;
-      document.getElementById('count').innerHTML=K.length+' things in '+categories.length+' categories. <button type="button" class="link-button" id="show-all">Show every item</button>';
+      matches=[];document.getElementById('results').innerHTML=categoryCards()+featuredCards();more.hidden=true;clear.hidden=true;
+      document.getElementById('count').innerHTML=K.length+' items in '+categories.length+' categories · <button type="button" class="link-button" id="show-all">Show every item</button>';
       document.getElementById('show-all').addEventListener('click',()=>{homeSearch.all=true;draw()});
+      if(liveAvail())RLAvail.watch(document.getElementById('results'));
       document.getElementById('kit-hits').innerHTML='';return;
     }
     matches = rows; drawPage(true);
