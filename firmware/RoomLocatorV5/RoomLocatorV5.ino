@@ -81,9 +81,6 @@
  for the later versions, through Dec 3, 2026. Every commit Claude made on GitHub also lists it as author
  or co-author.
 
- What Claude did: wrote nearly all of this Arduino code and its comments, including all the screens, from our
- descriptions, and helped us debug it. It also wrote the QR code generation, the website and staff pages on
- GitHub, and the laptop tools in firmware/tools.
  What we did: designed how the whole system works (a scale map of the real Lending office, which item lives on
  which shelf, the lights, the console with its scanner, keyboard and buttons, and the staff features for moving
  things), built and wired all the hardware, tested every version on it, found what did not work,

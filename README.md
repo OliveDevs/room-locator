@@ -6,7 +6,7 @@ Each guide has what to gather, first steps, and a link to the maker's manual or 
 
 ## AI use
 
-This project was built with generative AI. Claude (Anthropic) wrote nearly all of the console code in `firmware/`, the website and staff pages, and the laptop tools, from our descriptions, and helped us debug them. Claude Opus 5.5 was used from Oct 27 to Nov 15, 2026, then Claude Fable 5.2 through Dec 3, 2026. Every commit Claude made lists it as author or co-author. Loki's pictures are Diana's drawings, made with ChatGPT's image tool.
+This project was built with generative AI. Claude (Anthropic) wrote code for the console in `firmware/`, the website and staff pages, and the laptop tools, from our descriptions, and helped us debug them. Claude Opus 5.5 was used from Oct 27 to Nov 15, 2026, then Claude Fable 5.2 through Dec 3, 2026. Every commit Claude made lists it as author or co-author. Loki's pictures are Diana's drawings, made with ChatGPT's image tool.
 
 What we did: designed how the system works (a scale map of the real Lending office, which item lives on which shelf, the lights, the console with its scanner, keyboard and buttons, and the staff features), built and wired all the hardware, tested every version, found what did not work, and asked for each change.
 
