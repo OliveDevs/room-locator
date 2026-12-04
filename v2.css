@@ -36,26 +36,16 @@
   .staff-page .header-nav a[href="#log"], .staff-page .header-nav a[href="#manuals"] { display: none; }
 }
 
-/* ---------- Home and category pages: the title, the search, then the items ---------- */
-.home-head { max-width: 860px; margin: 6px 0 8px; }
-.home-head .back { display: inline-block; margin: 0 0 10px; }
-.home-head h1 { margin: 0; font: 800 clamp(38px, 5.6vw, 64px)/1.02 var(--display); }
-.home-sub { margin: 10px 0 0; color: var(--muted); font-size: 17px; }
-.home-sub a { margin-left: 6px; white-space: nowrap; }
-.home-head .catalog-search { margin-top: 22px; max-width: none; }
-.home-head .search-tools input { min-height: 58px; font-size: 19px; }
-.home-head .search-mode { margin: 12px 0 0; }
-.home-head .search-mode button { border: 0; background: var(--soft); color: var(--ink); }
-.home-head .search-mode button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.kind-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 0; font-size: 16px; }
-.kind-links a { color: var(--ink); text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
-.kind-links a:hover { border-bottom-color: var(--line); }
-.kind-links a[aria-current="page"] { font-weight: 750; border-bottom-color: currentColor; }
+/* ---------- Home and category pages: the welcome box with the search, then the items right under it ---------- */
+.catalog-hero .hero-back { display: inline-block; margin: 0 0 10px; color: #f4aea8; font-weight: 750; text-decoration: none; }
+.catalog-hero .kind-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; font-size: 16px; }
+.catalog-hero .kind-links a { color: #dce1e5; text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+.catalog-hero .kind-links a:hover { border-bottom-color: #84909b; }
+.catalog-hero .kind-links a[aria-current="page"] { color: #fff; font-weight: 750; border-bottom-color: #f4aea8; }
 .public-site .catalog-list { margin-top: 0; }
-.public-site .catalog-list-heading { min-height: 40px; margin: 14px 0 8px; }
+.public-site .catalog-list-heading { min-height: 40px; margin: 18px 0 8px; }
 .public-site .catalog-list-heading .result-count { margin: 0; }
 .public-site #kit-hits:empty { display: none; }
-@media (max-width: 640px) { .home-sub a { display: inline-block; margin: 4px 0 0; } .home-head .search-tools input { min-height: 52px; font-size: 17px; } }
 
 /* ---------- Item page ---------- */
 .public-site .item-lead.iv { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr) minmax(280px, 340px); grid-template-areas: "head head side" "photo desc side" "where where side"; gap: 26px 36px; align-items: start; }
@@ -135,6 +125,10 @@
 .staff-page .empty-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 20px; }
 .staff-page .empty-list li { color: var(--muted); }
 .staff-page .empty-list strong { color: var(--ink); font-weight: 650; }
-.home-sub a { display: block; width: fit-content; margin: 6px 0 0; }
 .staff-page .staff-main .connect { border: 0; background: var(--soft); }
 @media (max-width: 640px) { .staff-page .staff-banner img { display: none; } }
+
+/* Browse items menu: each category with its colour tab, the colour its shelves light in */
+.site-header .nav-menu a[style*="--tab"] { display: flex; align-items: center; gap: 12px; }
+.site-header .nav-menu a[style*="--tab"]::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--tab); flex: none; }
+.site-header .header-nav .nav-menu a { color: var(--ink) !important; }   /* the header colours its links for a dark bar; the menu is light */

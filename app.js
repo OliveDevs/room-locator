@@ -530,18 +530,22 @@ function listing(category='',type=''){
   // on a category's own page, its kinds of things are one tap away
   const kinds = !isHome && category ? [...new Set(K.filter(k=>k.c===category).map(k=>k.t))].sort((a,b)=>a.localeCompare(b)) : [];
   const kindLinks = kinds.length ? '<nav class="kind-links" aria-label="Kinds of '+esc(categoryName(category))+'"><a href="#t'+encodeURIComponent(category)+'"'+(!type?' aria-current="page"':'')+'>Everything</a>'+kinds.map(t=>'<a href="#t'+encodeURIComponent(category+'/'+t)+'"'+(t===type?' aria-current="page"':'')+'>'+esc(t)+'</a>').join('')+'</nav>' : '';
-  app.innerHTML = `<section class="home-head">
-    ${!isHome && type ? '<a class="back" href="#t'+encodeURIComponent(category)+'">\u2190 '+esc(categoryName(category))+'</a>' : ''}
-    <h1>${title}</h1>
-    <p class="home-sub">${isHome ? 'Hunt Library A29. Find equipment, see which shelf it lives on, and get the instructions.' : K.filter(k=>k.c===category&&(!type||k.t===type)).length+' things'} <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Hours and borrowing rules \u2197</a></p>
+  app.innerHTML = `<section class="catalog-hero">
+    <div class="catalog-intro">
+      ${!isHome && type ? '<a class="hero-back" href="#t'+encodeURIComponent(category)+'">\u2190 '+esc(categoryName(category))+'</a>' : '<p class="catalog-location">Hunt Library \u00b7 A29</p>'}
+      <h1>${isHome ? 'Find it in Lending' : title}</h1>
+      <p class="intro">${isHome ? 'Find equipment, see where it lives, and pull up the instructions when you need them.' : (n=>n+(n===1?' thing':' things')+' in Lending.')(K.filter(k=>k.c===category&&(!type||k.t===type)).length)}</p>
+      <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Lending hours and borrowing rules\u00a0\u2197</a>
+    </div>
+    <img src="dog/${matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp'}?v=2" width="280" height="300" alt="">
     ${kindLinks}
     <div class="catalog-search">
-      <label for="query" class="visually-hidden">Search the catalog</label>
-      <div class="search-tools"><input id="query" type="search" autocomplete="off"></div>
+      <label for="query">Search the catalog</label>
       <div class="search-mode" role="group" aria-label="How to search">
         <button type="button" data-mode="name" aria-pressed="true">By item name</button>
         <button type="button" data-mode="use" aria-pressed="false">By project or use</button>
       </div>
+      <div class="search-tools"><input id="query" type="search" autocomplete="off"></div>
       <select id="category" class="visually-hidden" aria-label="Filter by category" tabindex="-1">
         <option value="">All categories</option>
         ${categories.map(c=>'<option value="'+esc(c)+'"'+(c===category?' selected':'')+'>'+esc(categoryName(c))+'</option>').join('')}
