@@ -193,6 +193,8 @@ async function publish(files, message, button, blobs) {
     if (files['key.json']) { status.textContent = 'Demo mode: passcodes can\u2019t be changed. Turn demo mode off first.'; return false; }
     const stamp = new Date().toISOString();
     for (const [path, value] of Object.entries(files)) if (path === 'data.json' || path === 'room.json' || path === 'pending.json') value.published = stamp;
+    if (files['pending.json'] && Array.isArray(files['pending.json'].history)) files['pending.json'].history = (demo.history || []).slice();   // demo changes never go in Change history
+    for (const k of Object.keys(files)) if (/^(editions|history)\//.test(k)) delete files[k];
     demo.put(files); status.textContent = 'Demo mode: looks saved here, but nothing went to the website.'; return true;
   }
   if (!keep.get('rl-name') && Object.keys(files).some(p => /^(data|room|pending|kits)\.json$/.test(p))) { needName(); return false; }
@@ -352,6 +354,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (fresh && Date.now() - fresh.at < 15 * 60 * 1000) { if (fresh['data.json'] && fresh['data.json'].published > (data.published || '')) data = fresh['data.json']; if (fresh['room.json'] && fresh['room.json'].published > (room.published || '')) room = fresh['room.json']; if (fresh['pending.json'] && fresh['pending.json'].published > ((pendIn && pendIn.published) || '')) pendIn = fresh['pending.json']; }
     else if (fresh) keep.set('rl-fresh', null);
   } catch (e) {}
+  demo.history = cleanPend(pendIn).history;   // the real Change history, which demo saves keep as it is
   if (demo.on()) { data = demo.get('data.json') || data; room = demo.get('room.json') || room; pendIn = demo.get('pending.json') || pendIn; }
   const kinds = data.kinds, units = room.units, types = room.types || [];
   let pend = cleanPend(pendIn);
