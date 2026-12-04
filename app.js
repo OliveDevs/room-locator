@@ -1027,8 +1027,8 @@ function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');a
   if(!k&&staffSignedIn()){
     const kitId=hash.startsWith('kit-')?hash.slice(4):'';
     const strip=hash==='room'?staffStrip([['tool=shelf','Move a shelf'],['tool=add','Add an item'],['tool=lights','Wake-up lights']])
-      :hash==='kits'?staffStrip([['kit=new','Add a new kit'],['tool=kits','Edit kits']])
-      :kitId?staffStrip([['kit='+encodeURIComponent(kitId),'Edit this kit'],['kit=new','Add a new kit']])
+      :hash==='kits'?staffStrip([['kit=new','Add a new project bundle'],['tool=kits','Edit project bundles']])
+      :kitId?staffStrip([['kit='+encodeURIComponent(kitId),'Edit this bundle'],['kit=new','Add a new project bundle']])
       :!hash&&!query?staffStrip([['tool=add','Add an item'],['tool=many','Move several things'],['tool=edit','Items with no photo'],['tool=sync','Sync website'],['log','Change history']]):'';
     if(strip)app.insertAdjacentHTML('afterbegin',strip);
   }
