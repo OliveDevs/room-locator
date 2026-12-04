@@ -491,7 +491,7 @@ const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3"
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
 function renderCards(rows, offset = 0){const target=document.getElementById('results');const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+thumbHtml(k)+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(k.in?k.w:'Ask at the desk')+'</span>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
-const homeSearch = { query: '', category: '', mode: 'name', inNow: false };
+const homeSearch = { query: '', category: '', mode: 'name' };
 function listing(category='',type=''){
   const isHome = !category && !type;
   if (isHome) category = homeSearch.category;
@@ -527,7 +527,7 @@ function listing(category='',type=''){
     <a href="#room"><strong>Room map</strong><span>Browse by shelving unit</span></a>
   </div>
   <section class="catalog-list" aria-labelledby="browse-heading">
-    <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2>${liveAvail()?'<label class="avail-filter"><input type="checkbox" id="in-now">Only what\u2019s in right now</label>':''}<button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
+    <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
     <div class="cat-tiles" role="group" aria-label="Category">${categoryButtons}</div>
     <div id="kit-hits"></div>
     <p class="result-count" id="count" role="status"></p>
@@ -665,8 +665,6 @@ function listing(category='',type=''){
     const best=Math.max(0,...scored.map(x=>x[2]));
     return scored.filter(x=>x[2]===best).map(x=>x[0]).slice(0,2)};
   let mode = isHome ? homeSearch.mode : 'name';
-  const inNow=document.getElementById('in-now');let drawn=0;
-  if(inNow){inNow.checked=homeSearch.inNow;inNow.addEventListener('change',()=>{homeSearch.inNow=inNow.checked;draw()})}
   if (isHome) q.value = homeSearch.query;
   const modeButtons = [...app.querySelectorAll('.search-mode button')];
   function showSearchMode() {
@@ -696,13 +694,12 @@ function listing(category='',type=''){
       location.hash = '';
       return;
     }
-    q.value = ''; c.value = ''; type = ''; if (inNow) inNow.checked = false;
+    q.value = ''; c.value = ''; type = '';
     app.querySelectorAll('.cat-tile').forEach(button => button.setAttribute('aria-pressed', 'false'));
     draw(); q.focus();
   });
   function draw(){
-    if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode, inNow: !!(inNow && inNow.checked) });
-    const turn = ++drawn;
+    if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
     let rows=pool, said='';
     let projects=[];
@@ -725,23 +722,6 @@ function listing(category='',type=''){
       rows=pool.map(k=>[k,scoreOf(k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
       if(!rows.length){rows=pool.filter(k=>{const hay=nameHay(k);return words.every(w=>hay.includes(w)||near(w,hay))});if(rows.length)said='Nothing spelled exactly like that. '+rows.length+(rows.length===1?' close match':' close matches')}
       if(!rows.length){const ks=[...new Set(keysOf(words))],need=ks.length<=2?ks.length:Math.ceil(ks.length/2);rows=byUse(pool,words).filter(k=>{const t=wordsOf(k);return ks.filter(w=>has(t,w)||alsoOf(w).some(a=>has(t,a))).length>=need});if(rows.length)said='No item has that name. '+rows.length+(rows.length===1?' thing is':' things are')+' good for it'}
-    }
-    if (inNow && inNow.checked) {   // ask the catalog about every match (cached 5 minutes), then keep the ones with a copy in
-      const count = document.getElementById('count'), listed = rows.filter(k => catalogId(k)), ids = listed.map(catalogId);
-      const all = rows;
-      document.getElementById('kit-hits').innerHTML = '';
-      if (!ids.every(id => RLAvail.isFresh(RLAvail.peek(id)))) { count.textContent = 'Checking ' + ids.length + ' items with the library catalog\u2026'; document.getElementById('results').innerHTML = ''; more.hidden = true; }
-      RLAvail.get(ids, (n, of) => { if (turn === drawn) count.textContent = 'Checking the library catalog\u2026 ' + n + ' of ' + of; }).then(m => {
-        if (turn !== drawn) return;
-        const ok = listed.filter(k => /^(available|limited)$/.test(RLAvail.level(m[catalogId(k)])));
-        const failed = ids.filter(id => !m[id] || m[id].error).length, unlisted = all.length - listed.length;
-        const unclear = ids.filter(id => m[id] && m[id].found === true && RLAvail.level(m[id]) === 'unknown').length;   // in the catalog, but no count for Lending
-        const gone = ids.filter(id => m[id] && m[id].found === false).length;                                          // the link points at a record the catalog doesn't have
-        matches = ok; drawPage(true); clear.hidden = false;
-        if (!ok.length) document.getElementById('results').innerHTML = '<div class="empty-state">' + pup('sad') + '<p><strong>' + (failed === ids.length && ids.length ? 'The library catalog isn\u2019t answering right now.' : 'Nothing that matches is in right now.') + '</strong></p><p>Untick \u201cOnly what\u2019s in right now\u201d to see everything, or ask at the desk.</p></div>';
-        count.textContent = (said ? said + '. ' : '') + ok.length + ' of ' + listed.length + ' in right now' + (unlisted ? '. ' + unlisted + (unlisted === 1 ? ' isn\u2019t' : ' aren\u2019t') + ' in the library catalog, so ask at the desk about ' + (unlisted === 1 ? 'it' : 'those') : '') + (failed && failed < ids.length ? '. ' + failed + ' couldn\u2019t be checked' : '') + (unclear ? '. ' + unclear + ' with no count from the catalog' : '') + (gone ? '. ' + gone + ' not found in the catalog' : '') + (RLAvail.mode === 'demo' ? ' (demo numbers, not live)' : '');
-      });
-      return;
     }
     matches = rows; drawPage(true);
     clear.hidden = !(q.value || c.value || type);

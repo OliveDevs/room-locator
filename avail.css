@@ -38,6 +38,4 @@
 .card-avail{display:block;margin-top:3px;font-size:14px;font-weight:650;color:var(--avail-ink)}
 .card-avail:empty{display:none}
 
-.avail-filter{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:15px;font-weight:600;cursor:pointer}
-.avail-filter input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
-@media (max-width:580px){.avail-filter{margin-left:0;width:100%}.pup-alts{width:60px}}
+@media (max-width:580px){.pup-alts{width:60px}}

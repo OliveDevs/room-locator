@@ -1,6 +1,6 @@
 # Live availability
 
-Item pages show how many copies are in right now, straight from the CMU library catalog, for example **3 of 5 available for checkout**. Search results show the same in a short line on each card, and **Only what's in right now** filters to items with a copy in. When every copy of something is out, its page lists similar things that are in.
+Item pages show how many copies are in right now, straight from the CMU library catalog, for example **3 of 5 available for checkout**. Search results show the same in a short line on each card. When every copy of something is out, its page lists similar things that are in.
 
 The numbers are only ever the catalog's, and only for copies on the Lending desk shelves (Alma library `IDeATe`, location `BASEMENT`, shown as "Lending Desk - Hunt A29"). A copy the catalog files somewhere else, such as IDeATe's DAMAGED location, is listed in the data but not counted. If the catalog can't be reached, or gives no count, the page says so and links to the catalog. It never turns a missing number into zero.
 
@@ -39,18 +39,18 @@ Usage notes from Ex Libris: each institution chooses whether SRU returns availab
 1. **Through the Worker** (when `api` is set at the top of `avail.js`): one shared, cached lookup for everyone. See `availability-worker/README.md`.
 2. **Straight from the browser** (while `api` is empty): the browser asks SRU itself. Each visitor's answers are kept for 5 minutes in that browser tab.
 
-Item pages ask for one record. Cards ask only when they scroll into view, gathered into one request. The filter asks about every match at once, 50 to a request; for the whole list that is 7 requests, about 5 seconds the first time, then nothing for 5 minutes however much someone types. A record whose lookup failed isn't asked about again for 60 seconds, so a catalog outage can't turn typing into a stream of retries.
+Item pages ask for one record. Cards ask only when they scroll into view, gathered into one request. A record whose lookup failed isn't asked about again for 60 seconds, so a catalog outage can't turn typing into a stream of retries.
 
 On Dec 4, 2026 the 313 linked records read: 275 in, 13 limited, 20 all out, 5 unknown (4 with no physical copies, 1 with no count). Two records also list a copy in DAMAGED, which is left out.
 
 ## Demo numbers
 
-Add `?avail=demo` to any link (for example `https://olivedevs.github.io/room-locator/?avail=demo#iace16f`). Every number is made up, steady per item, and labelled **Demo numbers, not live** on item pages and in the filter's count. It shows all four colours and the copy-by-copy list, which live data can't show until there is an API key. Remove `?avail=demo` for the real catalog.
+Add `?avail=demo` to any link (for example `https://olivedevs.github.io/room-locator/?avail=demo#iace16f`). Every number is made up, steady per item, and labelled **Demo numbers, not live** on item pages and cards. It shows all four colours and the copy-by-copy list, which live data can't show until there is an API key. Remove `?avail=demo` for the real catalog.
 
 ## Turning it off
 
 - One visit: add `?avail=off`.
-- For everyone: set `enabled: false` at the top of `avail.js`. Pages go back to exactly how they were: the "See if it's in right now" catalog link in the shelf box, no counts, no filter.
+- For everyone: set `enabled: false` at the top of `avail.js`. Pages go back to exactly how they were: the "See if it's in right now" catalog link in the shelf box, no counts.
 - Undo the whole change: `git revert` the commit that added it. Nothing else depends on it.
 
 ## What CMU Libraries could add
@@ -63,6 +63,6 @@ Only needed for copy-by-copy status and a true checked-out count. Everything els
 ## Files
 
 - `avail-core.js`: reads the catalog's answer. Shared with the Worker.
-- `avail.js`: the item page block, card lines, the filter, demo mode, the on/off switch.
+- `avail.js`: the item page block, card lines, demo mode, the on/off switch.
 - `avail.css`: colours (light and dark) and layout.
 - `availability-worker/`: the Cloudflare Worker, its tests and the real catalog answers they use.
