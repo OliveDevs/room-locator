@@ -25,13 +25,15 @@ window.Room3D = {
     floor.position.set(0, -3, 0); scene.add(floor);
 
     const shelves = [];                                              // every clickable board
-    const label = (text, x, y, z) => {
+    const unitLabels = [];                                           // unit names: with opts.pickUnits, tapping one picks the whole unit
+    const label = (text, x, y, z, unit) => {
       const c = document.createElement('canvas'); c.width = 512; c.height = 96;
       const g = c.getContext('2d'); g.font = '600 44px -apple-system, "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = 'rgba(255,255,255,.94)'; const w = Math.min(500, g.measureText(text).width + 36);
       g.fillRect(256 - w / 2, 10, w, 76); g.fillStyle = '#20201e'; g.fillText(text, 256, 50);
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
       s.scale.set(44, 8.25, 1); s.position.set(x, y, z); s.renderOrder = 5; scene.add(s);
+      if (unit && opts.pickUnits) { s.userData = { unit, shelf: 0, name: text, isLabel: true }; unitLabels.push(s); }
     };
     // Doodads stands on top of Under the Desk, and the Cables unit is a two-shelf cabinet with a counter (shelf 3) and a
     // pegboard behind it (shelf 4), as in the model in Lending
@@ -55,7 +57,7 @@ window.Room3D = {
       const height = peg ? 3 * STEP : u.shelves * STEP;
       const top = new THREE.Mesh(new THREE.BoxGeometry(w, 1.2, d), new THREE.MeshLambertMaterial({ color: opts.unitColors && opts.unitColors[u.code] ? new THREE.Color(opts.unitColors[u.code]).multiplyScalar(0.8).getHex() : COLOR.woodDark }));
       top.position.set(cx, base + height - 0.6, cz); scene.add(top);
-      label(u.code === 'UND' ? 'Under the Desk' : u.name, cx, base + (peg ? 5 * STEP : height) + (u.code === 'UND' ? -2 : 9), cz + (u.code === 'UND' ? -d / 2 - 4 : 0));
+      label(u.code === 'UND' ? 'Under the Desk' : u.name, cx, base + (peg ? 5 * STEP : height) + (u.code === 'UND' ? -2 : 9), cz + (u.code === 'UND' ? -d / 2 - 4 : 0), u.code);
     });
 
     // what else stands in the room (not clickable): the front desk, the mannequin and the two carts by the left wall
@@ -103,11 +105,11 @@ window.Room3D = {
       const r = renderer.domElement.getBoundingClientRect();
       mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(mouse, camera);
-      const h = ray.intersectObjects(shelves)[0];
+      const h = ray.intersectObjects(unitLabels.length ? unitLabels.concat(shelves) : shelves)[0];
       return h ? h.object : null;
     };
     const tip = document.createElement('p'); tip.className = 'room3d-tip'; holder.appendChild(tip);
-    const describe = m => m ? m.userData.name + ', shelf ' + m.userData.shelf + ' · ' + (n => n ? n + (n === 1 ? ' thing' : ' things') : 'empty')(countOnShelf(m.userData.unit, m.userData.shelf)) : (opts.idleTip || 'Drag to turn the room. Click a shelf to pick it.');
+    const describe = m => m && m.userData.isLabel ? m.userData.name + ' · tap to see every shelf' : m ? m.userData.name + ', shelf ' + m.userData.shelf + ' · ' + (n => n ? n + (n === 1 ? ' thing' : ' things') : 'empty')(countOnShelf(m.userData.unit, m.userData.shelf)) : (opts.idleTip || 'Drag to turn the room. Click a shelf to pick it.');
     renderer.domElement.addEventListener('pointermove', e => { const m = hit(e); if (m !== hovered) { hovered = m; renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; tip.textContent = describe(m); paint(); } });
     renderer.domElement.addEventListener('pointerleave', () => { hovered = null; tip.textContent = describe(null); paint(); });
     let down = null;

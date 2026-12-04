@@ -1239,8 +1239,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // under the map: which shelves have nothing on them (room for something new)
   function drawEmpty() {
-    const list = []; for (const u of lit) { const e = []; for (let n = 1; n <= u.shelves; n++) if (hasBoard(u, n) && !onShelf(u.code, n).length) e.push(n); if (e.length) list.push(u.name + ': ' + e.join(', ')); }
-    $('empty-shelves').textContent = list.length ? 'Empty shelves: ' + list.join(' \u00b7 ') + '.' : 'No shelf is empty.';
+    const list = []; let count = 0; for (const u of lit) { const e = []; for (let n = 1; n <= u.shelves; n++) if (hasBoard(u, n) && !onShelf(u.code, n).length) e.push(n); if (e.length) { list.push([u.name, e]); count += e.length; } }
+    // folded away: a count to open, then one short line per unit
+    $('empty-sum').textContent = count ? count + (count === 1 ? ' empty shelf' : ' empty shelves') + ' with room for something new' : 'No shelf is empty';
+    $('empty-shelves').innerHTML = list.map(([name, e]) => '<li><strong>' + esc(name) + '</strong> shelf ' + e.join(', ') + '</li>').join('');
   }
   drawEmpty();
   function refresh3d() {
@@ -1249,7 +1251,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (activeTab === 'move') {
       const k = pickedItem(); if (k && unitBy[k.u] && unitBy[k.u].shelves) marks.push({ unit: k.u, shelf: boardBelow(unitBy[k.u], k.s), kind: 'now' });
       marks.push({ unit: mf.elements.unit.value, shelf: Number(mf.elements.shelf.value), kind: 'pick' });
-      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Make the console code.' : 'Click any shelf to see what is on it and move something from there. Or type the item in the box below.';
+      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Make the console code.' : 'Click any shelf to see what is on it and move something from there. Or type the item in Find an item above.';
     } else if (activeTab === 'shelf') {
       marks.push({ unit: sf.elements.fromUnit.value, shelf: Number(sf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: sf.elements.toUnit.value, shelf: Number(sf.elements.toShelf.value), kind: 'pick' });

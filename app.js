@@ -404,13 +404,13 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=catalog-1');
+    if (!window.Room3D) await loadScript('room3d.js?v=catalog-2');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
 function attach3d(root){
   root.querySelectorAll('.where-3d-go').forEach(b=>b.addEventListener('click',async()=>{
-    const box=b.nextElementSibling;b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
+    const near=b.nextElementSibling,box=near&&near.classList.contains('where-3d')?near:(b.closest('.item-where')||document).querySelector('.where-3d');b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
     b.disabled=true;b.textContent='Loading the room...';
     try{await load3d();if(!box.isConnected)return;box.hidden=false;
       if(!box.dataset.ready&&b.dataset.kitShelves!==undefined){const list=b.dataset.kitShelves.split(' ').filter(Boolean).map(x=>{const f=x.split('-');return {unit:f[0],shelf:Number(f[1]),kind:'k'+f[2]}});
@@ -496,6 +496,25 @@ function itemView(k,fromConsole){
   if(modelNumber)modelNumber.addEventListener('input',()=>{const term=modelNumber.value.trim();document.getElementById('manual-search').href=search(term?term+' official manual':k.n+' manufacturer manual')});
   const img=app.querySelector('.item-photo img');
   if(img)img.addEventListener('error',()=>{img.hidden=true;img.parentElement?.classList.add('photo-unavailable')});
+  arrangeItem(fromConsole);
+}
+// The item page, laid out: title across the top; the photo with the description beside it; then where it is (the flat
+// map and, on a computer, the 3D room next to it). Whether it's in, the console code and the return reminder sit in a
+// column on the side. On a phone it is one column: whether it's in first, then where it is, then the rest.
+function arrangeItem(fromConsole){
+  const lead=app.querySelector('.item-lead');if(!lead)return;
+  const pick=s=>lead.querySelector(s)||app.querySelector(s),box=(cls,tag,...kids)=>{const e=document.createElement(tag||'div');e.className=cls;kids.filter(Boolean).forEach(k=>e.appendChild(k));return e};
+  const head=box('iv-head','div',pick('.eyebrow'),pick('h1'));
+  const desc=box('iv-desc item-summary','div',pick('.intro'),pick('.good-for'),pick('.location'));
+  const photo=pick('.item-photo'),where=pick('.item-where'),code=pick('#item-code'),avail=pick('#avail')||pick('section.avail'),reminder=app.querySelector('.reminder-top');
+  const side=box('iv-side'+(fromConsole?' iv-borrowing':''),'aside',avail,code,reminder);
+  const summary=lead.querySelector('.item-summary');if(summary)summary.remove();
+  lead.textContent='';lead.classList.add('iv');
+  [head,photo,desc,where,side].filter(Boolean).forEach(e=>lead.appendChild(e));
+  if(!photo)lead.classList.add('iv-nophoto');
+  if(where){const d3=where.querySelector('.where-3d');if(d3)where.appendChild(d3);   // the 3D room gets its own cell beside the flat map
+    const go=where.querySelector('.where-3d-go');
+    if(go&&matchMedia('(min-width: 1000px)').matches&&!matchMedia('(prefers-reduced-data: reduce)').matches){where.classList.add('iv-3d-auto');go.click()}}
 }
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
@@ -507,46 +526,37 @@ function listing(category='',type=''){
   if (isHome) category = homeSearch.category;
   document.title='IDeATe Lending · Item guides';
   const categories=[...new Set(K.map(k=>k.c))].sort();
-  const categoryButtons = CAT_ORDER.filter(name => categories.includes(name)).map(name =>
-    '<button type="button" class="cat-tile" style="'+catStyle(name)+'" data-cat="'+esc(name)+'" aria-pressed="'+(name===category)+'"><strong>'+esc(CAT_SHORT[name]||name)+'</strong><span>'+K.filter(item=>item.c===name).length+'</span></button>'
-  ).join('');
-  const title = isHome ? 'Find it in Lending' : esc(type || categoryName(category));
-  app.innerHTML = `<section class="catalog-hero">
-    <div class="catalog-intro">
-      <p class="catalog-location">Hunt Library · A29</p>
-      <h1>${title}</h1>
-      <p class="intro">Find equipment, see where it lives, and pull up the instructions when you need them.</p>
-      <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Lending hours and borrowing rules ↗</a>
-    </div>
-    <img src="dog/${matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp'}?v=2" width="280" height="300" alt="">
+  const title = isHome ? 'Lending office' : esc(type || categoryName(category));
+  // on a category's own page, its kinds of things are one tap away
+  const kinds = !isHome && category ? [...new Set(K.filter(k=>k.c===category).map(k=>k.t))].sort((a,b)=>a.localeCompare(b)) : [];
+  const kindLinks = kinds.length ? '<nav class="kind-links" aria-label="Kinds of '+esc(categoryName(category))+'"><a href="#t'+encodeURIComponent(category)+'"'+(!type?' aria-current="page"':'')+'>Everything</a>'+kinds.map(t=>'<a href="#t'+encodeURIComponent(category+'/'+t)+'"'+(t===type?' aria-current="page"':'')+'>'+esc(t)+'</a>').join('')+'</nav>' : '';
+  app.innerHTML = `<section class="home-head">
+    ${!isHome && type ? '<a class="back" href="#t'+encodeURIComponent(category)+'">\u2190 '+esc(categoryName(category))+'</a>' : ''}
+    <h1>${title}</h1>
+    <p class="home-sub">${isHome ? 'Hunt Library A29. Find equipment, see which shelf it lives on, and get the instructions.' : K.filter(k=>k.c===category&&(!type||k.t===type)).length+' things'} <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Hours and borrowing rules \u2197</a></p>
+    ${kindLinks}
     <div class="catalog-search">
-      <label for="query">Search the catalog</label>
+      <label for="query" class="visually-hidden">Search the catalog</label>
+      <div class="search-tools"><input id="query" type="search" autocomplete="off"></div>
       <div class="search-mode" role="group" aria-label="How to search">
         <button type="button" data-mode="name" aria-pressed="true">By item name</button>
         <button type="button" data-mode="use" aria-pressed="false">By project or use</button>
       </div>
-      <div class="search-tools"><input id="query" type="search" autocomplete="off"></div>
       <select id="category" class="visually-hidden" aria-label="Filter by category" tabindex="-1">
         <option value="">All categories</option>
         ${categories.map(c=>'<option value="'+esc(c)+'"'+(c===category?' selected':'')+'>'+esc(categoryName(c))+'</option>').join('')}
       </select>
     </div>
   </section>
-  <div class="catalog-shortcuts">
-    <a href="#kits"><strong>Project kits</strong><span>Find everything for a setup</span></a>
-    <a href="#room"><strong>Room map</strong><span>Browse by shelving unit</span></a>
-  </div>
   <section class="catalog-list" aria-labelledby="browse-heading">
-    <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
-    <div class="cat-tiles" role="group" aria-label="Category">${categoryButtons}</div>
+    <div class="catalog-list-heading"><h2 id="browse-heading" class="visually-hidden">Items</h2><p class="result-count" id="count" role="status"></p><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear search</button></div>
     <div id="kit-hits"></div>
-    <p class="result-count" id="count" role="status"></p>
     <div class="item-grid" id="results"></div>
     <button type="button" id="more-items" class="catalog-more" hidden>Show more items</button>
   </section>`;
   const q=document.getElementById('query'),c=document.getElementById('category');
   // the colour tiles drive the (hidden) category list: tap one to filter, tap it again for everything
-  app.querySelectorAll('.cat-tile').forEach(b=>b.addEventListener('click',()=>{c.value=c.value===b.dataset.cat?'':b.dataset.cat;app.querySelectorAll('.cat-tile').forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.cat===c.value)));c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}));
+  
   // Two ways to look. "Find an item" reads names and types only; a word nobody spelled that way gets one slip per word
   // (a wrong, missing, extra or swapped letter) against names only. "What it is good for" reads what each thing is
   // for and ranks by how many of the typed words fit, so a sentence like "record an interview outside" works.
@@ -698,16 +708,7 @@ function listing(category='',type=''){
     drawPage(false);
     document.getElementById('results').children[firstNew]?.focus();
   });
-  clear.addEventListener('click', () => {
-    if (!isHome) {
-      Object.assign(homeSearch, { query: '', category: '', mode });
-      location.hash = '';
-      return;
-    }
-    q.value = ''; c.value = ''; type = '';
-    app.querySelectorAll('.cat-tile').forEach(button => button.setAttribute('aria-pressed', 'false'));
-    draw(); q.focus();
-  });
+  clear.addEventListener('click', () => { q.value = ''; if (isHome) c.value = ''; draw(); q.focus(); });   // a category page keeps its category
   function draw(){
     if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
@@ -734,7 +735,7 @@ function listing(category='',type=''){
       if(!rows.length){const ks=[...new Set(keysOf(words))],need=ks.length<=2?ks.length:Math.ceil(ks.length/2);rows=byUse(pool,words).filter(k=>{const t=wordsOf(k);return ks.filter(w=>has(t,w)||alsoOf(w).some(a=>has(t,a))).length>=need});if(rows.length)said='No item has that name. '+rows.length+(rows.length===1?' thing is':' things are')+' good for it'}
     }
     matches = rows; drawPage(true);
-    clear.hidden = !(q.value || c.value || type);
+    clear.hidden = !q.value;
     document.getElementById('count').textContent = rows.length === 1 ? '1 matching item' : rows.length + ' matching items';
     const projectKits=projects.filter(p=>p.kit).map(p=>KITS.find(x=>x.id===p.kit)).filter(Boolean);
     const smartKits=sem&&!projects.length?sem.kits.filter((x,i)=>x[1]>=0.45&&x[1]>=sem.kits[0][1]-0.04).slice(0,2).map(([id])=>KITS.find(x=>x.id===id)).filter(Boolean):[];
@@ -755,28 +756,38 @@ function roomView(){
   const nameOf=u=>u.code==='UND'?'Under the Desk + Doodads':u.name;
   const pos=r=>'left:'+(r[0]/2)+'%;top:'+(r[1]/1.5)+'%;width:'+Math.max(4,(r[2]-r[0])/2)+'%;height:'+Math.max(4,(r[3]-r[1])/1.5)+'%';
   const elsewhere=ROOM.units.filter(u=>!u.rect&&itemsIn(u.code).length);
-  app.innerHTML='<a class="back" href="./">← All items</a>'+pup('map','pup-room')+'<h1>Room map</h1><p class="intro">Drag to turn the room. Tap a shelf to see what is on it. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console in Lending had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+' It shows where things live, not whether they are checked out.</p>'+
+  app.innerHTML=''+pup('map','pup-room')+'<h1>Room map</h1><p class="intro">Drag to turn the room. Tap a unit\u2019s name to see all its shelves. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console in Lending had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+' It shows where things live, not whether they are checked out.</p>'+
     '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
     '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
     DESK_RECTS.map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<span class="room-tag room-tag-desk">Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
     placed.map(u=>{const c=colourOf(u),small=(u.rect[2]-u.rect[0])<12,tall=(u.rect[3]-u.rect[1])/1.5>(u.rect[2]-u.rect[0])/2*1.4;
       return '<button type="button" class="room-block'+(small?' small':'')+(tall?' tall':'')+'" data-unit="'+esc(u.code)+'" style="'+pos(u.rect)+';--cat:'+catColor(c)+';--cat-ink:'+(CAT_INK[c]||'#000')+'"><span>'+esc(nameOf(u))+'</span></button>'}).join('')+
-    '</div></div><div id="room-detail" class="room-detail"><h2>Choose a shelf</h2><p>Tap a shelf in the room to see what is on it and the rest of its unit. Each unit has its own colour.</p></div></div>'+
+    '</div></div><div id="room-detail" class="room-detail"><h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p></div></div>'+
     (elsewhere.length?'<p class="room-note"><strong>Kept outside this room:</strong> '+elsewhere.map(u=>esc(u.name)+' ('+itemsIn(u.code).length+')').join(', ')+'. Ask at the desk for these.</p>':'')+
     '<p class="room-note">Shelves are numbered from the bottom: shelf 1 is the lowest. In Lending, the console lights the exact shelf when you look an item up.</p>';
   const shelvesOf=unit=>{const m=new Map();(unit.boards&&unit.boards.length?unit.boards:[1]).forEach(b=>m.set(b,[]));itemsIn(unit.code).forEach(k=>{const b=boardFor(unit,k.s);if(!m.has(b))m.set(b,[]);m.get(b).push(k)});return [...m.entries()].sort((x,y)=>y[0]-x[0])};
-  // the shelf that was tapped comes first, then the rest of the unit from the bottom up
-  const unitHtml=(unit,title,pick)=>{const sh=shelvesOf(unit).sort((x,y)=>(y[0]===pick)-(x[0]===pick)||x[0]-y[0]),full=sh.filter(s=>s[1].length||s[0]===pick),empty=sh.filter(s=>!s[1].length&&s[0]!==pick).map(s=>s[0]);
-    return (title?'<h3 class="room-sub">'+esc(title)+'</h3>':'')+full.map(([s,items])=>'<div class="room-shelf'+(s===pick?' picked':'')+'"><h3>Shelf '+s+' <small>'+(items.length?items.length+(items.length===1?' thing':' things'):'empty')+'</small></h3>'+items.map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a>').join('')+'</div>').join('')+(empty.length?'<p class="room-empty">Nothing listed on shelf '+empty.sort((x,y)=>x-y).join(', ')+'.</p>':'')};
+  // A unit up close, drawn like the shelving itself: the top shelf at the top, shelf 1 at the bottom, and what is on each.
+  // Tapping a shelf lights it in the 3D room.
+  const caseHtml=(unit,title,pick)=>{const sh=shelvesOf(unit),col=catColor(colourOf(unit)),n=itemsIn(unit.code).length;
+    return (title?'<h3 class="room-sub">'+esc(title)+'</h3>':'')+'<div class="unit-case" style="--case:'+col+'">'+sh.map(([b,items])=>
+      '<div class="case-row'+(b===pick?' picked':'')+(items.length?'':' empty')+'" data-unit="'+esc(unit.code)+'" data-shelf="'+b+'"><button type="button" class="case-n" aria-label="Light shelf '+b+' in the room">'+b+'</button><div class="case-items">'+
+      (items.length?items.map(k=>'<a href="#i'+k.h+'"><i style="background:'+catColor(k.c)+'"></i>'+esc(k.n)+'</a>').join(''):'<span>Empty</span>')+'</div></div>').join('')+'</div>'};
   const showUnit=(code,shelf)=>{
     const unit=ROOM.units.find(u=>u.code===(code==='DOO'?'UND':code)),detail=document.getElementById('room-detail');if(!unit)return;
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));
     const doo=unit.code==='UND'?ROOM.units.find(u=>u.code==='DOO'):null;
-    const parts=doo?(code==='UND'?[[unit,'Under the Desk'],[doo,'Doodads, on top']]:[[doo,'Doodads, on top'],[unit,'Under the Desk']]):[[unit,'']];   // the part that was tapped first
+    const parts=doo?[[doo,'Doodads, on top'],[unit,'Under the Desk']]:[[unit,'']];   // Doodads stands on top, so it is drawn above
+    const things=parts.reduce((t,[u])=>t+itemsIn(u.code).length,0),boards=parts.reduce((t,[u])=>t+shelvesOf(u).length,0);
     document.getElementById('room-unit-choice').value=unit.code;
-    detail.innerHTML='<h2>'+esc(nameOf(unit))+'</h2>'+parts.map(([u,t],i)=>unitHtml(u,t,i===0?shelf:0)).join('');
+    detail.classList.add('unit-open');
+    detail.innerHTML='<h2>'+esc(nameOf(unit))+'</h2><p class="unit-meta">'+boards+' shelves, '+things+(things===1?' thing':' things')+'. Tap a shelf number to light it in the room.</p>'+parts.map(([u,t])=>caseHtml(u,t,u.code===code||(!doo)?shelf:0)).join('');
+    detail.querySelectorAll('.case-row').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;
+      detail.querySelectorAll('.case-row.picked').forEach(r=>r.classList.remove('picked'));row.classList.add('picked');
+      view?.mark([{unit:row.dataset.unit,shelf:Number(row.dataset.shelf),kind:'pick'}])}));
+    const picked=detail.querySelector('.case-row.picked');
     detail.scrollTop=0;
     if(matchMedia('(max-width:780px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
+    else if(picked)picked.scrollIntoView({block:'nearest'});
   };
   app.querySelectorAll('.room-block').forEach(button=>button.addEventListener('click',()=>showUnit(button.dataset.unit)));
   document.getElementById('room-unit-choice').addEventListener('change', event => showUnit(event.target.value));
@@ -798,8 +809,8 @@ function roomView(){
     if (!box.isConnected) return;
     box.hidden = false;
     view = Room3D.init(box, ROOM, (code, shelf) => itemsIn(code).filter(k => boardFor(ROOM.units.find(x => x.code === code) || {}, k.s) === shelf).length,
-      (code, shelf) => { view?.mark([{unit:code,shelf,kind:'pick'}]); showUnit(code,shelf); },
-      {unitColors:UNIT_COLORS,far:1.2,idleTip:'Drag to turn the room. Tap a shelf to see what is on it.'});
+      (code, shelf) => { if (shelf) view?.mark([{unit:code,shelf,kind:'pick'}]); else view?.mark([]); showUnit(code,shelf); },
+      {unitColors:UNIT_COLORS,far:1.2,pickUnits:true,idleTip:'Drag to turn the room. Tap a unit\u2019s name to see all its shelves, or tap a shelf.'});
     if (!view) throw new Error('3D map unavailable');
     showMap(flatSelected);
   }).catch(() => {
@@ -852,7 +863,7 @@ function kitMapHtml(kit){
 function kitsView(id){
   const kit=KITS.find(x=>x.id===id), find=n=>K.find(k=>k.n===n);
   if(!kit){document.title='Kits \u00b7 IDeATe Lending';
-    app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="hero-row"><div><h1>Project kits</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
+    app.innerHTML='<div class="hero-row"><div><h1>Project kits</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
   document.title=kit.name+' \u00b7 IDeATe Lending';
   app.innerHTML='<a class="back" href="#kits">\u2190 All kits</a>'+reminderHtml(true,kit.name+' kit')+'<div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
     const pu=first.in&&placeOf(first),pc=KIT_RGB[kc[pi]!==undefined?kc[pi]:0];
@@ -871,7 +882,7 @@ function route(){if(!DATA)return;app.style.removeProperty('--cat');app.style.rem
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
   else if(/^k\d+$/.test(hash))k=K[Number(hash.slice(1))];             // (old links by position still open)
   else if(query&&!hash)k=ALL.find(x=>x.h===query.toLowerCase());
-  const navView = hash === 'room' ? hash : hash === 'kits' || hash.startsWith('kit-') ? 'kits' : 'catalog';
+  const navView = hash === 'room' ? hash : hash === 'kits' || hash.startsWith('kit-') ? 'kits' : !hash && !query ? 'home' : 'catalog';
   document.querySelectorAll('.header-nav [data-view]').forEach(link => {
     if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
