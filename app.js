@@ -410,7 +410,7 @@ function load3d(){
 }
 function attach3d(root){
   root.querySelectorAll('.where-3d-go').forEach(b=>b.addEventListener('click',async()=>{
-    const near=b.nextElementSibling,box=near&&near.classList.contains('where-3d')?near:(b.closest('.item-where')||document).querySelector('.where-3d');b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
+    const near=b.nextElementSibling,box=near&&near.classList.contains('where-3d')?near:(b.closest('.pdp-where')||b.closest('.item-where')||document).querySelector('.where-3d');b.dataset.label=b.dataset.label||b.textContent;if(!box.hidden){box.hidden=true;b.textContent=b.dataset.label;return}
     b.disabled=true;b.textContent='Loading the room...';
     try{await load3d();if(!box.isConnected)return;box.hidden=false;
       if(!box.dataset.ready&&b.dataset.kitShelves!==undefined){const list=b.dataset.kitShelves.split(' ').filter(Boolean).map(x=>{const f=x.split('-');return {unit:f[0],shelf:Number(f[1]),kind:'k'+f[2]}});
@@ -498,23 +498,82 @@ function itemView(k,fromConsole){
   if(img)img.addEventListener('error',()=>{img.hidden=true;img.parentElement?.classList.add('photo-unavailable')});
   arrangeItem(fromConsole);
 }
-// The item page, laid out: title across the top; the photo with the description beside it; then where it is (the flat
-// map and, on a computer, the 3D room next to it). Whether it's in, the console code and the return reminder sit in a
-// column on the side. On a phone it is one column: whether it's in first, then where it is, then the rest.
+// The item page. What most people need comes first and calmly: the photo and what it is, then where it lives (a 3D
+// room or a flat map, switched with one toggle), then how to use it. Whether it's in, which shelf and the console code
+// stay with you in a card on the side as you scroll (on a phone, a bar along the bottom that opens to show the code).
+// The borrowing rules are the same for everything, so they have their own page instead of repeating here.
 function arrangeItem(fromConsole){
   const lead=app.querySelector('.item-lead');if(!lead)return;
-  const pick=s=>lead.querySelector(s)||app.querySelector(s),box=(cls,tag,...kids)=>{const e=document.createElement(tag||'div');e.className=cls;kids.filter(Boolean).forEach(k=>e.appendChild(k));return e};
-  const head=box('iv-head','div',pick('.eyebrow'),pick('h1'));
-  const desc=box('iv-desc item-summary','div',pick('.intro'),pick('.good-for'),pick('.location'));
-  const photo=pick('.item-photo'),where=pick('.item-where'),code=pick('#item-code'),avail=pick('#avail')||pick('section.avail'),reminder=app.querySelector('.reminder-top');
-  const side=box('iv-side'+(fromConsole?' iv-borrowing':''),'aside',avail,code,reminder);
-  const summary=lead.querySelector('.item-summary');if(summary)summary.remove();
-  lead.textContent='';lead.classList.add('iv');
-  [head,photo,desc,where,side].filter(Boolean).forEach(e=>lead.appendChild(e));
-  if(!photo)lead.classList.add('iv-nophoto');
-  if(where){const d3=where.querySelector('.where-3d');if(d3)where.appendChild(d3);   // the 3D room gets its own cell beside the flat map
-    const go=where.querySelector('.where-3d-go');
-    if(go&&matchMedia('(min-width: 1000px)').matches&&!matchMedia('(prefers-reduced-data: reduce)').matches){where.classList.add('iv-3d-auto');go.click()}}
+  const el=(tag,cls,...kids)=>{const e=document.createElement(tag||'div');if(cls)e.className=cls;kids.filter(Boolean).forEach(k=>e.appendChild(typeof k==='string'?document.createTextNode(k):k));return e};
+  const pick=s=>app.querySelector(s);
+  const photo=pick('.item-photo'),loc=pick('.item-summary .location'),avail=pick('#avail'),where=pick('.item-where'),code=pick('#item-code'),reminder=pick('.reminder-top');
+  const guides=pick('.guide-stack'),side=pick('.side-stack'),layout=pick('.guide-layout');
+  const place=loc&&loc.querySelector('strong')?loc.querySelector('strong').textContent:'';
+  const shelf=()=>{const p=el('p','pdp-shelf');p.innerHTML='<span class="pdp-tab" aria-hidden="true"></span><span><small>Find it in Lending</small>'+esc(place)+'</span>';return p};
+  const main=el('div','pdp-main');
+  main.appendChild(el('div','pdp-head',pick('.item-summary .eyebrow'),pick('.item-summary h1')));
+  main.appendChild(el('div','pdp-top'+(photo?'':' pdp-nophoto'),photo,el('div','pdp-about',pick('.item-summary .intro'),pick('.item-summary .good-for'))));
+  const remindSec=reminder?el('section','pdp-remind',reminder):null;
+  if(remindSec&&fromConsole)main.appendChild(remindSec);   // scanned at the console: you are borrowing it, so the reminder comes first
+  // where it is: one place, a toggle between the 3D room and the flat map
+  let startView=null;
+  if(where){
+    const flat=where.querySelector('.where-row'),d3=where.querySelector('.where-3d'),go=where.querySelector('.where-3d-go');
+    const sec=el('section','pdp-where');sec.id='where';
+    const seg=el('div','pdp-seg');seg.setAttribute('role','group');seg.setAttribute('aria-label','Map view');
+    const b3=el('button','','3D room'),bf=el('button','','Flat map');[b3,bf].forEach(b=>{b.type='button';seg.appendChild(b)});
+    const top=el('div','pdp-where-head',el('h2','','Where it is'),seg);
+    const view=el('div','pdp-view',flat,d3);
+    where.hidden=true;   // its 3D button stays in the page (it loads the room); the parts shown are moved into the view
+    sec.append(top,shelf(),view,where);main.appendChild(sec);
+    if(go)go.hidden=true;
+    let loaded=false;
+    const show=mode=>{
+      if(mode==='3d'&&!go?.isConnected&&!loaded)mode='flat';                     // the 3D room could not load here
+      b3.setAttribute('aria-pressed',String(mode==='3d'));bf.setAttribute('aria-pressed',String(mode!=='3d'));
+      if(flat)flat.hidden=mode==='3d';
+      if(mode==='3d'){if(loaded){d3.hidden=false}else{loaded=true;go.click();const watch=setInterval(()=>{if(!go.isConnected){clearInterval(watch);show('flat');b3.disabled=true}else if(!go.disabled){clearInterval(watch)}},300)}}
+      else if(d3)d3.hidden=true;
+      try{localStorage.setItem('rl-mapview',mode)}catch(e){}
+    };
+    b3.addEventListener('click',()=>show('3d'));bf.addEventListener('click',()=>show('flat'));
+    let pref=null;try{pref=localStorage.getItem('rl-mapview')}catch(e){}
+    if(!go||!d3)b3.disabled=true;
+    startView=()=>show(pref||(matchMedia('(min-width: 1000px)').matches&&!matchMedia('(prefers-reduced-data: reduce)').matches?'3d':'flat'));   // once the page is in place
+  }
+  if(guides){const h=el('h2','pdp-section-title','How to use it');main.appendChild(h);[...guides.children].forEach(c=>main.appendChild(c))}
+  if(remindSec&&!fromConsole)main.appendChild(remindSec);
+  // the rest, small, at the bottom: what goes with it, its kit, a problem to report, and the rules page
+  const more=el('div','pdp-more');
+  if(side)[...side.children].forEach(c=>{if(!c.matches('details'))more.appendChild(c)});
+  const rules=el('div','side-block');rules.innerHTML='<h2>Borrowing rules</h2><p>Loan length, returns and late fees are the same for everything in Lending.</p><a class="source-link" href="#rules">Borrowing rules and late fees →</a>';more.appendChild(rules);
+  main.appendChild(more);
+  // the card that stays with you
+  const card=el('aside','pdp-card');card.setAttribute('aria-label','Is it in, and where');
+  if(avail)card.appendChild(avail);
+  if(place)card.appendChild(shelf());
+  if(code){const t=el('button','pdp-code-toggle','Show the console code');t.type='button';t.setAttribute('aria-expanded','false');
+    t.addEventListener('click',()=>{const open=!card.classList.contains('open');card.classList.toggle('open',open);t.setAttribute('aria-expanded',String(open));t.textContent=open?'Hide the code':'Show the console code'});
+    card.append(t,code)}
+  const note=loc&&loc.querySelector('p');if(note&&note.querySelector('a, strong')&&!liveAvail())card.appendChild(el('p','pdp-card-note',...note.childNodes));
+  card.appendChild(el('a','pdp-rules-link','Borrowing rules and late fees')).href='#rules';
+  lead.textContent='';lead.className='item-lead pdp';lead.style.setProperty('--tab',getComputedStyle(app).getPropertyValue('--cat'));
+  lead.append(main,card);
+  if(layout)layout.remove();
+  document.body.classList.add('has-pdp-bar');
+  if(startView)startView();
+  // on a phone the card is a small bar, so the similar things that are in move up into the page
+  if(avail&&matchMedia('(max-width: 999px)').matches){const top=main.querySelector('.pdp-top');new MutationObserver((list,obs)=>{const alts=avail.querySelector('.avail-alts');if(alts&&top){top.after(alts);alts.classList.add('pdp-alts');obs.disconnect()}}).observe(avail,{childList:true})}
+}
+// One page for the rules every item shares, instead of the same fold on every item page
+function rulesView(){
+  document.title='Borrowing rules · IDeATe Lending';
+  app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
+    '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
+    '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the current hours before you go.</p></section>'+
+    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is three days, due at 6 p.m. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p></section>'+
+    '<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
+    '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
@@ -886,7 +945,7 @@ function kitsView(id){
   });
   attachCalendar({n:kit.name+' kit',h:'kit-'+kit.id,url:'#kit-'+kit.id,list:kit.parts.map(p=>(p.pick.map(find).filter(Boolean)[0]||{}).n).filter(Boolean).join(', ')},false);
 }
-function route(){if(!DATA)return;app.style.removeProperty('--cat');app.style.removeProperty('--cat-ink');document.body.classList.remove('in-cat');document.body.style.removeProperty('--cat');document.body.style.removeProperty('--cat-ink');let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}const query=new URLSearchParams(location.search).get('i');let k;
+function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');app.style.removeProperty('--cat');app.style.removeProperty('--cat-ink');document.body.classList.remove('in-cat');document.body.style.removeProperty('--cat');document.body.style.removeProperty('--cat-ink');let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}const query=new URLSearchParams(location.search).get('i');let k;
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
   else if(/^k\d+$/.test(hash))k=K[Number(hash.slice(1))];             // (old links by position still open)
   else if(query&&!hash)k=ALL.find(x=>x.h===query.toLowerCase());
@@ -895,7 +954,7 @@ function route(){if(!DATA)return;app.style.removeProperty('--cat');app.style.rem
     if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
   window.scrollTo(0,0);
 }
 Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-5').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
