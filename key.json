@@ -14,5 +14,10 @@
     "salt": "8mNhZaCSPXvDBsllhtvrSw==",
     "iv": "E22px/aEGsgKnKPl",
     "box": "ejZNZTnzoE8TSas4JRWfZqj05LYGOCg9SiqT8UqZZmNluFoBzoKgpuFE9/P4wD4DhOuG2U8FagURU5bIzO9mBnyxa47tdmfsIwnbcTaeUjQoMIJwMJ+vieCM25zQRj3I4AUHccsTKuiKyzELvw=="
+  },
+  "manager": {
+    "salt": "5cOOmS92jeaDFART2HqYxQ==",
+    "iv": "xMArHWLAfn5KQZnA",
+    "box": "crHTTEF4IYT+7OcIkZWIQAgOpp62rTostl2nDUYTpcDh6tDNATC5ZoVWhFmTL5FQaiXTI/BakQg+FwuktlWYMDrWZ11A7cn50467/GOE9esnzA6w5oyq3dwKovxiCbaFWmKQLnybwAiyrz//VA=="
   }
 }
