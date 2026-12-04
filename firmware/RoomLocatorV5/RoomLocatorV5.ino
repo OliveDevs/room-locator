@@ -1381,7 +1381,7 @@ void drawList() {
   else if (mode == RECENT) strcpy_P(title, PSTR("Recent changes"));
   else if (mode == ACTIONS) { if (stage == ST_TO) snprintf_P(title, sizeof(title), PSTR("Shelf %d has things on it"), moveToShelf); else snprintf_P(title, sizeof(title), PSTR("%s, shelf %d"), unitName[fromUnit], fromLo); }
   else if (mode == SHELF) { int u = findUnit(shelfUnit); snprintf_P(title, sizeof(title), PSTR("%s, shelf %d"), u >= 0 ? unitName[u] : shelfUnit, shelfNumber); }
-  else if (listIsKit) snprintf_P(title, sizeof(title), PSTR("Kit: %d to collect"), listCount);
+  else if (listIsKit) snprintf_P(title, sizeof(title), PSTR("Bundle: %d to collect"), listCount);
   else strcpy_P(title, PSTR("Put these away"));
   if (rowCount == 0) right[0] = '\0';
   header(title, right);
@@ -2289,7 +2289,7 @@ void kitCode(char* c) {
     c = strchr(c, ','); if (!c) break; c++;
   }
   queryLen = 0; query[0] = '\0'; live = false; livePending = false;
-  if (!n) { codeProblem(F("None of that kit is in this console's list.")); return; }
+  if (!n) { codeProblem(F("None of this bundle is in the console list.")); return; }
   clearPutAway();
   for (byte i = 0; i < n; i++) addToPutAway(found[i]);
   listIsKit = true; backDepth = 0; mode = PUTAWAY; rowCount = listCount; cursor = 0;
