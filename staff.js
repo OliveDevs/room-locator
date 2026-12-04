@@ -23,8 +23,15 @@ function nameCode(name) {                        // FNV-1a over the name's bytes
 // someone do that with a key (a "fine-grained token" made for this one repository). The key is typed in once per phone or
 // laptop and stays in that browser; it is never put in the page or the repository.
 const REPO = 'OliveDevs/room-locator', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO;
+// Demo mode (one device): saves go to this tab only, never to the website. Turning it off throws them away.
+const demo = {
+  on: () => { try { return localStorage.getItem('rl-demo') === '1'; } catch (e) { return false; } },
+  files: () => { try { return JSON.parse(sessionStorage.getItem('rl-demo-files') || '{}'); } catch (e) { return {}; } },
+  put: f => { try { const all = demo.files(); for (const [p, v] of Object.entries(f)) if (/\.json$/.test(p)) all[p] = JSON.parse(JSON.stringify(v)); sessionStorage.setItem('rl-demo-files', JSON.stringify(all)); } catch (e) {} },
+  get: p => demo.on() ? demo.files()[p] : undefined
+};
 const keep = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-const gh = (path, opts = {}) => fetch(API + path, { ...opts, headers: { Authorization: 'Bearer ' + keep.get('rl-key'), Accept: 'application/vnd.github+json', ...(opts.headers || {}) } });
+const gh = (path, opts = {}) => (demo.on() && opts.method && opts.method !== 'GET') ? Promise.reject(Error('Demo mode is on, so nothing is saved')) : fetch(API + path, { ...opts, headers: { Authorization: 'Bearer ' + keep.get('rl-key'), Accept: 'application/vnd.github+json', ...(opts.headers || {}) } });
 const toBase64 = text => { const bytes = new TextEncoder().encode(text); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 // ---- the key, shared behind a website passcode
 // So that the key does not have to be pasted on every phone, a device that has it can lock it with a passcode (staff can
@@ -148,6 +155,7 @@ async function publishTogether(files, message, blobs) {
 // History: pending.json keeps the newest changes; older ones move to history/<year>.json, so nothing is ever dropped.
 // A file that is not there yet reads as null; a read that fails throws, and then that save simply adds no records.
 async function readRecord(name) {
+  if (demo.on()) { const d = demo.get(name); return d === undefined ? null : d; }
   const r = await gh('/contents/' + name + '?ref=' + BRANCH + '&x=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw+json' } });
   if (r.status === 404) return null; if (!r.ok) throw Error('records'); return r.json();
 }
@@ -181,6 +189,12 @@ async function withRecords(files) {
 async function publish(files, message, button, blobs) {
   if (!keep.get('rl-key')) { afterKey = () => button ? button.click() : publish(files, message, button, blobs); askForKey('Saving to the website needs the staff passcode on this device, once.'); return false; }
   // inventory and kit changes go into Change history, so they need a name; passcodes and settings do not
+  if (demo.on()) {   // nothing leaves this tab
+    if (files['key.json']) { status.textContent = 'Demo mode: passcodes can\u2019t be changed. Turn demo mode off first.'; return false; }
+    const stamp = new Date().toISOString();
+    for (const [path, value] of Object.entries(files)) if (path === 'data.json' || path === 'room.json' || path === 'pending.json') value.published = stamp;
+    demo.put(files); status.textContent = 'Demo mode: looks saved here, but nothing went to the website.'; return true;
+  }
   if (!keep.get('rl-name') && Object.keys(files).some(p => /^(data|room|pending|kits)\.json$/.test(p))) { needName(); return false; }
   const label = button ? button.textContent : ''; if (button) { button.disabled = true; button.textContent = 'Saving...'; }
   try {
@@ -321,6 +335,7 @@ $('connect-forget').addEventListener('click', () => { keep.set('rl-key', null); 
 // The newest copy of a file: straight from the repository when it answers (the public pages lag about a minute behind
 // a save), otherwise the public copy.
 async function latest(name, isIt) {
+  { const d = demo.get(name); if (d && isIt(d)) return JSON.parse(JSON.stringify(d)); }
   try {
     const res = await fetch(API + '/contents/' + name + '?ref=' + BRANCH + '&x=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw+json', ...(keep.get('rl-key') ? { Authorization: 'Bearer ' + keep.get('rl-key') } : {}) } });
     if (res.ok) { const got = await res.json(); if (isIt(got)) return got; }
@@ -337,6 +352,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (fresh && Date.now() - fresh.at < 15 * 60 * 1000) { if (fresh['data.json'] && fresh['data.json'].published > (data.published || '')) data = fresh['data.json']; if (fresh['room.json'] && fresh['room.json'].published > (room.published || '')) room = fresh['room.json']; if (fresh['pending.json'] && fresh['pending.json'].published > ((pendIn && pendIn.published) || '')) pendIn = fresh['pending.json']; }
     else if (fresh) keep.set('rl-fresh', null);
   } catch (e) {}
+  if (demo.on()) { data = demo.get('data.json') || data; room = demo.get('room.json') || room; pendIn = demo.get('pending.json') || pendIn; }
   const kinds = data.kinds, units = room.units, types = room.types || [];
   let pend = cleanPend(pendIn);
   const unitBy = Object.fromEntries(units.map(u => [u.code, u]));
@@ -487,7 +503,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     madeAt = Math.max(0, Math.min(madeAt, all.length - 1));
     const s = all[madeAt], c = s.items[0];
     const qr = qrcode(0, 'M'); if (s.big) qr.addData(s.code, 'Alphanumeric'); else qr.addData(s.code); qr.make();
-    $('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
+    $('qr').innerHTML = demo.on() ? '<p class="demo-noqr">Demo mode: no console code, so the console stays as it is.</p>' : qr.createSvgTag({ cellSize: 8, margin: 4, scalable: true });
     $('qr').classList.toggle('qr-big', !!s.big);
     $('code-title').textContent = s.big ? s.items.length + ' changes in one code' : c.title;
     $('code-what').textContent = s.big ? 'One scan sends them all.' : c.what;
@@ -1426,6 +1442,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   let kitList = [], kit = null, kitDeleteArmed = false;
   const kitSlug = name => { const base = searchName(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'kit'; let id = base, n = 2; while (kitList.some(k => k.id === id && k !== kit.orig)) id = base + '-' + n++; return id; };
   async function latestKits() {                                    // the copy on GitHub when this device can read it, so two people never overwrite each other
+    { const d = demo.get('kits.json'); if (d && Array.isArray(d.kits)) return JSON.parse(JSON.stringify(d.kits)); }
     if (keep.get('rl-key')) { const r = await gh('/contents/kits.json?ref=' + BRANCH, { headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null); if (r && r.ok) return (await r.json()).kits; }
     return (await fetch('kits.json?v=' + Date.now()).then(r => r.json())).kits;
   }
@@ -1493,7 +1510,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const list = (await latestKits()).filter(k => k.id !== kit.orig.id);
     if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Kit ' + kit.orig.name, 'Deleted.'), 'Kit "' + kit.orig.name + '" deleted (staff page)', e.target)) { kitList = list; drawKitPick(''); $('kit-fields').hidden = true; kit = null; status.textContent = 'Deleted. It leaves the website in about a minute.'; }
   });
-  fetch('kits.json?v=' + Date.now()).then(r => r.json()).then(d => { kitList = d.kits || []; drawKitPick(''); }).catch(() => { kitPick.innerHTML = '<option value="">The kits could not be loaded. Reload the page.</option>'; });
+  fetch('kits.json?v=' + Date.now()).then(r => r.json()).then(d => { d = demo.get('kits.json') || d; kitList = d.kits || []; drawKitPick(''); }).catch(() => { kitPick.innerHTML = '<option value="">The kits could not be loaded. Reload the page.</option>'; });
 
   // ---- edit an item that is already on the website: its photo, manual link and description
   const ef = $('edit-form'), preview = $('edit-preview');
@@ -1639,20 +1656,41 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   drawNotFound(); addEventListener('rl-key-changed', drawNotFound);
   // ---- the inventory as a spreadsheet (a .csv file: Excel, Numbers and Google Sheets all open it)
+  // the columns staff can pick; choices are remembered on this device
+  const INV = [
+    ['name', 'Item', k => k.n, true], ['cat', 'Category', k => k.c, true], ['type', 'Type', k => k.t, true], ['count', 'How many', k => gone(k) ? 0 : (k.x || 1), true],
+    ['unit', 'Unit', k => (unitBy[k.u] || {}).name || k.u, true], ['shelf', 'Shelf (1 = bottom)', k => { const u = unitBy[k.u]; return u && u.shelves && k.s ? boardBelow(u, k.s) : ''; }, true],
+    ['where', 'Where it lives', k => { const u = unitBy[k.u], sh = u && u.shelves && k.s ? boardBelow(u, k.s) : ''; return u && u.shelves ? (sh ? u.name + ', shelf ' + sh : u.name) : (u ? u.name : k.u) + ' (ask at the desk)'; }, true],
+    ['status', 'Status', k => gone(k) ? 'Taken out of Lending' : k.nf ? 'Not seen in the last audit' : 'In Lending', true],
+    ['good', 'Good for', k => k.g || '', false], ['desc', 'Description', k => k.d || '', false],
+    ['kits', 'In kits', k => (typeof kitList !== 'undefined' ? kitList : []).filter(x => (x.parts || []).some(p => (p.pick || []).includes(k.n))).map(x => x.name).join('; '), false],
+    ['photo', 'Has a photo', k => hasPhoto(k) ? 'Yes' : 'No', false],
+    ['catalog', 'Catalog record', k => { const pg = (photos && photos.lending && photos.lending[k.n] && photos.lending[k.n].page) || ''; const id = /docid=alma\d+/.test(pg) ? pg : (photos && photos.records && photos.records[k.n] ? 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma' + photos.records[k.n] + '&vid=01CMU_INST:01CMU' : ''); return id; }, false],
+    ['page', 'Item page', k => location.href.replace(/staff\.html.*$/, '') + '#i' + k.h, true], ['code', 'Item code', k => k.h, false]
+  ];
+  let invPick = {}; try { invPick = JSON.parse(keep.get('rl-inv') || '{}'); } catch (e) {}
+  $('inv-cols').insertAdjacentHTML('beforeend', INV.map(([id, label, , on]) => '<label><input type="checkbox" data-col="' + id + '"' + ((invPick.cols ? invPick.cols.includes(id) : on) ? ' checked' : '') + (id === 'name' ? ' disabled' : '') + '> ' + esc(label) + '</label>').join(''));
+  [...new Set(kinds.map(k => k.c))].sort().forEach(c => $('inv-cat').insertAdjacentHTML('beforeend', '<option>' + esc(c) + '</option>'));
+  for (const [id, key] of [['inv-which', 'which'], ['inv-cat', 'cat'], ['inv-sort', 'sort'], ['inv-extra', 'extra']]) if (invPick[key] != null) $(id).value = invPick[key];
   $('inventory-get').addEventListener('click', () => {
     const cell = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const site = location.href.replace(/staff\.html.*$/, '');
+    const cols = INV.filter(([id]) => id === 'name' || $('inv-cols').querySelector('[data-col="' + id + '"]').checked);
+    const extra = $('inv-extra').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+    const which = $('inv-which').value, cat = $('inv-cat').value, sort = $('inv-sort').value;
+    keep.set('rl-inv', JSON.stringify({ cols: cols.map(c => c[0]), which, cat, sort, extra: $('inv-extra').value }));
     const order = new Map(units.map((u, i) => [u.code, i]));
-    const rows = kinds.slice().sort((a, b) => (gone(a) - gone(b)) || ((order.get(a.u) ?? 999) - (order.get(b.u) ?? 999)) || ((a.s || 0) - (b.s || 0)) || a.n.localeCompare(b.n)).map(k => {
-      const u = unitBy[k.u], shelf = u && u.shelves && k.s ? boardBelow(u, k.s) : '';
-      return [k.n, k.c, k.t, gone(k) ? 0 : (k.x || 1), u ? u.name : k.u, shelf, u && u.shelves ? (shelf ? u.name + ', shelf ' + shelf : u.name) : (u ? u.name : k.u) + ' (ask at the desk)', gone(k) ? 'Taken out of Lending' : k.nf ? 'Not seen in the last audit' : 'In Lending', site + '#i' + k.h];
-    });
-    const head = ['Item', 'Category', 'Type', 'How many', 'Unit', 'Shelf (1 = bottom)', 'Where it lives', 'Status', 'Item page'];
-    const csv = '\ufeff' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+    const place = (a, b) => ((order.get(a.u) ?? 999) - (order.get(b.u) ?? 999)) || ((a.s || 0) - (b.s || 0)) || a.n.localeCompare(b.n);
+    const by = { place, name: (a, b) => a.n.localeCompare(b.n), cat: (a, b) => a.c.localeCompare(b.c) || a.t.localeCompare(b.t) || a.n.localeCompare(b.n), count: (a, b) => (b.x || 0) - (a.x || 0) || a.n.localeCompare(b.n) }[sort] || place;
+    const list = kinds.filter(k => (!cat || k.c === cat) && (which === 'all' || (which === 'in' && !gone(k)) || (which === 'out' && gone(k)) || (which === 'nf' && k.nf && !gone(k)) || (which === 'nophoto' && !gone(k) && !hasPhoto(k))))
+      .sort((a, b) => (gone(a) - gone(b)) || by(a, b));
+    if (!list.length) { $('inventory-why').textContent = 'Nothing matches those choices.'; return; }
+    const rows = list.map(k => cols.map(c => c[2](k)).concat(extra.map(() => '')));
+    const head = cols.map(c => c[1]).concat(extra);
+    const csv = '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'IDeATe Lending inventory ' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     const waiting = pend.waiting.length;
-    $('inventory-why').textContent = rows.length + ' items.' + (waiting ? ' It includes ' + waiting + (waiting === 1 ? ' change' : ' changes') + ' saved on the website that the console doesn\u2019t have yet.' : '');
+    $('inventory-why').textContent = rows.length + (rows.length === 1 ? ' item, ' : ' items, ') + head.length + ' columns.' + (waiting ? ' It includes ' + waiting + (waiting === 1 ? ' change' : ' changes') + ' saved on the website that the console doesn’t have yet.' : '');
   });
   $('log-show').addEventListener('click', () => $('home-wait-show').click());
   $('home-wait-show').addEventListener('click', () => { if (!made.length) return; madeAt = 0; drawCode(); $('code-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -1703,4 +1741,20 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     input.form?.addEventListener('submit', () => { input.type = 'password'; b.innerHTML = eye; });
     wrap.appendChild(b);
   });
+})();
+
+// ---- demo mode switch (signed-in devices) and the banner that says it's on
+(() => {
+  const box = document.getElementById('demo-on'), bar = document.getElementById('demo-bar');
+  const draw = () => { const on = demo.on(); box.checked = on; bar.hidden = !on; document.body.classList.toggle('in-demo', on); };
+  box.addEventListener('change', () => {
+    if (box.checked) { try { localStorage.setItem('rl-demo', '1'); sessionStorage.removeItem('rl-demo-files'); } catch (e) {} }
+    else { if (Object.keys(demo.files()).length && !confirm('Turn off demo mode? The demo changes are thrown away and the page shows the real website again.')) { box.checked = true; return; }
+      try { localStorage.removeItem('rl-demo'); sessionStorage.removeItem('rl-demo-files'); } catch (e) {} }
+    dispatchEvent(new Event('rl-key-changed')); location.reload();
+  });
+  // the tools' own "Saved..." messages would be wrong in demo mode
+  if (demo.on()) new MutationObserver(() => { const t = status.textContent; if (/^(Saved|Deleted|Moved|Added|Taken|Done|Updated)\b/.test(t)) status.textContent = 'Demo mode: that would have saved. Nothing went to the website.'; }).observe(status, { childList: true, characterData: true, subtree: true });
+  document.getElementById('demo-off').addEventListener('click', () => { box.checked = false; box.dispatchEvent(new Event('change')); });
+  draw();
 })();

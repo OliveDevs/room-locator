@@ -2,11 +2,6 @@
   "note": "Every saved edition of the item list, newest first. Written by the staff page.",
   "editions": [
     {
-      "id": "2026-12-03",
-      "at": "2026-12-03T18:35:43.090Z",
-      "items": 382
-    },
-    {
       "id": "2026-11-16",
       "at": "2026-11-16T17:00:00.000Z",
       "items": 382,

@@ -419,3 +419,28 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .staff-form .pass-wrap > button.pass-eye, .pass-wrap > button.pass-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 6px; background: none !important; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .pass-wrap > button.pass-eye:hover { color: var(--ink); }
 .pass-wrap > button.pass-eye:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+
+/* demo mode */
+.demo-bar { position: sticky; top: 0; z-index: 30; display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 10px 16px; margin: 0 0 16px; background: #fff3c4; color: #3d3100; border-radius: 8px; }
+.demo-bar p { margin: 0; }
+.demo-bar .link-button { color: #3d3100; font-weight: 650; white-space: nowrap; }
+:root[data-theme="dark"] .demo-bar { background: #4a3d0a; color: #fff1c2; }
+:root[data-theme="dark"] .demo-bar .link-button { color: #fff1c2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .demo-bar { background: #4a3d0a; color: #fff1c2; } :root:not([data-theme="light"]) .demo-bar .link-button { color: #fff1c2; } }
+.demo-switch { display: flex !important; flex-direction: row !important; gap: 8px; align-items: center; font-weight: 600; margin-top: 8px; }
+.demo-switch input { width: 18px; height: 18px; margin: 0; accent-color: var(--red); }
+.demo-noqr { padding: 24px 12px; margin: 0; text-align: center; color: var(--muted); }
+
+/* inventory spreadsheet chooser */
+.inv-cols { align-content: start; height: auto !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 2px 12px; margin: 8px 0 14px; padding: 0; border: 0; }
+.inv-cols legend { font-weight: 650; padding: 0; margin-bottom: 6px; }
+.inv-cols legend { grid-column: 1 / -1; }
+#inventory .inv-cols label { display: flex !important; flex-direction: row !important; gap: 8px; align-items: center; font-weight: 500; font-size: 14px; margin: 0 !important; padding: 3px 0 !important; min-height: 0 !important; line-height: 1.3; }
+#inventory .inv-cols input { width: 17px !important; height: 17px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; flex: none; accent-color: var(--red); }
+.inv-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; margin-bottom: 12px; }
+#inventory .inv-opts label { margin: 0; }
+
+/* a long header (a signed-in label, demo mode) wraps the links onto a second row instead of running off the side */
+.header-inner { flex-wrap: wrap; row-gap: 2px; }
+.header-inner > .brand { min-width: 0; }
+.header-nav { margin-left: auto; }
