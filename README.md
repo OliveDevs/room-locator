@@ -6,11 +6,16 @@ Each guide has what to gather, first steps, and a link to the maker's manual or 
 
 ## AI use
 
-This project was built with generative AI. Claude (Anthropic) wrote code for the console in `firmware/`, the website and staff pages, and the laptop tools, from our descriptions, and helped us debug them. Claude Opus 5.5 was used from Oct 27 to Nov 15, 2026, then Claude Fable 5.2 through Dec 3, 2026. Every commit Claude made lists it as author or co-author. Loki's pictures are Diana's drawings, made with ChatGPT's image tool.
+This project was built with generative AI: Claude (Anthropic), Claude Opus 5.5 from Oct 27 to Nov 15, 2026, then Claude Fable 5.2 through Dec 3, 2026.
 
-What we did: designed how the system works (a scale map of the real Lending office, which item lives on which shelf, the lights, the console with its scanner, keyboard and buttons, and the staff features), built and wired all the hardware, tested every version, found what did not work, and asked for each change.
+Gauri wrote the starting console code, a lookup test on the LCD. We gave that to Claude and built the rest back and forth: we decided what the console, website and staff pages should do and how each feature should work, Claude wrote the code for each change, and we tested every version on the real console in Lending, found what broke and brought it back to fix.
 
-The full disclosure, with example prompts and a note for every console version, is at the top of `firmware/RoomLocatorV5/RoomLocatorV5.ino`.
+What we did: designed the system (an address for every spot in the real Lending office, which item lives on which shelf, QR codes for moving things, the lights, and the console with its scanner, keyboard and buttons), redesigned it after the Nov 9 critique, built and wired the hardware, modelled the room in Fusion 360, laser-cut the units and console, installed the console in Lending and tested it there, and decided every feature and change.
+
+Loki, the dog on the console and the site, is Diana's dog. His pictures were made with ChatGPT's image tool.
+
+The full disclosure, with example prompts, is at the top of `firmware/RoomLocatorV5/RoomLocatorV5.ino`.
+
 ## Room Locator manuals
 
 | Audience | Read on screen | Print as a booklet |

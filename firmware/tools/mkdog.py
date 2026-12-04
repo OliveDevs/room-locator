@@ -66,8 +66,8 @@ def runs(img):
         o.append(((j - i - 1) << 4) | px[i]); i = j
     return o
 rgb565 = lambda p: ((p[0] >> 3) << 11) | ((p[1] >> 2) << 5) | (p[2] >> 3)
-h = '''// The dog's pictures for the console screen: Loki, from Diana's drawings (made with ChatGPT's image tool), turned into
-// this file by tools/mkdog.py, which Claude (Anthropic) wrote.
+h = '''// The dog's pictures for the console screen: Loki, Diana's dog. The pictures were made with ChatGPT's image tool and
+// turned into this file by tools/mkdog.py, which Claude (Anthropic) wrote.
 // Each picture is shrunk for the screen and given a pale outline
 // so a black dog shows on the dark background. A picture is stored as runs of one colour: each byte holds the run's
 // length minus 1 in its top half and a colour number 0-15 in its bottom half. DOG_COLOR turns the number into a colour.
