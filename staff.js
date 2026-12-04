@@ -1215,6 +1215,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       if (shelfStep === 'from') { setPlace(sf.elements.fromUnit, sf.elements.fromShelf, u, n); shelfStep = 'to'; }
       else { setPlace(sf.elements.toUnit, sf.elements.toShelf, u, n); shelfStep = 'from'; }
     }
+    else if (activeTab === 'many') {
+      if (shelfStep === 'from') { setPlace(yf.elements.fromUnit, yf.elements.fromShelf, u, n); shelfStep = 'to'; }
+      else { setPlace(yf.elements.toUnit, yf.elements.toShelf, u, n); shelfStep = 'from'; }
+    }
     refresh3d(); showShelf(u, n);
   }, {});
   // what is on the shelf that was clicked, with a button to start moving any of it
@@ -1250,6 +1254,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       marks.push({ unit: sf.elements.fromUnit.value, shelf: Number(sf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: sf.elements.toUnit.value, shelf: Number(sf.elements.toShelf.value), kind: 'pick' });
       help.textContent = shelfStep === 'from' ? 'Click the shelf you are emptying (orange), then the shelf its things go to (green).' : 'Now click the shelf its things go to (green).';
+    } else if (activeTab === 'many') {
+      marks.push({ unit: yf.elements.fromUnit.value, shelf: Number(yf.elements.fromShelf.value), kind: 'from' });
+      marks.push({ unit: yf.elements.toUnit.value, shelf: Number(yf.elements.toShelf.value), kind: 'pick' });
+      help.textContent = shelfStep === 'from' ? 'Click the shelf the things are on (orange) and tick what is moving below. Then click the shelf they go to (green).' : 'Tick what is moving below, then click the shelf it goes to (green).';
     } else if (activeTab === 'add') {
       marks.push({ unit: af.elements.unit.value, shelf: Number(af.elements.shelf.value), kind: 'pick' });
       help.textContent = 'Click the shelf the new item will live on.';
@@ -1258,9 +1266,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   }
   if (view3d) {
     card.hidden = false;
+    card.open = true;                                         // the map starts open on the tabs that use it
     card.addEventListener('toggle', () => { if (card.open && !card.hidden) { view3d.resize(); refresh3d(); } });
-    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'add'].includes(t); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
-    [mf, sf, af].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });
+    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'add'].includes(t); if (!card.hidden) { card.open = true; view3d.resize(); refresh3d(); } }));
+    [mf, sf, yf, af].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });
     refresh3d();
   }
   // opened by pointing a phone camera at the console's "To the website" code: go straight to that tab and take the page in

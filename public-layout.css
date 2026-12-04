@@ -173,7 +173,7 @@
 .public-site .cat-tile { border: 0; border-top: 4px solid var(--cat); background: var(--soft); }
 .public-site #results a.item-card, .public-site .kit-directory a.item-card { border: 0 !important; background: var(--soft) !important; }
 .public-site #results a.item-card:hover, .public-site .kit-directory a.item-card:hover { box-shadow: inset 0 0 0 2px var(--cat, var(--ink)); }
-.public-site .item-lead { border: 0; border-top: 5px solid var(--cat); border-radius: 0; background: var(--white); padding-left: 0; padding-right: 0; }
+.public-site .item-lead { border: 0; border-top: 5px solid var(--cat); border-radius: 0; background: transparent; padding-left: 0; padding-right: 0; }
 .public-site .guide-stack .guide-section { border: 0; background: var(--soft) !important; }
 .public-site .side-stack .side-block { border: 0; border-radius: 0; border-bottom: 2px solid var(--soft); }
 .public-site .side-stack .side-block:last-child { border-bottom: 0; }
@@ -192,3 +192,5 @@
 .public-site .kit-piece .mini-stack { padding: 6px 5px 5px; }
 .public-site .kit-piece .mini-shelf { min-height: 6px; max-height: 14px; border-bottom-width: 3px; font-size: 0; }
 .public-site .kit-piece .mini-shelf.lit { height: auto; }
+
+.public-site .location .avail-link { color: inherit; font-weight: 700; white-space: nowrap; }
