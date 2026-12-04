@@ -217,15 +217,9 @@
     {
      "role": "Camera",
      "pick": [
-      "GoPro Hero 5 Camcorder",
       "Yi 360 Camera",
-      "VIRB 360"
-     ]
-    },
-    {
-     "role": "Keep it steady",
-     "pick": [
-      "Feiyu G5 Gimbal Kit for GoPro Hero 5"
+      "VIRB 360",
+      "GoPro Hero 5 Camcorder"
      ]
     },
     {
@@ -482,7 +476,7 @@
       "Epson VS330 Projector",
       "Optoma Projector",
       "Epson EF-11 Mini LCD Projector",
-      "AAXA M6 Pico Projector"
+      "Pico Pocket Projector"
      ]
     },
     {
@@ -701,7 +695,6 @@
     {
      "role": "Heat for shrink tube or bending plastic",
      "pick": [
-      "Heat Gun Type 1",
       "Heat Gun Type 2"
      ]
     },
