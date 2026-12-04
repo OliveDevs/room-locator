@@ -1,10 +1,5 @@
 {
   "note": "The site key, locked. Made by the staff page.",
-  "pass": {
-    "salt": "phk1JhIvNS6b4HkuXUokYg==",
-    "iv": "SLAv1lcF7070G54h",
-    "box": "oVX0TjfgnaKRYJbAmBe67FvA8HpRZFln2nrK/CtANK0O1y/ctWZVc7FIlzDEvBmHCCX4hrgEkujI6IohBl779SRXeHzmR/PYCLjC4Aezv0+qImAohBHB1Slc/GA5ng3728FqZ+1o+IMqX9oMww=="
-  },
   "console": {
     "salt": "r4iFFfdjtAZXpNvQMFVJHQ==",
     "iv": "4yjKcxfay41/fRNT",

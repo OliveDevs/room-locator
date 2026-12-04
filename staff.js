@@ -216,7 +216,7 @@ async function publish(files, message, button, blobs) {
     const fresh = JSON.parse(keep.get('rl-fresh') || '{}'); fresh.at = Date.now(); Object.assign(fresh, Object.fromEntries(Object.entries(files).filter(([p]) => p === 'data.json' || p === 'room.json' || p === 'pending.json')));
     keep.set('rl-fresh', JSON.stringify(fresh));
     if (files['key.json']) { justLocked = JSON.stringify(files['key.json']); justLockedAt = Date.now();
-      const mine = keep.get('rl-slot'), name = mine.split(':')[0], now = name && slotOf(files['key.json'], name); if (now) keep.set('rl-slot', name + ':' + now.salt); }   // this device set its own passcode again: it stays signed in
+      const mine = keep.get('rl-slot') || '', name = mine.split(':')[0], now = name && slotOf(files['key.json'], name); if (now) keep.set('rl-slot', name + ':' + now.salt); }   // this device set its own passcode again: it stays signed in
     status.textContent = 'Saved to the website. Everyone sees it in about a minute.';
     return true;
   } catch (err) { status.textContent = 'Could not confirm the website save: ' + err.message + '. Check the website before retrying, or use the download.'; return false; }
@@ -277,7 +277,10 @@ $('share-off').addEventListener('click', async e => {
   if (!confirm('Turn off the typed staff passcode? Student staff will sign in only by scanning the console\u2019s Staff page code. Devices that signed in with the staff passcode are signed out.')) return;
   const out = { note: all.note || 'The site key, locked. Made by the staff page.' };
   for (const name of ['console', 'owner', 'manager', 'expires']) if (all[name]) out[name] = all[name];
+  if (demo.on()) { $('share-why').textContent = 'Demo mode is on, so passcodes can\u2019t be changed. Turn demo mode off (the yellow bar at the top), then try again.'; return; }
+  $('share-why').textContent = 'Saving...';
   if (await publish({ 'key.json': out }, 'Typed staff passcode turned off: student staff sign in at the console (staff page)', e.target)) { $('share-why').textContent = 'Done. In about a minute the staff passcode stops working. Student staff sign in by scanning the console.'; drawStaffWay(); }
+  else $('share-why').textContent = status.textContent || 'It didn\u2019t save. Try again, or run Check everything under Settings.';
 });
 $('share-save').addEventListener('click', async e => {
   const pass = $('share-pass').value, again = $('share-pass2').value;
@@ -286,6 +289,7 @@ $('share-save').addEventListener('click', async e => {
   // the locked key sits in the public repository, so a short passcode can be guessed by trying every one: at least 10 characters
   if (pass.length < 10) { $('share-why').textContent = 'Use at least 10 characters. A few words together works well, like "blue tripod on shelf four".'; return; }
   if (pass !== again) { $('share-why').textContent = 'The two do not match.'; return; }
+  if (demo.on()) { $('share-why').textContent = 'Demo mode is on, so passcodes can\u2019t be changed. Turn it off first.'; return; }
   if (await publish({ 'key.json': await lockKey(pass, 'pass') }, 'Site key locked with the staff passcode (staff page)', e.target)) { drawStaffWay(); $('share-pass').value = $('share-pass2').value = ''; $('share-why').textContent = 'Saved. In about a minute the new passcode works on any device, and the old one stops working. Devices already signed in stay signed in.'; }
 });
 // the owner passcode is only set from staff.html#owner, so the page shows staff a single passcode
@@ -294,6 +298,7 @@ $('manager-save').addEventListener('click', async e => {
   if (!keep.get('rl-key') || !isManager()) { $('manager-why').textContent = 'Only a Lending manager can set this.'; return; }
   if (pass.length < 10) { $('manager-why').textContent = 'Use at least 10 characters.'; return; }
   if (pass !== again) { $('manager-why').textContent = 'The two do not match.'; return; }
+  if (demo.on()) { $('manager-why').textContent = 'Demo mode is on, so passcodes can\u2019t be changed. Turn it off first.'; return; }
   if (await publish({ 'key.json': await lockKey(pass, 'manager') }, 'Site key locked with the manager passcode (staff page)', e.target)) { $('manager-pass').value = $('manager-pass2').value = ''; $('manager-why').textContent = 'Saved. In about a minute this passcode signs a device in as a manager, from the same box as the staff passcode.'; }
 });
 // what this device may do: managers see the passcodes, the console link and the website reset; student staff do not
