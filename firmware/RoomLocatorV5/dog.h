@@ -1,4 +1,5 @@
-// The dog's pictures for the console screen: Loki, from Diana's drawings, turned into this file by tools/mkdog.py.
+// The dog's pictures for the console screen: Loki, from Diana's drawings (made with ChatGPT's image tool), turned into
+// this file by tools/mkdog.py, which Claude (Anthropic) wrote.
 // Each picture is shrunk for the screen and given a pale outline
 // so a black dog shows on the dark background. A picture is stored as runs of one colour: each byte holds the run's
 // length minus 1 in its top half and a colour number 0-15 in its bottom half. DOG_COLOR turns the number into a colour.

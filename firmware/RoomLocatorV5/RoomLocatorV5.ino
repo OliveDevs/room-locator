@@ -75,6 +75,137 @@
  qrcode (Richard Moore):
      Works out the QR code that gets drawn on the screen.
 
+ Disclosure:
+ This code was written and edited with the assistance of generative AI.
+ Model: Claude (Anthropic). Claude Opus 5.5 from Oct 27 to Nov 15, 2026, then Claude Fable 5.2
+ for the later versions, through Dec 3, 2026. Every commit Claude made on GitHub also lists it as author
+ or co-author.
+
+ What Claude did: wrote nearly all of this Arduino code and its comments, including all the screens, from our
+ descriptions, and helped us debug it. It also wrote the QR code generation, the website and staff pages on
+ GitHub, and the laptop tools in firmware/tools.
+ What we did: designed how the whole system works (a scale map of the real Lending office, which item lives on
+ which shelf, the lights, the console with its scanner, keyboard and buttons, and the staff features for moving
+ things), built and wired all the hardware, tested every version on it, found what did not work,
+ and asked for each change.
+  _____
+ Some of the prompts we used (typos fixed):
+
+ Prompt 1
+ delete on the keyboard doesnt work can you troubleshoot that please
+
+ Prompt 2
+ Please help me design the Github pages so that staff can only access then with a PIN
+
+ Prompt 3
+ Help me debug the lights in the VR shelf, they are not lighting up properly
+
+ Prompt 4
+ How does the keyboard go together, and how do I wire it so it only has one
+ connector like the LEDs?
+
+ Prompt 5
+ What do I use to power the Arduino by itself?
+
+ Prompt 6
+ How do I change the PIN, and where does that QR code appear on the console?
+
+ Earlier requests, summarized: make the list easier to reset, make the screens clearer and nicer to read,
+ blink patterns so colorblind users are not relying on color, let staff move items and shelves with a QR code behind a PIN.
+
+ After the documentation was posted (v5.7, Nov 16, 2026): with the console set up in Lending we noticed typing was
+ slow, and asked Claude (Fable 5.2 this time) to find out why, to check the staff PIN for ways around it, and to
+ add a way to test single lights. It changed how the card is read (256 letters at a time), added the key queue,
+ made the PIN lock again on the Home screen, and added @LED and @STATUS.
+ Same day (v5.8): we wanted the website and the console to agree with less work. Claude made the item QR carry the
+ shelf the console has for it, turned the "To the website" codes into web addresses a phone camera opens, and made
+ the console print what the scanner reads (@SCAN) so scans can be checked from a laptop.
+ (v5.9): testing on the real console showed the two other QR screens also made it wait, so the staff QR is now
+ worked out once and kept, and the "To the website" screen says it is working.
+ (v5.10): we asked for any change on the Recent list to be undoable, not only the newest, and for a "Start over"
+ that puts the console back to the Nov 16 setup behind the PIN. Claude wrote undoLine() and startOver().
+ (v5.11): our rules after trying it: every undo asks for the PIN, Start over first shows a screen that spells out
+ what it does (and starts on No), and a misspelled search word ("lighy") shows close matches. Claude wrote those.
+ (v5.12): the website can change an item's count with a new RL:COUNT code, Start over ends on a code that resets the
+ website too, and the map says how many changes are waiting to be sent. Our design, Claude's code.
+ (v5.13): we wanted staff to need only the console PIN. The console now keeps a "website pass" and adds it to the two
+ staff codes it shows, so the phone that scans them can save. Claude proposed how; we chose it.
+ (v5.14): we wanted the console to light every shelf of a kit at once. A kit page on the website shows an RL:KIT
+ code; scanning it fills the put-away list, so each piece gets its own colour. No PIN: it changes nothing. Claude's code.
+ Also v5.14: a small dog trots across an item's screen and sits, when there is room under the shelf box. The dog
+ pictures are Diana's (made with ChatGPT's image tool, in dog.h); Claude shrank them for the screen and wrote dogTick().
+ (v5.15): we wanted staff to line up many changes on the staff page and send them over in one go. The page shows the
+ codes one after another as RL:B parts; the console saves each as it arrives and counts them. Claude's design and code.
+ (v5.16): we wanted the dog to fall asleep when nobody has used the console for a while, and to show up only where
+ it fits: asleep on an idle Home screen, barking at a code it cannot use, a hop when a batch is all in. New pictures
+ are Diana's, made in ChatGPT's image tool from a request Claude wrote; Claude wrote the code and tools/mkdog.py.
+ (v5.17): we asked Claude to hunt for bugs everywhere. It wrote a test that presses, types and scans at random in the
+ simulator, which found one: a search left half typed when a staff code was scanned could later draw the map from the
+ wrong list. Claude fixed it (two lines, in entered() and liveSearch()) and added a size check for the dog pictures.
+ (v5.18): the dog is now Loki, Diana's own dog, from drawings she had made in ChatGPT's image tool. Claude ran them
+ through tools/mkdog.py to make dog.h. No code changed.
+ (v5.19): Diana wanted Loki on every item she opens, not only scanned ones. Claude changed the one condition in loop().
+ (v5.20): Diana wanted him to walk back and forth. Claude rewrote dogTick() and gave drawDog() a mirrored mode.
+ (v5.21): Diana said yes to all of Claude's ideas for her other Loki drawings: a wave while the console starts, a head
+ tilt when a search finds nothing, sniffing beside a short put-away list, the "Bark!" pictures, and a blink while he
+ sits. Claude added them (setup(), startShow()/showTick(), the list screen, dogTick()) and taught tools/mkdog.py to
+ store a repeated picture once so they all fit.
+ (v5.50): Diana asked that staff can fix an item's sticker later, for eight different colours (Computing and Tools
+ both lit white, Soft Tech showed tan but lit orange) and for the console to suggest which shelves to combine. Claude:
+ Up on an item in staff mode opens its stickers (scan to add one, move one from another item, or take one off; it asks
+ first); every category has its own light colour and the screen shows the same one; Shelf ideas, in staff mode before
+ Recent changes, suggests up to five boards to take out (two neighbours with three things or fewer) or put back (a tall
+ shelf with eight or more). It only suggests: Select opens that unit, where the usual steps do the change.
+ Start over now asks for the word RESET, letter by letter (Up / Down and Select, or a keyboard), before the PIN.
+ (v5.49): Diana approved removing the files left on the card by the October and early November versions. Claude:
+ the start-up removes those 12 names (OLD_FILES); nothing in this version reads them.
+ (v5.48): Diana asked for a tidy-up and for nothing unneeded on the card. Claude: took out two functions nothing used,
+ added @FILES so a laptop can see what is on the card, and the start-up removes SENT.TSV (v5.45 only).
+ (v5.47): Diana asked for a hunt for loopholes. One found: a change saved by a phone whose answer never reached the
+ console, then undone here and replaced by another of the same length, could be skipped by the website. Claude's fix:
+ webShown, so an undo after a website code was shown sends the whole list again.
+ (v5.45, v5.46): Diana sent two changes to the website, made a third, and the console still said "Changes 1 to 3 of 3".
+ She wanted only the changes that are still outstanding, and wanted the console to really KNOW the website has them,
+ not guess. Her question "how does it know that I scanned it?" is what led to the answer-back code. Claude's design and
+ code: the website code carries only the lines after webSentBytes, the staff page shows RL:GOT after it has saved, and
+ the console moves webSentBytes on only when it scans that (webSentBytes/webExtra, ACKED.TSV, gotCode()).
+ (v5.44): Diana wanted every queued change in one big QR code instead of a slideshow of small ones. Claude's design
+ and code: the RL:Q code (allCode()), a scanner buffer long enough for it, and a checksum so a bad read changes nothing.
+ The slideshow (RL:B) still works.
+ (v5.22): Diana noticed every item lit green and wanted different colours. Claude's suggestion, which she can change:
+ the shelf lights in the item's category colour (the Home picture's colour), and the box and its line say that colour.
+ (v5.23): Diana asked for CMU's colours. Claude looked them up on brand.cmu.edu and swapped the screen colours: a Carnegie
+ Red title band, black background, and the tartan and campus colours for the eight categories.
+ (v5.24): the console is rarely switched off, so the start-up wave would hardly be seen. Diana pointed that out; Claude
+ added the same wave to the end of the wake-up stretch in wakeUp().
+ (v5.25): Diana wanted the banner of an item's screen to be the colour its shelf lights in. Claude changed drawItem(),
+ and made Tools light white so that its grey banner and its light agree.
+ (v5.26): Diana tested it on the real console and sent a list. Claude made the changes: Loki walks slower, hops every
+ other time he reaches the QR, stretches and waves slower, and "Bark!" is drawn in the console's own letters; the
+ "3 of 31" counter no longer flashes black; the dots on a put-away or kit list blink with their lights; the same count
+ code scanned twice no longer adds to Recent changes; after a phone change Select opens the To the website code, and
+ Home says "Website needs an update" until that code has been shown; the sleeping screen shows the website's QR.
+ (v5.27): Diana said Loki looked bored and small. Claude rewrote dogTick(): on a screen with no notes he is drawn
+ double size, and each time he sits he does a different small thing (pants, bounces, waves, tilts his head, sniffs).
+ (v5.28): more from Diana's testing. A saved change now shows a green bar, not a grey line. On the put-away list the
+ colour dot stays solid and a white dot on the right blinks the way the light does, with its name beside it. After
+ the PIN on Home the map opens on the Staff page code, so staff only need the PIN and their own phone. Claude wrote these.
+ (v5.29): Diana said some animations did not look right. Claude measured the drawings: the wave, head tilt and sniff
+ were being shrunk more than the others, so Loki changed size between them. tools/mkdog.py now draws him the same size
+ in all of them. The hop pictures were dropped to make room; a finished batch gets a wave.
+ (v5.30): Diana asked whether the PIN could be changed from a laptop. It could, with one command, and Claude showed
+ her. Claude then closed it: the card now holds a scramble of the PIN mixed with the name Loki (her idea), never the
+ PIN; commands from the laptop that change the card are refused until the PIN is typed on the console; and the PIN
+ and website-link files cannot be sent from the laptop at all.
+ (v5.51, Nov 22): we asked for the console to tidy up by itself and for a simpler staff page. Claude: when the
+ change list nears full and the website has everything, the console folds the changes into its own files and starts
+ an empty list (power-cut safe); shelf-label scanning switched off; RL:FOUND:ALL clears the not-found list.
+ (v5.52, Nov 24): 5.51 did not fit on the real Mega (the screen stayed blank). Claude found why and moved the dog
+ pictures to far flash.
+ (v5.53, Nov 25): Diana wanted staff to choose the console's wake-up lights on the website. Claude wrote the light
+ board on the staff page and the console side that reads it from the SD card.
+  _____
+
  Diana Caballero and Gauri Sharma
 */
 
