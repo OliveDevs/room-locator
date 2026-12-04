@@ -208,3 +208,19 @@
 
 .public-site .item-lead > .item-photo-own img { background: #fff !important; width: 100% !important; max-width: none; height: auto !important; aspect-ratio: 4 / 3; margin: 0; padding: 28px; object-fit: contain; border-radius: 12px; }
 .public-site .item-lead > .item-photo figcaption { padding: 12px 2px 0; }
+
+
+/* One-card preview: keep the product image and details on the same surface. */
+.public-site #results a.item-card[href="#i61bb28"] .card-photo {
+  background: transparent;
+  border-bottom: 0;
+  padding: 14px 10px 4px;
+}
+.public-site #results a.item-card[href="#i61bb28"] .card-thumb {
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+  border-radius: 0 !important;
+}
+.public-site #results a.item-card[href="#i61bb28"] {
+  border: 1px solid var(--line) !important;
+}
