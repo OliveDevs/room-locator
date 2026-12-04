@@ -1,0 +1,43 @@
+/* Live availability (avail.js). Green: in · amber: one left or under a third · red: all out · gray: unknown.
+   The words always say the same thing as the colour. */
+.avail,.card-avail,.avail-alts li{--avail:#9aa0a8;--avail-ink:var(--muted)}
+[data-level=available]{--avail:#1f9a4a;--avail-ink:#17733a}
+[data-level=limited]{--avail:#e8a317;--avail-ink:#9a5800}
+[data-level=none]{--avail:#d93a2b;--avail-ink:#b3261e}
+:root[data-theme=dark] [data-level=available]{--avail:#3fc46e;--avail-ink:#5fd68a}
+:root[data-theme=dark] [data-level=limited]{--avail:#f2b54a;--avail-ink:#f2b54a}
+:root[data-theme=dark] [data-level=none]{--avail:#ff6b5e;--avail-ink:#ff8a80}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]) [data-level=available]{--avail:#3fc46e;--avail-ink:#5fd68a}
+  :root:not([data-theme=light]) [data-level=limited]{--avail:#f2b54a;--avail-ink:#f2b54a}
+  :root:not([data-theme=light]) [data-level=none]{--avail:#ff6b5e;--avail-ink:#ff8a80}
+}
+
+.avail{margin:18px 0 0;max-width:540px}
+.avail-head{display:flex;align-items:center;gap:10px;margin:0;font:700 21px/1.25 var(--display,inherit);color:var(--ink)}
+.avail-dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--avail)}
+.avail[data-level=loading] .avail-head{color:var(--muted);font-weight:600}
+.avail[data-level=loading] .avail-dot{animation:avail-wait 1.2s ease-in-out infinite}
+@keyframes avail-wait{50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.avail[data-level=loading] .avail-dot{animation:none}}
+.avail-meta,.avail-note{margin:6px 0 0 22px;color:var(--muted);font-size:15px}
+.avail-note{margin-top:2px;font-size:14px}
+.avail-meta a{font-weight:650;white-space:nowrap}
+.avail-meta strong{color:var(--ink)}
+.avail-copies{margin:8px 0 0 22px;padding:0 0 0 20px;font-size:15px}
+.avail-copies li{margin:2px 0}
+.avail-copies li[data-status=available]::marker{color:#1f9a4a}
+.avail-copies li[data-status=checked_out]::marker,.avail-copies li[data-status=unavailable]::marker{color:#d93a2b}
+.avail-alts{margin:18px 0 0 22px;overflow:hidden}
+.avail-alts p{margin:0}
+.avail-alts ul{margin:6px 0 0;padding:0;list-style:none}
+.avail-alts li{margin:6px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.avail-alts .card-avail{margin:0}
+.pup-alts{float:right;width:76px;margin:-4px 0 8px 14px}
+
+.card-avail{display:block;margin-top:3px;font-size:14px;font-weight:650;color:var(--avail-ink)}
+.card-avail:empty{display:none}
+
+.avail-filter{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:15px;font-weight:600;cursor:pointer}
+.avail-filter input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+@media (max-width:580px){.avail-filter{margin-left:0;width:100%}.pup-alts{width:60px}}

@@ -1,6 +1,6 @@
 # IDeATe Lending item guides
 
-A student-made, unofficial guide to 382 entries in the IDeATe Lending inventory. Names were checked against the October 2026 Lending Office inventory and the current Room Locator v5.3 SD snapshot. The public CMU catalog was checked for model details; some records still do not identify a precise version. Locations and availability are a snapshot. Ask staff for the current shelf, kit contents, and checkout due date.
+A student-made, unofficial guide to 382 entries in the IDeATe Lending inventory. Names were checked against the October 2026 Lending Office inventory and the current Room Locator v5.3 SD snapshot. The public CMU catalog was checked for model details; some records still do not identify a precise version. Locations are a snapshot; item pages show live availability from the library catalog. Ask staff for the current shelf, kit contents, and checkout due date.
 
 Each guide has what to gather, first steps, and a link to the maker's manual or a video walkthrough where we could find one that really matches the model. Photos are shown only when they are the right kind of thing (an exact model photo or a clearly labeled representative one); otherwise the page says "No photo yet" instead of showing the wrong item.
 
@@ -28,6 +28,9 @@ The full disclosure, with example prompts, is at the top of `firmware/RoomLocato
 ## Files
 
 - `index.html`, `styles.css`, `app.js`: public site.
+- `avail-core.js`, `avail.js`, `avail.css`: live availability from the CMU library catalog on item pages and in search. How it works, what was tested and how to switch it off: [AVAILABILITY.md](AVAILABILITY.md).
+- `availability-worker/`: the optional Cloudflare Worker that caches those lookups for everyone. Deploy and rollback: [its README](availability-worker/README.md).
+- `CLOUDFLARE-PLAN.md`: what else Cloudflare could help with (staff sign-in, keeping the GitHub key off staff devices, change history) and what it shouldn't.
 - `data.json`: inventory, stable `h` QR identifiers, and item locations.
 - `photos.json`: image mapping with source/license links. Original SVG illustrations are in the repository root.
 - `meaning.json`: the smart project search's index. A small free language model (all-MiniLM-L6-v2) turns every item and kit into numbers; the browser loads the same model when someone uses "By project or use" and finds the closest items. After adding items, rebuild it with `cd tools && npm install`, then `node tools/build-meaning.mjs`.

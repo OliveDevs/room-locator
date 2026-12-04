@@ -272,7 +272,9 @@ function external(label,url){return '<a class="source-link" href="'+esc(url)+'" 
 // the item's own record in CMU's library catalog, where each copy shows whether it is in or checked out. Items the
 // catalog does not list have none, and their page says to ask at the desk instead.
 function catalogUrl(k){const own=PHOTO.lending?.[k.n]?.page||'';if(/docid=alma\d+/.test(own))return own;const id=PHOTO.records?.[k.n];return id?'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma'+id+'&vid=01CMU_INST:01CMU':''}
-const availHtml=k=>{const u=catalogUrl(k);return u?' <a class="avail-link" href="'+esc(u)+'" target="_blank" rel="noopener">See if it\u2019s in right now \u2197</a> The library catalog lists every copy and whether it\u2019s checked out.':' The library catalog doesn\u2019t list this one, so ask at the desk whether it\u2019s in.'};
+const catalogId=k=>(catalogUrl(k).match(/docid=alma(\d+)/)||[])[1]||'';
+const liveAvail=()=>typeof RLAvail==='object'&&RLAvail.on;   // avail.js: live counts from the library catalog
+const availHtml=k=>{if(liveAvail())return '';const u=catalogUrl(k);return u?' <a class="avail-link" href="'+esc(u)+'" target="_blank" rel="noopener">See if it\u2019s in right now \u2197</a> The library catalog lists every copy and whether it\u2019s checked out.':' The library catalog doesn\u2019t list this one, so ask at the desk whether it\u2019s in.'};
 function photoFor(k){if(k.p&&k.p.none)return null;if(k.p)return k.p.own?{...k.p,kind:'lending',source:'staff'}:k.p;const own=PHOTO.lending?.[k.n];return own?{...own,kind:'lending'}:PHOTO.images?.[PHOTO.items?.[k.n]]}
 // a small picture for the list. Only Wikimedia thumbnails, which come in a 120-pixel size; each loads when it scrolls into view
 function thumbHtml(k){
@@ -372,18 +374,22 @@ function whereHtml(k,live){
 // ---------- Smart project search: a small language model (all-MiniLM-L6-v2, about 23 MB, free) runs in the visitor's
 // own browser. meaning.json holds every item and kit already turned into numbers by the same model; the query is turned
 // into numbers the same way and the closest items win. Loads only when someone uses "By project or use".
-const Meaning=(()=>{let st='idle',fe=null,H=[],V=[],KI=[],KV=[],p=null;const cache=new Map();
+const Meaning=(()=>{let st='idle',fe=null,H=[],V=[],KI=[],KV=[],p=null,ip=null,N=null;const cache=new Map();
   const unpack=([b,s])=>{const bin=atob(b),out=new Float32Array(bin.length);for(let i=0;i<bin.length;i++){let v=bin.charCodeAt(i);if(v>127)v-=256;out[i]=v*s}return out};
+  // the item numbers alone (no model): enough to find things like a given item
+  const index=()=>ip||(ip=fetch('meaning.json?v=1').then(r=>{if(!r.ok)throw Error('meaning.json');return r.json()}).then(m=>{H=Object.keys(m.items);V=H.map(h=>unpack(m.items[h]));KI=Object.keys(m.kits);KV=KI.map(id=>unpack(m.kits[id]));return m}).catch(e=>{ip=null;throw e}));
+  async function similar(h){await index();const i=H.indexOf(h);if(i<0)return [];N=N||V.map(v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0))||1);const a=V[i];
+    return H.map((g,j)=>{let s=0;const b=V[j];for(let d=0;d<a.length;d++)s+=a[d]*b[d];return [g,j===i?-1:s/(N[i]*N[j])]}).sort((x,y)=>y[1]-x[1])}
   function load(){if(p)return p;st='loading';p=(async()=>{
-      const [T,m]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js'),fetch('meaning.json?v=1').then(r=>{if(!r.ok)throw Error('meaning.json');return r.json()})]);
+      const [T,m]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js'),index()]);
       T.env.allowLocalModels=false;
       fe=await T.pipeline('feature-extraction',m.model,{dtype:m.dtype});
-      H=Object.keys(m.items);V=H.map(h=>unpack(m.items[h]));KI=Object.keys(m.kits);KV=KI.map(id=>unpack(m.kits[id]));st='ready'})()
+      st='ready'})()
     .catch(e=>{st='failed';console.warn('Smart search unavailable',e)});return p}
   async function embed(t){if(cache.has(t))return cache.get(t);const e=(await fe(t,{pooling:'mean',normalize:true})).data;
     const dot=v=>{let s=0;for(let i=0;i<v.length;i++)s+=v[i]*e[i];return s};
     const r={items:new Map(H.map((h,i)=>[h,dot(V[i])])),kits:KI.map((id,i)=>[id,dot(KV[i])]).sort((a,b)=>b[1]-a[1])};cache.set(t,r);return r}
-  return {load,embed,cached:t=>cache.get(t),get state(){return st}}})();
+  return {load,embed,similar,cached:t=>cache.get(t),get state(){return st}}})();
 const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();no(Error(src))};document.head.appendChild(t)});
 let room3dPromise;
 function load3d(){
@@ -436,6 +442,26 @@ function goneView(k){   // its sticker or an old link still lands somewhere that
   const same=K.filter(x=>x.t===k.t).slice(0,6);
   app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="lost-link">'+pup('surprised')+'<h1>'+esc(k.n)+'</h1><p><strong>Lending doesn\u2019t have this any more.</strong> Staff took it off the list. Ask at the desk in Hunt A29 if you need something like it.</p></div>'+(same.length?'<h2>Other '+esc(k.t.toLowerCase())+'</h2><div class="item-grid">'+same.map(x=>'<a class="item-card" style="'+catStyle(x.c)+'" href="#i'+x.h+'"><span class="card-photo">'+thumbHtml(x)+'</span><div><strong>'+esc(x.n)+'</strong><small>'+esc(x.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(x.in?x.w:'Ask at the desk')+'</span></div></a>').join('')+'</div>':'');
 }
+// Live availability under the shelf block. When every copy is out, the same kind of thing and the items the smart
+// search finds closest are checked too, and the ones in right now are listed.
+function attachAvail(k,loc){
+  const id=catalogId(k),link=catalogUrl(k);
+  loc.insertAdjacentHTML('afterend',RLAvail.blockHtml(id,link));
+  const box=document.getElementById('avail');if(!box)return;
+  RLAvail.get([id]).then(m=>{if(!box.isConnected)return;const r=m[id];RLAvail.fill(box,r,link);if(RLAvail.level(r)==='none')alternativesFor(k,box)});
+}
+function alternativesFor(k,box){
+  const own=catalogId(k),pool=K.filter(x=>x!==k&&catalogId(x)&&catalogId(x)!==own),same=pool.filter(x=>x.c===k.c&&x.t===k.t);
+  Meaning.similar(k.h).catch(()=>[]).then(sim=>{
+    const near=new Map(sim),close=x=>near.get(x.h)||0;
+    const picks=[...same.sort((a,b)=>close(b)-close(a)),...pool.filter(x=>!same.includes(x)&&close(x)>=0.6).sort((a,b)=>close(b)-close(a))].slice(0,16);
+    if(!picks.length)return;
+    return RLAvail.get(picks.map(catalogId)).then(m=>{
+      if(!box.isConnected)return;
+      const inNow=picks.filter(x=>/^(available|limited)$/.test(RLAvail.level(m[catalogId(x)]))).slice(0,4);
+      box.insertAdjacentHTML('beforeend','<div class="avail-alts">'+pup('sad','pup-alts')+'<p><strong>'+(inNow.length?'In right now instead':'Nothing similar is in right now either')+'</strong></p>'+(inNow.length?'<ul>'+inNow.map(x=>{const r=m[catalogId(x)];return '<li><a href="#i'+esc(x.h)+'">'+esc(x.n)+'</a> <span class="card-avail" data-level="'+RLAvail.level(r)+'">'+RLAvail.cardHtml(r)+'</span></li>'}).join('')+'</ul>':'')+'</div>');
+    })});
+}
 function itemView(k,fromConsole){
   app.style.setProperty('--cat',catColor(k.c));app.style.setProperty('--cat-ink',CAT_INK[k.c]||'#000');
   document.body.style.setProperty('--cat',catColor(k.c));document.body.style.setProperty('--cat-ink',CAT_INK[k.c]||'#000');document.body.classList.add('in-cat');   // the banner wears the colour the shelf lights in
@@ -452,6 +478,7 @@ function itemView(k,fromConsole){
   attachCalendar(k,fromConsole);
   {const loc=app.querySelector('.item-summary .location');if(loc&&k.in){loc.insertAdjacentHTML('afterend',whereHtml(k,live));attach3d(app)}}
   if(k.in&&k.h){const loc=app.querySelector('.item-summary .location');if(loc){loc.insertAdjacentHTML('afterend','<div class="item-code" id="item-code"><div class="kit-qr"></div><p><strong>Light its shelf in Lending.</strong> Hold this up to the scanner on the console and its shelf lights up on the model.</p></div>');showItemCode(k)}}
+  if(liveAvail()){const loc=app.querySelector('.item-summary .location');if(loc)attachAvail(k,loc)}
   {const pose=itemPose(k),first=document.querySelector('.guide-stack .guide-section');if(pose&&first)first.insertAdjacentHTML('afterbegin',pup(pose,'pup-item'))}
   const modelChoice=document.getElementById('model-choice');
   if(modelChoice)modelChoice.addEventListener('change',()=>{const result=document.getElementById('model-result'),selected=MODEL_CHOICES[k.n].options[Number(modelChoice.value)];result.innerHTML=modelChoice.value===''||!selected?'If none matches, ask staff for the model number before using a manual.':external('Open '+selected[0]+' guide',selected[1]);});
@@ -463,8 +490,8 @@ function itemView(k,fromConsole){
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
-function renderCards(rows, offset = 0){const target=document.getElementById('results');const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+thumbHtml(k)+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(k.in?k.w:'Ask at the desk')+'</span></div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;}
-const homeSearch = { query: '', category: '', mode: 'name' };
+function renderCards(rows, offset = 0){const target=document.getElementById('results');const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+thumbHtml(k)+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(k.in?k.w:'Ask at the desk')+'</span>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
+const homeSearch = { query: '', category: '', mode: 'name', inNow: false };
 function listing(category='',type=''){
   const isHome = !category && !type;
   if (isHome) category = homeSearch.category;
@@ -500,7 +527,7 @@ function listing(category='',type=''){
     <a href="#room"><strong>Room map</strong><span>Browse by shelving unit</span></a>
   </div>
   <section class="catalog-list" aria-labelledby="browse-heading">
-    <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
+    <div class="catalog-list-heading"><h2 id="browse-heading">Browse equipment</h2>${liveAvail()?'<label class="avail-filter"><input type="checkbox" id="in-now">Only what\u2019s in right now</label>':''}<button class="catalog-clear" id="clear-filter" type="button" hidden>Clear filters</button></div>
     <div class="cat-tiles" role="group" aria-label="Category">${categoryButtons}</div>
     <div id="kit-hits"></div>
     <p class="result-count" id="count" role="status"></p>
@@ -638,6 +665,8 @@ function listing(category='',type=''){
     const best=Math.max(0,...scored.map(x=>x[2]));
     return scored.filter(x=>x[2]===best).map(x=>x[0]).slice(0,2)};
   let mode = isHome ? homeSearch.mode : 'name';
+  const inNow=document.getElementById('in-now');let drawn=0;
+  if(inNow){inNow.checked=homeSearch.inNow;inNow.addEventListener('change',()=>{homeSearch.inNow=inNow.checked;draw()})}
   if (isHome) q.value = homeSearch.query;
   const modeButtons = [...app.querySelectorAll('.search-mode button')];
   function showSearchMode() {
@@ -667,12 +696,13 @@ function listing(category='',type=''){
       location.hash = '';
       return;
     }
-    q.value = ''; c.value = ''; type = '';
+    q.value = ''; c.value = ''; type = ''; if (inNow) inNow.checked = false;
     app.querySelectorAll('.cat-tile').forEach(button => button.setAttribute('aria-pressed', 'false'));
     draw(); q.focus();
   });
   function draw(){
-    if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
+    if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode, inNow: !!(inNow && inNow.checked) });
+    const turn = ++drawn;
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
     let rows=pool, said='';
     let projects=[];
@@ -695,6 +725,21 @@ function listing(category='',type=''){
       rows=pool.map(k=>[k,scoreOf(k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
       if(!rows.length){rows=pool.filter(k=>{const hay=nameHay(k);return words.every(w=>hay.includes(w)||near(w,hay))});if(rows.length)said='Nothing spelled exactly like that. '+rows.length+(rows.length===1?' close match':' close matches')}
       if(!rows.length){const ks=[...new Set(keysOf(words))],need=ks.length<=2?ks.length:Math.ceil(ks.length/2);rows=byUse(pool,words).filter(k=>{const t=wordsOf(k);return ks.filter(w=>has(t,w)||alsoOf(w).some(a=>has(t,a))).length>=need});if(rows.length)said='No item has that name. '+rows.length+(rows.length===1?' thing is':' things are')+' good for it'}
+    }
+    if (inNow && inNow.checked) {   // ask the catalog about every match (cached 5 minutes), then keep the ones with a copy in
+      const count = document.getElementById('count'), listed = rows.filter(k => catalogId(k)), ids = listed.map(catalogId);
+      const all = rows;
+      document.getElementById('kit-hits').innerHTML = '';
+      if (!ids.every(id => RLAvail.isFresh(RLAvail.peek(id)))) { count.textContent = 'Checking ' + ids.length + ' items with the library catalog\u2026'; document.getElementById('results').innerHTML = ''; more.hidden = true; }
+      RLAvail.get(ids, (n, of) => { if (turn === drawn) count.textContent = 'Checking the library catalog\u2026 ' + n + ' of ' + of; }).then(m => {
+        if (turn !== drawn) return;
+        const ok = listed.filter(k => /^(available|limited)$/.test(RLAvail.level(m[catalogId(k)])));
+        const failed = ids.filter(id => m[id] && m[id].error).length, unlisted = all.length - listed.length;
+        matches = ok; drawPage(true); clear.hidden = false;
+        if (!ok.length) document.getElementById('results').innerHTML = '<div class="empty-state">' + pup('sad') + '<p><strong>' + (failed === ids.length && ids.length ? 'The library catalog isn\u2019t answering right now.' : 'Nothing that matches is in right now.') + '</strong></p><p>Untick \u201cOnly what\u2019s in right now\u201d to see everything, or ask at the desk.</p></div>';
+        count.textContent = (said ? said + '. ' : '') + ok.length + ' of ' + listed.length + ' in right now' + (unlisted ? '. ' + unlisted + (unlisted === 1 ? ' isn\u2019t' : ' aren\u2019t') + ' in the library catalog, so ask at the desk about ' + (unlisted === 1 ? 'it' : 'those') : '') + (failed && failed < ids.length ? '. ' + failed + ' couldn\u2019t be checked' : '') + (RLAvail.mode === 'demo' ? ' (demo numbers, not live)' : '');
+      });
+      return;
     }
     matches = rows; drawPage(true);
     clear.hidden = !(q.value || c.value || type);
