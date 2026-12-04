@@ -32,56 +32,57 @@
       drop.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; shut = setTimeout(function () { hovered = false; set(false); }, 220); });
     });
 
-    // Loki, the same way he moves on the Lending console (RoomLocatorV5.ino, dogTick): he walks across, sits for a few
-    // seconds and does one small thing (pants, bounces, waves, tilts his head or sniffs), blinks, then turns round and
-    // walks back. The pictures are the console's own, taken from its dog.h.
+    // A fixed sprite box keeps every pose on the same baseline and center.
     var run = document.querySelector('.loki-run'), img = run && run.querySelector('img');
     if (!img) return;
-    var PIC = function (n) { return 'dog/console/' + n + '.png?v=1'; };
-    var FRAMES = { walk: 6, sit: 2, bark: 3, wave: 3, tilt: 3, sniff: 3 };
-    var pick = function (a, i) { var n = FRAMES[a]; return a + '-' + (i < n ? i : n - 1 === 2 && a !== 'bark' ? 1 : n - 1); };   // the console reuses a frame past the last one
-    var W = { walk: 72, sit: 62, bark: 62, wave: 60, tilt: 58, sniff: 62 }, REST_W = 62, LIFT = 6;
-    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function draw(name, x, flip, lift) {
-      var src = PIC(name);
-      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-      img.style.width = W[name.split('-')[0]] + 'px';
-      img.style.transform = 'translate(' + x + 'px,' + (-(lift || 0)) + 'px)' + (flip ? ' scaleX(-1)' : '');
+    var PIC = function (name) { return 'dog/console/' + name + '.png?v=1'; };
+    var motion = matchMedia('(prefers-reduced-motion: reduce)');
+    var frames = {}, names = ['sit-0', 'sit-1'];
+    for (var i = 0; i < 6; i++) names.push('walk-' + i);
+    img.style.cssText = 'width:72px;height:60px;object-fit:contain;object-position:center bottom;transform-origin:center bottom;will-change:transform;';
+    run.style.overflow = 'hidden';
+    var x = 2, left = false, resting = true, elapsed = 0, last = 0, raf = 0;
+    var width = function () { return Math.max(0, run.clientWidth - 76); };
+    var endpoint = width(), from = 2, to = endpoint, duration = 0;
+    function draw(name) {
+      if (frames[name] && frames[name].complete && frames[name].naturalWidth && img.getAttribute('src') !== PIC(name)) img.src = PIC(name);
+      img.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (left ? ' scaleX(-1)' : '');
     }
-    if (still) { draw('sit-0', 0, false); return; }
-    Object.keys(FRAMES).forEach(function (a) { for (var i = 0; i < FRAMES[a]; i++) { var pre = new Image(); pre.src = PIC(a + '-' + i); } });
-    var track = function () { return Math.max(REST_W + 10, run.clientWidth); };
-    var left = false, x = 2, step = 1, at = 0, trips = 0, restAt = 0, resting = false;
-    var STEP_MS = 42, STEP_PX = 3, REST_MS = 4200;
-    var headFrame = function (tick, frames) { var s = Math.floor(tick / 2); return s < frames ? s : 2 * (frames - 1) - s; };
     function tick(now) {
-      requestAnimationFrame(tick);
-      if (document.hidden) return;
-      var stopX = track() - W.walk - 2;
+      raf = 0;
+      if (document.hidden || motion.matches) return;
+      var dt = last ? Math.min(50, now - last) : 0;
+      last = now; elapsed += dt;
+      var edge = width();
+      // On resize, restart from the visible position instead of snapping to an old endpoint.
+      if (edge !== endpoint) { endpoint = edge; x = Math.min(x, edge); from = x; to = left ? 2 : edge; duration = Math.max(600, Math.abs(to - from) / 40 * 1000); elapsed = 0; }
       if (resting) {
-        var sat = now - restAt, restX = left ? 2 : track() - REST_W;
-        var name = 'sit-0', lift = 0;
-        if (sat >= 500 && sat < 2300) {
-          var fr = Math.floor((sat - 500) / 150);
-          switch (trips % 5) {
-            case 0: name = pick('bark', 1 + (fr & 1)); break;                                       // panting
-            case 1: lift = (fr % 4 === 1 || fr % 4 === 2) ? LIFT : 0; break;                         // a bounce
-            case 2: name = pick('wave', fr % 4); break;
-            case 3: name = pick('tilt', headFrame(fr, 4)); break;
-            default: name = pick('sniff', headFrame(fr, 4));
-          }
-        } else if (sat >= 3100 && sat < 3350) name = 'sit-1';                                          // a blink
-        draw(name, restX + (REST_W - W[name.split('-')[0]]) / 2, false, lift);
-        if (sat >= REST_MS) { resting = false; left = !left; x = left ? stopX : 2; step = 1; at = now; }
-        return;
+        draw(elapsed > 2600 && elapsed < 2780 ? 'sit-1' : 'sit-0');
+        if (elapsed >= 5000 && edge > 4) {
+          resting = false; elapsed = 0; from = x; to = left ? 2 : edge;
+          duration = Math.max(900, Math.abs(to - from) / 40 * 1000);
+        }
+      } else {
+        var p = Math.min(1, elapsed / duration), ease = p * p * (3 - 2 * p);
+        x = from + (to - from) * ease;
+        // Advance feet with distance, so they slow with the walk at either end.
+        draw('walk-' + (Math.floor(Math.abs(x - from) / 6) % 6));
+        if (p >= 1) { resting = true; elapsed = 0; left = !left; draw('sit-0'); }
       }
-      if (now - at < STEP_MS) return;
-      var steps = Math.min(4, Math.floor((now - at) / STEP_MS)); at = now;
-      x += (left ? -1 : 1) * STEP_PX * steps; step += steps;
-      if ((!left && x >= stopX) || (left && x <= 2)) { x = left ? 2 : stopX; resting = true; restAt = now; trips++; return; }
-      draw(pick('walk', Math.floor(((step - 1) * STEP_MS) / 115) % 6), x, left);
+      raf = requestAnimationFrame(tick);
     }
-    draw('walk-0', 2, false);
-    requestAnimationFrame(function (t) { at = t; tick(t); });
+    function resume() {
+      cancelAnimationFrame(raf); raf = 0; last = 0;
+      if (motion.matches) { x = 2; left = false; resting = true; elapsed = 0; draw('sit-0'); }
+      else if (!document.hidden) raf = requestAnimationFrame(tick);
+    }
+    Promise.all(names.map(function (name) {
+      return new Promise(function (resolve) {
+        var frame = frames[name] = new Image();
+        frame.onload = resolve; frame.onerror = resolve; frame.src = PIC(name);
+      });
+    })).then(function () { draw('sit-0'); resume(); });
+    document.addEventListener('visibilitychange', resume);
+    motion.addEventListener('change', resume);
   });
 })();
