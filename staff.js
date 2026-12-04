@@ -433,7 +433,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit kits'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
   const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
@@ -1359,7 +1359,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const [d, r, p, h, k] = await Promise.all(['data.json', 'room.json', 'photos.json', 'howto.json', 'kits.json'].map(get));
     const missing = [['data.json', d], ['room.json', r], ['photos.json', p], ['howto.json', h], ['kits.json', k]].filter(x => !x[1]).map(x => x[0]);
     if (missing.length) line('bad', 'Could not load ' + missing.join(', ') + '. Check the connection and retry. If the files are still missing, ask the site maintainer to check the deployment.');
-    else line('ok', 'The website\'s files load: ' + d.kinds.length + ' items, ' + r.units.length + ' units, ' + k.kits.length + ' kits.');
+    else line('ok', 'The website\'s files load: ' + d.kinds.length + ' items, ' + r.units.length + ' units, ' + k.kits.length + ' project bundles.');
     // 2. the inventory agrees with itself, and with the codes the console makes
     if (d && r) {
       const units = new Map(r.units.map(u => [u.code, u])), codes = new Map(), wrong = [];
@@ -1369,7 +1369,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
         if (it.h !== nameCode(it.n) && it.h !== nameCode(it.n.slice(0, 58))) wrong.push(it.n + ' has a page code that does not match its name');   // (the console keeps the first 58 letters of a name)
         if (codes.has(it.h)) wrong.push(it.n + ' and ' + codes.get(it.h) + ' share a page code'); codes.set(it.h, it.n);
       }
-      if (k) for (const kit of k.kits) for (const part of kit.parts) for (const name of part.pick || []) if (!d.kinds.some(it => it.n === name)) wrong.push('the kit "' + kit.name + '" lists ' + name + ', which is not in the inventory');
+      if (k) for (const kit of k.kits) for (const part of kit.parts) for (const name of part.pick || []) if (!d.kinds.some(it => it.n === name)) wrong.push('the project bundle "' + kit.name + '" lists ' + name + ', which is not in the inventory');
       if (wrong.length) line('bad', wrong.length + (wrong.length === 1 ? ' item needs fixing: ' : ' items need fixing: ') + wrong.slice(0, 5).join('; ') + (wrong.length > 5 ? '; and ' + (wrong.length - 5) + ' more' : '') + '.');
       else line('ok', 'Every item is on a real shelf, every page code matches the code the console makes, and every kit part exists.');
     }
@@ -1445,7 +1445,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const fromConsoleCode = () => unlockFromAddress().then(takeAddress);
   fromConsoleCode(); addEventListener('hashchange', fromConsoleCode);   // (hashchange: the camera reused a tab that already had this page open)
   // ---- kits: a project and the pieces it needs (kits.json). Each piece lists the items that work for it, first choice first.
-  // The website's kit pages and the console's kit code are made from this file, so nothing changes on the console.
+  // The website's bundle pages and the console's kit code are made from this file, so nothing changes on the console.
   const kf = $('kit-form'), kitPick = $('kit-pick'), kitParts = $('kit-parts');
   let kitList = [], kit = null, kitDeleteArmed = false;
   const kitSlug = name => { const base = searchName(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'kit'; let id = base, n = 2; while (kitList.some(k => k.id === id && k !== kit.orig)) id = base + '-' + n++; return id; };
@@ -1455,7 +1455,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     return (await fetch('kits.json?v=' + Date.now()).then(r => r.json())).kits;
   }
   function drawKitPick(selectId) {
-    kitPick.innerHTML = '<option value="">Pick a kit...</option>' + kitList.map(k => '<option value="' + esc(k.id) + '">' + esc(k.name) + '</option>').join('');
+    kitPick.innerHTML = '<option value="">Pick a project bundle...</option>' + kitList.map(k => '<option value="' + esc(k.id) + '">' + esc(k.name) + '</option>').join('');
     kitPick.value = selectId || '';
   }
   function drawKitParts() {
@@ -1468,7 +1468,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   function openKit(k) {
     kit = k ? { orig: k, id: k.id, name: k.name, why: k.why || '', tip: k.tip || '', parts: k.parts.map(p => ({ role: p.role, pick: [...p.pick] })) } : { orig: null, id: '', name: '', why: '', tip: '', parts: [{ role: '', pick: [] }] };
     kf.elements.name.value = kit.name; kf.elements.why.value = kit.why; kf.elements.tip.value = kit.tip;
-    $('kit-delete').hidden = !k; kitDeleteArmed = false; $('kit-delete').textContent = 'Delete this kit';
+    $('kit-delete').hidden = !k; kitDeleteArmed = false; $('kit-delete').textContent = 'Delete this bundle';
     $('kit-fields').hidden = false; drawKitParts(); status.textContent = '';
   }
   kitPick.addEventListener('change', () => { const v = kitPick.value; if (!v) { $('kit-fields').hidden = true; kit = null; return; } openKit(v === '+' ? null : kitList.find(k => k.id === v)); if (v === '+') kf.elements.name.focus(); });
@@ -1496,7 +1496,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!kit) return;
     kit.name = kf.elements.name.value.trim(); kit.why = kf.elements.why.value.trim(); kit.tip = kf.elements.tip.value.trim();
     const parts = kit.parts.map(p => ({ role: p.role.trim(), pick: p.pick.filter(n => kinds.some(k => k.n === n)) })).filter(p => p.role || p.pick.length);
-    const problem = !kit.name ? 'Give the kit a name.' : !parts.length ? 'Add at least one piece.' : parts.some(p => !p.role) ? 'Every piece needs a line saying what it is for.' : parts.some(p => !p.pick.length) ? 'Every piece needs at least one item from the inventory.' : '';
+    const problem = !kit.name ? 'Give the project bundle a name.' : !parts.length ? 'Add at least one piece.' : parts.some(p => !p.role) ? 'Every piece needs a line saying what it is for.' : parts.some(p => !p.pick.length) ? 'Every piece needs at least one item from the inventory.' : '';
     if (problem) { status.textContent = problem; return; }
     const button = e.target; button.disabled = true;
     try {
@@ -1505,20 +1505,20 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       const out = { id, name: kit.name, why: kit.why, parts, tip: kit.tip };
       const at = list.findIndex(k => k.id === id); if (at >= 0) list[at] = out; else list.push(out);
       button.disabled = false;
-      if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Kit ' + kit.name, 'Saved its pieces.'), 'Kit "' + kit.name + '" saved (staff page)', button)) {
+      if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Project bundle ' + kit.name, 'Saved its pieces.'), 'Project bundle "' + kit.name + '" saved (staff page)', button)) {
         kitList = list; drawKitPick(id); openKit(out);
-        status.textContent = 'Saved. The kit page updates on the website in about a minute' + (parts.length > 8 ? '. Its console code lights the first 8 pieces.' : '.');
+        status.textContent = 'Saved. The bundle page updates on the website in about a minute' + (parts.length > 8 ? '. Its console code lights the first 8 pieces.' : '.');
       }
-    } catch (err) { status.textContent = 'Could not read the current kits: ' + err.message; }
+    } catch (err) { status.textContent = 'Could not read the current bundles: ' + err.message; }
     finally { button.disabled = false; }
   });
   $('kit-delete').addEventListener('click', async e => {
     if (!kit || !kit.orig) return;
     if (!kitDeleteArmed) { kitDeleteArmed = true; e.target.textContent = 'Press again to delete "' + kit.orig.name + '"'; return; }
     const list = (await latestKits()).filter(k => k.id !== kit.orig.id);
-    if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Kit ' + kit.orig.name, 'Deleted.'), 'Kit "' + kit.orig.name + '" deleted (staff page)', e.target)) { kitList = list; drawKitPick(''); $('kit-fields').hidden = true; kit = null; status.textContent = 'Deleted. It leaves the website in about a minute.'; }
+    if (await publish(await withLog({ 'kits.json': { kits: list } }, 'Project bundle ' + kit.orig.name, 'Deleted.'), 'Project bundle "' + kit.orig.name + '" deleted (staff page)', e.target)) { kitList = list; drawKitPick(''); $('kit-fields').hidden = true; kit = null; status.textContent = 'Deleted. It leaves the website in about a minute.'; }
   });
-  fetch('kits.json?v=' + Date.now()).then(r => r.json()).then(d => { d = demo.get('kits.json') || d; kitList = d.kits || []; drawKitPick(''); }).catch(() => { kitPick.innerHTML = '<option value="">The kits could not be loaded. Reload the page.</option>'; });
+  fetch('kits.json?v=' + Date.now()).then(r => r.json()).then(d => { d = demo.get('kits.json') || d; kitList = d.kits || []; drawKitPick(''); }).catch(() => { kitPick.innerHTML = '<option value="">The project bundles could not be loaded. Reload the page.</option>'; });
 
   // ---- edit an item that is already on the website: its photo, manual link and description
   const ef = $('edit-form'), preview = $('edit-preview');
@@ -1671,7 +1671,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     ['where', 'Where it lives', k => { const u = unitBy[k.u], sh = u && u.shelves && k.s ? boardBelow(u, k.s) : ''; return u && u.shelves ? (sh ? u.name + ', shelf ' + sh : u.name) : (u ? u.name : k.u) + ' (ask at the desk)'; }, true],
     ['status', 'Status', k => gone(k) ? 'Taken out of Lending' : k.nf ? 'Not seen in the last audit' : 'In Lending', true],
     ['good', 'Good for', k => k.g || '', false], ['desc', 'Description', k => k.d || '', false],
-    ['kits', 'In kits', k => (typeof kitList !== 'undefined' ? kitList : []).filter(x => (x.parts || []).some(p => (p.pick || []).includes(k.n))).map(x => x.name).join('; '), false],
+    ['kits', 'In project bundles', k => (typeof kitList !== 'undefined' ? kitList : []).filter(x => (x.parts || []).some(p => (p.pick || []).includes(k.n))).map(x => x.name).join('; '), false],
     ['photo', 'Has a photo', k => hasPhoto(k) ? 'Yes' : 'No', false],
     ['catalog', 'Catalog record', k => { const pg = (photos && photos.lending && photos.lending[k.n] && photos.lending[k.n].page) || ''; const id = /docid=alma\d+/.test(pg) ? pg : (photos && photos.records && photos.records[k.n] ? 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma' + photos.records[k.n] + '&vid=01CMU_INST:01CMU' : ''); return id; }, false],
     ['page', 'Item page', k => location.href.replace(/staff\.html.*$/, '') + '#i' + k.h, true], ['code', 'Item code', k => k.h, false]
@@ -1715,7 +1715,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       history.replaceState(null, '', location.pathname); return;
     }
     if (kitId) {
-      if (!allowed('kits')) { status.textContent = 'A Lending manager has turned Edit kits off for student staff.'; return; }
+      if (!allowed('kits')) { status.textContent = 'A Lending manager has turned Edit project bundles off for student staff.'; return; }
       $('tab-kits').click();
       const open = () => { if (kitId === 'new') $('kit-new').click(); else if (kitList.some(x => x.id === kitId)) { kitPick.value = kitId; kitPick.dispatchEvent(new Event('change')); } else return false; $('tool-kits').scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; };
       let tries = 0; const wait = () => { if (!open() && tries++ < 20) setTimeout(wait, 250); }; wait();   // the kit list loads a moment after the page
