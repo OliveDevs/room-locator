@@ -213,4 +213,4 @@
 :root[data-theme=light] .site-footer{background:#e8edf2;color:#4c5d6d;border-top:1px solid var(--line)}
 :root[data-theme=light] .site-footer a{color:#233545}
 /* Cable trial: white photo and category line in both themes. */
-:root .public-site #results a.item-card[href="#i61bb28"] .card-photo{background:#fff!important;border-bottom:4px solid var(--cat)!important;padding:12px!important}
+:root:root .public-site #results a.item-card[href="#i61bb28"] .card-photo{background:#fff!important;border-bottom:4px solid var(--cat)!important;padding:12px!important}
