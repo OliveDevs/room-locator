@@ -279,3 +279,39 @@
 :root[data-theme] body.staff-page .site-header :is(.brand, .brand-home, .header-nav a, .nav-drop-btn, .theme-toggle) { color: #fff; }
 :root[data-theme] body.staff-page .site-header .nav-menu a { color: var(--ink) !important; }
 .nav-drop-btn { white-space: nowrap; }
+
+/* ---------- Colours, Dec 4: CMU red header on every page; light is warm paper, dark is warm charcoal with the navy
+   welcome box. Loaded last so it settles the earlier theme rules. ---------- */
+:root[data-theme=light]{--paper:#faf9f5;--white:#fff;--soft:#f0eee6;--line:#e3e0d6;--ink:#1f1e1d;--muted:#6b6a64;--red:#a6192e;color-scheme:light}
+:root[data-theme=dark]{--paper:#262624;--white:#30302e;--soft:#353532;--line:#45443f;--ink:#f3f1ea;--muted:#aba89f;--red:#ff8a96;color-scheme:dark}
+:root[data-theme] body{background:var(--paper);color:var(--ink)}
+:root[data-theme][data-theme] body:not(.z):not(.z) .site-header{background:#c41230;color:#fff;border-bottom:0}
+:root[data-theme=dark][data-theme] body:not(.z):not(.z) .site-header{background:#a6192e}
+:root[data-theme] body .site-header :is(.brand,.brand-home,.header-nav > a,.nav-drop-btn,.theme-toggle){color:#fff}
+:root[data-theme] body .site-header .header-nav > a[aria-current=page]{border-bottom-color:#fff}
+:root[data-theme] body .site-header .theme-toggle{border-color:rgba(255,255,255,.6)}
+:root[data-theme] body .site-header .nav-menu a{color:var(--ink)!important}
+:root[data-theme] body .site-header :is(.brand-home,.header-nav a,.nav-drop-btn,.theme-toggle):focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* light: no dark boxes, a warm sand welcome panel with CMU red words */
+:root[data-theme=light] .catalog-hero{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+:root[data-theme=light] .catalog-hero :is(.intro,.kind-links a){color:#55534d}
+:root[data-theme=light] .catalog-hero :is(.catalog-location,.hero-back){color:#a6192e}
+:root[data-theme=light] .catalog-search .search-mode button{border-color:#cfcbbf;color:var(--ink)}
+:root[data-theme=light] .catalog-search .search-mode button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:root[data-theme=light] .catalog-search .search-tools #query,:root[data-theme=light] :is(input,select,textarea){background:#fff;border-color:#d3cfc4;color:var(--ink)}
+:root[data-theme=light] .public-site :is(.room-3d-public,.room-map2,.mini-room,.mini-stack){background:#f0eee6}
+:root[data-theme=light] .room-unit-pick[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+:root[data-theme=light] .site-footer{background:var(--soft);color:#55534d;border-top:1px solid var(--line)}
+:root[data-theme=light] .site-footer a{color:#a6192e}
+:root[data-theme=light] .staff-main .tool-tabs{background:var(--soft)}
+:root[data-theme=light] .staff-main .home-status{background:var(--soft)!important}
+:root[data-theme=light] :is(.manual-card,.kit-part){background:var(--soft)}
+
+/* dark: Claude-like charcoal, the welcome box and footer stay navy */
+:root[data-theme=dark] .public-site{--catalog-hero:#1b2733}
+:root[data-theme=dark] .site-footer{background:#1b2733}
+:root[data-theme=dark] .public-site #results a.item-card,:root[data-theme=dark] .public-site .kit-directory a.item-card,:root[data-theme=dark] a.kit-card{background:var(--white)!important}
+:root[data-theme=dark] .catalog-search .search-tools #query{background:#1f1e1d;border-color:#4a4944}
+:root[data-theme=dark] .public-site :is(.guide-stack .guide-section,.room-detail,.pdp-card,.pdp-alts){background:var(--white)!important}
+:root[data-theme=dark] .public-site :is(.room-3d-public,.room-map2,.mini-room,.mini-stack){background:#1f1e1d}
