@@ -599,7 +599,20 @@ const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3"
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p><p>Think Lending should have it? <a href="'+wishMail(q.trim())+'">Suggest it to Lending</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
 function renderCards(rows, offset = 0){const target=document.getElementById('results');if(!target)return;const cards=rows.length?rows.map(k=>'<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>').join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
-const homeSearch = { query: '', category: '', mode: 'name' };
+const homeSearch = { query: '', category: '', mode: 'name', all: false };
+// A row per category for the home page: its name, then one thing from each of its five biggest kinds
+const CAT_SKIP={'Photo & Video':"10-18mm Ultra Wide-Angle Contemporary Lens (Sony E-mount)"};
+function categoryCards(){
+  const cats=[...new Set(K.map(k=>k.c))].sort();
+  return cats.map(c=>{
+    const items=K.filter(k=>k.c===c),n=t=>items.filter(k=>k.t===t).length,types=[...new Set(items.map(k=>k.t))].sort((a,b)=>(/^(other|accessories)$/i.test(a)-/^(other|accessories)$/i.test(b))||n(b)-n(a));
+    const first=[];
+    for(const t of types){const k=items.find(x=>x.t===t&&photoFor(x)&&x.n!==CAT_SKIP[c]);if(k)first.push(k);if(first.length===5)break}
+    for(const k of items){if(first.length>=5)break;if(!first.includes(k)&&photoFor(k)&&k.n!==CAT_SKIP[c])first.push(k)}
+    return '<section class="cat-row" style="'+catStyle(c)+'"><a class="cat-name" href="#t'+encodeURIComponent(c)+'"><strong>'+esc(categoryName(c))+'</strong><span>See all '+items.length+'</span></a>'
+      +'<div class="cat-items">'+first.map(k=>'<a class="cat-item" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy">':thumbHtml(k))+'</span><b>'+esc(k.n)+'</b></a>').join('')+'</div></section>';
+  }).join('');
+}
 function listing(category='',type=''){
   const isHome = !category && !type;
   if (isHome) category = homeSearch.category;
@@ -816,6 +829,13 @@ function listing(category='',type=''){
       rows=pool.map(k=>[k,scoreOf(k)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
       if(!rows.length){rows=pool.filter(k=>{const hay=nameHay(k);return words.every(w=>hay.includes(w)||near(w,hay))});if(rows.length)said='Nothing spelled exactly like that. '+rows.length+(rows.length===1?' close match':' close matches')}
       if(!rows.length){const ks=[...new Set(keysOf(words))],need=ks.length<=2?ks.length:Math.ceil(ks.length/2);rows=byUse(pool,words).filter(k=>{const t=wordsOf(k);return ks.filter(w=>has(t,w)||alsoOf(w).some(a=>has(t,a))).length>=need});if(rows.length)said='No item has that name. '+rows.length+(rows.length===1?' thing is':' things are')+' good for it'}
+    }
+    // the home page opens on the categories; a search, a category or "Show every item" brings the list
+    if(isHome&&!q.value.trim()&&!c.value&&!homeSearch.all){
+      matches=[];document.getElementById('results').innerHTML=categoryCards();more.hidden=true;clear.hidden=true;
+      document.getElementById('count').innerHTML=K.length+' things in '+categories.length+' categories. <button type="button" class="link-button" id="show-all">Show every item</button>';
+      document.getElementById('show-all').addEventListener('click',()=>{homeSearch.all=true;draw()});
+      document.getElementById('kit-hits').innerHTML='';return;
     }
     matches = rows; drawPage(true);
     clear.hidden = !q.value;
