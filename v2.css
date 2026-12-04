@@ -214,3 +214,41 @@
 :root[data-theme=light] .site-footer a{color:#233545}
 /* Cable trial: white photo and category line in both themes. */
 :root:root .public-site #results a.item-card[href="#i61bb28"] .card-photo{background:#fff!important;border-bottom:4px solid var(--cat)!important;padding:12px!important}
+
+/* Item page, top: the photo and what it is sit together on one soft panel */
+.pdp-top { padding: 22px; border-radius: 20px; background: var(--soft); align-items: center; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); }
+.public-site .pdp-top > .item-photo img { padding: 14px; }
+.pdp-about { padding-right: 12px; }
+.pdp-about .intro { font-size: 20px; }
+.pdp-about .good-for strong { color: var(--ink); }
+@media (max-width: 640px) { .pdp-top { padding: 16px; grid-template-columns: minmax(0, 1fr); } .pdp-top > .item-photo { margin: 0 auto; } }
+
+/* How to use it: each part looks like what it is */
+.pdp-guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.pdp-guides > .guide-section { margin: 0 !important; padding: 22px 24px !important; border-radius: 18px; background: var(--soft) !important; }
+.pdp-guides > .guide-section h2 { font: 750 18px/1.3 var(--display) !important; margin: 0 0 12px !important; }
+.pdp-guides > .pdp-g-what, .pdp-guides > .pdp-g-know, .pdp-guides > .pdp-g-more { grid-column: 1 / -1; }
+.pdp-g-what { background: none !important; padding: 0 0 4px !important; }
+.pdp-g-what p { font-size: 17px; margin: 0; }
+.pdp-g-what .howto-note { margin-top: 12px; padding: 12px 16px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--cat) 14%, var(--paper)); font-size: 15px; }
+.pdp-g-parts .parts div { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pdp-g-parts .parts div:first-child { border-top: 0; padding-top: 0; }
+.pdp-g-parts .parts dd { color: var(--muted); font-size: 15px; }
+.pdp-g-parts ul { margin: 0; padding-left: 18px; }
+.pdp-g-steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pdp-g-steps ol li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.pdp-g-steps ol li::before { content: counter(step); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--cat); color: var(--cat-ink, #000); font: 750 14px var(--body); }
+.pdp-g-know { background: color-mix(in srgb, #fdb515 16%, var(--paper)) !important; }
+.pdp-g-know ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+@media (max-width: 760px) { .pdp-guides { grid-template-columns: minmax(0, 1fr); } }
+
+/* The console code opens big */
+.kit-qr[role="button"] { cursor: zoom-in; }
+.kit-qr[role="button"]:focus-visible { outline: 3px solid var(--cat); outline-offset: 3px; }
+.qr-big { border: 0; border-radius: 22px; padding: 26px; background: #fff; color: #000; text-align: center; max-width: 92vw; }
+.qr-big::backdrop { background: rgba(0, 0, 0, .72); }
+.qr-big-code svg { display: block; width: min(78vmin, 520px); height: auto; margin: 0 auto; }
+.qr-big p { margin: 14px 0 12px; font: 650 16px var(--body); }
+.qr-big-close { border: 0; border-radius: 10px; padding: 10px 22px; background: #000; color: #fff; font: 650 15px var(--body); cursor: pointer; }
+.pdp-guides > .guide-section.pdp-g-what { background: none !important; padding: 0 0 4px !important; }
+.pdp-guides > .guide-section.pdp-g-know { background: color-mix(in srgb, #fdb515 16%, var(--paper)) !important; }

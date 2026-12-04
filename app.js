@@ -541,7 +541,10 @@ function arrangeItem(fromConsole){
     if(!go||!d3)b3.disabled=true;
     startView=()=>show(pref||(matchMedia('(min-width: 1000px)').matches&&!matchMedia('(prefers-reduced-data: reduce)').matches?'3d':'flat'));   // once the page is in place
   }
-  if(guides){const h=el('h2','pdp-section-title','How to use it');main.appendChild(h);[...guides.children].forEach(c=>main.appendChild(c))}
+  if(guides){const h=el('h2','pdp-section-title','How to use it');main.appendChild(h);
+    const grid=el('div','pdp-guides');[...guides.children].forEach(c=>{const t=(c.querySelector('h2')||{}).textContent||'';
+      c.classList.add('pdp-g-'+(/good to know|useful tips/i.test(t)?'know':/how to use|first steps/i.test(t)?'steps':/parts|before you start/i.test(t)?'parts':/what it is/i.test(t)?'what':'more'));grid.appendChild(c)});
+    main.appendChild(grid)}
   if(remindSec&&!fromConsole)main.appendChild(remindSec);
   // the rest, small, at the bottom: what goes with it, its kit, a problem to report, and the rules page
   const more=el('div','pdp-more');
@@ -902,9 +905,14 @@ function loadQR(){
 }
 // An item page's code for the console: the same RL:KIT: code a kit uses, with just this item in it. The console shows it
 // on its list screen and lights its shelf. It changes nothing, so it needs no PIN, and it works on the console as it is (5.14+).
+// Any console code on the site opens big when clicked, so a phone or laptop held up to the scanner reads it easily
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.kit-qr');if(!q||!q.querySelector('svg'))return;
+  let d=document.getElementById('qr-big');if(!d){d=document.createElement('dialog');d.id='qr-big';d.className='qr-big';document.body.appendChild(d);d.addEventListener('click',ev=>{if(ev.target===d||ev.target.closest('.qr-big-close'))d.close()})}
+  d.innerHTML='<div class="qr-big-code">'+q.innerHTML+'</div><p>Hold this up to the scanner on the console.</p><button type="button" class="qr-big-close">Close</button>';d.showModal()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('kit-qr')){e.preventDefault();e.target.click()}});
 function showItemCode(k){
   const box=document.getElementById('item-code');if(!box)return;
-  loadQR().then(()=>{const q=qrcode(0,'M');q.addData('RL:KIT:'+k.h);q.make();box.querySelector('.kit-qr').innerHTML=q.createSvgTag({cellSize:5,margin:4,scalable:true})}).catch(()=>box.remove());
+  loadQR().then(()=>{const q=qrcode(0,'M');q.addData('RL:KIT:'+k.h);q.make();const qr=box.querySelector('.kit-qr');qr.innerHTML=q.createSvgTag({cellSize:5,margin:4,scalable:true});qr.tabIndex=0;qr.setAttribute('role','button');qr.setAttribute('aria-label','Show the code bigger');qr.title='Click to make it bigger'}).catch(()=>box.remove());
 }
 function showKitCode(kit,box){
   const draw=()=>{const q=qrcode(0,'M');q.addData(kitCodeText(kit));q.make();box.innerHTML='<div class="kit-qr">'+q.createSvgTag({cellSize:5,margin:4,scalable:true})+'</div><p>Hold this up to the scanner on the console in Lending. The shelf of every piece lights up, each in its own colour.</p><p class="note">It lights the first choice in each row, up to 8 pieces, and changes nothing. The console needs version 5.14 or newer.</p>'};
