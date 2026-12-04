@@ -3397,6 +3397,36 @@
       "h": 250,
       "page": "https://resources.ideate.cmu.edu/lending-images/GoProHero.png",
       "source": "image-library"
+    },
+    "Cricut Explore": {
+      "url": "https://cmu.primo.exlibrisgroup.com/view/delivery/thumbnail/01CMU_INST/991020527304304436?ignoreDefault=true",
+      "page": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991020527304304436&vid=01CMU_INST:01CMU",
+      "w": 200,
+      "h": 86
+    },
+    "DJI RSC 2 Gimbal": {
+      "url": "https://cmu.primo.exlibrisgroup.com/view/delivery/thumbnail/01CMU_INST/991020226944704436?ignoreDefault=true",
+      "page": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991020226944704436&vid=01CMU_INST:01CMU",
+      "w": 200,
+      "h": 200
+    },
+    "MIDI Cable": {
+      "url": "https://cmu.primo.exlibrisgroup.com/view/delivery/thumbnail/01CMU_INST/991020226786604436?ignoreDefault=true",
+      "page": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991020226786604436&vid=01CMU_INST:01CMU",
+      "w": 200,
+      "h": 167
+    },
+    "Slip Joint Pliers": {
+      "url": "https://cmu.primo.exlibrisgroup.com/view/delivery/thumbnail/01CMU_INST/991020466989904436?ignoreDefault=true",
+      "page": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991020466989904436&vid=01CMU_INST:01CMU",
+      "w": 68,
+      "h": 199
+    },
+    "OP-1 Field Synthesizer": {
+      "url": "https://images.prismic.io/teenageengineering/abfc9453-253b-413f-ae6a-3ac2b2ef20cd_basset_store_front.png?auto=compress&w=4096&h=1%20https://resources.ideate.cmu.edu/lending-images/te-op1-field_copy.jpeg",
+      "page": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991020226782404436&vid=01CMU_INST:01CMU",
+      "w": 4096,
+      "h": 4096
     }
   },
   "references": {
@@ -3440,5 +3470,44 @@
       "url": "https://www.dpamicrophones.com/accessories/adapters/",
       "kind": "example"
     }
+  },
+  "records": {
+    "10-18mm Ultra Wide-Angle Contemporary Lens (Sony E-mount)": "991020498438404436",
+    "128GB SD Card": "991020226776104436",
+    "Adjustable Wrench": "991020466990104436",
+    "AKAI MPKmini Keyboard III": "991020226775304436",
+    "Beyerdynamic M-58 Omnidirectional Microphone": "991007775259704436",
+    "Camera Bracket": "991020232856304436",
+    "Cricut Explore": "991020527304304436",
+    "Diagonal Cutting Pliers": "991020466989604436",
+    "Digital Caliper (0-150mm)": "991020442838504436",
+    "DJI RSC 2 Gimbal": "991020226944704436",
+    "HDMI Splitter": "991020226936604436",
+    "Hemmer Foot": "991020226935704436",
+    "Ironing Board": "991020226791904436",
+    "Linesman Pliers": "991020466989804436",
+    "Magnetic Level and Ruler": "991020443438104436",
+    "Manfrotto 190X Tripod": "991020226787504436",
+    "Measuring Tape - 16'": "991020443438804436",
+    "Microphone Pop Filter": "991020226786704436",
+    "MIDI Cable": "991020226786604436",
+    "Needle Nose Pliers": "991020466989704436",
+    "OP-1 Field Synthesizer": "991020226782404436",
+    "Rotary Tool Accessory": "991020226780604436",
+    "Shure SM-58 Cardioid Dynamic Microphone": "991007775459704436",
+    "Slip Joint Pliers": "991020466989904436",
+    "Sound Blanket": "991020226779404436",
+    "Steam Iron - Travel": "991020226779104436",
+    "Sustain Pedal": "991020226778804436",
+    "USB Hub": "991020226943804436",
+    "USB Power Supply": "991020226943204436",
+    "USB Speakers": "991020226943004436",
+    "Water Pump Pliers": "991020466990004436",
+    "8 x Rechargeable AA Batteries": "991020457685104436",
+    "Bench Power Supply": "991020226788304436",
+    "Ethernet Cable": "991020589428204436",
+    "PA Speaker Stand": "991020431151404436",
+    "Rotary Sanding Drum": "991020501738804436",
+    "USB-C to Ethernet": "991020442838604436"
   }
 }
