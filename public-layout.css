@@ -224,3 +224,8 @@
 .public-site #results a.item-card[href="#i61bb28"] {
   border: 1px solid var(--line) !important;
 }
+
+
+/* Single-card image-panel trial. */
+.public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #eeeae4 !important; border-bottom: 4px solid #009b98 !important; padding: 12px !important; box-sizing: border-box; }
+:root:not([data-theme=light]) .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #c9c8c3 !important; }
