@@ -27,12 +27,12 @@
       "s": 6,
       "r": [
         [
-          "Behringer's own S16 walkthrough (video)",
-          "https://www.youtube.com/watch?v=eM4UzmvifzE"
+          "Behringer S16 quick-start guide (PDF)",
+          "https://www.bhphotovideo.com/lit_files/1183808.pdf"
         ],
         [
-          "Setting up an S16 with an X32 (video)",
-          "https://www.youtube.com/watch?v=RKfG6SKQttI"
+          "Behringer’s S16 walkthrough (video)",
+          "https://www.youtube.com/watch?v=eM4UzmvifzE"
         ]
       ]
     },
@@ -679,10 +679,6 @@
       "d": "",
       "h": "94a990",
       "r": [
-        [
-          "MOTU M2 getting started",
-          "https://motu.com/en-us/products/m-series/m2/getting-started/"
-        ],
         [
           "MOTU M-series user guide (PDF)",
           "https://cdn-data.motu.com/manuals/usb-c-audio/M_Series_User_Guide.pdf"
@@ -2636,7 +2632,7 @@
       "r": [
         [
           "iPad User Guide (Apple)",
-          "https://support.apple.com/en-sa/guide/ipad/ipadf3dbb83f/ios"
+          "https://support.apple.com/guide/ipad/welcome/ipados"
         ]
       ]
     },
@@ -2655,7 +2651,7 @@
       "r": [
         [
           "iPad User Guide (Apple)",
-          "https://support.apple.com/en-sa/guide/ipad/ipadf3dbb83f/ios"
+          "https://support.apple.com/guide/ipad/welcome/ipados"
         ]
       ]
     },
@@ -2774,8 +2770,8 @@
       "h": "9b8566",
       "r": [
         [
-          "Logitech C920s setup guide (PDF)",
-          "https://www.logitech.com/assets/65985/2/c920s-web-qsg.pdf"
+          "Logitech C920s setup and support",
+          "https://support.logi.com/hc/en-001/articles/360024152634-Getting-started-C920s-HD-Pro-Webcam"
         ]
       ],
       "u": "CMP",
@@ -3150,7 +3146,7 @@
       "r": [
         [
           "AAXA M6 user guide (PDF)",
-          "https://cdn.ecuad.ca/assets/media-resources-pdf/mr_manual_aaxaM6.pdf"
+          "https://www.aaxatech.com/pdf/M6Manual.pdf"
         ]
       ],
       "u": "LP",
@@ -3322,7 +3318,7 @@
       "r": [
         [
           "Panasonic PT-RZ470 operating instructions (PDF)",
-          "https://pna-b2b-storage-mkt.s3.amazonaws.com/production/9779_PT-RZ470RW430_-_.pdf"
+          "https://www.projectorcentral.com/pdf/projector_manual_7031.pdf"
         ]
       ],
       "u": "LP",
@@ -3592,8 +3588,8 @@
       "s": 5,
       "r": [
         [
-          "Manfrotto 244N variable friction arm (Manfrotto)",
-          "https://www.manfrotto.com/be-en/photo-variable-friction-arm-italian-craftsmanship-244n/"
+          "Manfrotto 244 Magic Arm specifications",
+          "https://www.manfrotto.com/global-en/photo-variable-friction-arm-with-bracket-244/"
         ]
       ]
     },
@@ -3611,8 +3607,8 @@
       "s": 5,
       "r": [
         [
-          "Manfrotto 244N variable friction arm (Manfrotto)",
-          "https://www.manfrotto.com/be-en/photo-variable-friction-arm-italian-craftsmanship-244n/"
+          "Manfrotto 244RC quick-release arm specifications (B&H)",
+          "https://www.bhphotovideo.com/c/product/554345-REG/Manfrotto_244RC_244RC_Variable_Friction_Magic.html/specs"
         ]
       ]
     },
@@ -3807,8 +3803,8 @@
       "h": "bc4e7d",
       "r": [
         [
-          "Panasonic HC-VX981 owner's manual (PDF)",
-          "https://help.na.panasonic.com/wp-content/uploads/2023/02/HCVX981_WXF991_SQW0527_ENG.pdf"
+          "Panasonic HC-VX981 operating instructions (PDF)",
+          "https://help.na.panasonic.com/wp-content/uploads/2023/02/HCVX981_WXF991_SQT1152_ENG.pdf"
         ]
       ],
       "u": "PV",
@@ -4029,8 +4025,8 @@
       "h": "2b2d7e",
       "r": [
         [
-          "DJI RSC 2 user manual (PDF)",
-          "https://dl.djicdn.com/downloads/DJI_RSC_2/DJI_RSC_2_User_Manual_v1.0_en.pdf"
+          "DJI RSC 2 manuals and downloads",
+          "https://www.dji.com/downloads/products/rsc-2"
         ]
       ],
       "u": "PV",
@@ -4120,8 +4116,8 @@
       "s": 4,
       "r": [
         [
-          "Rokinon lens manuals, by model (ManualsLib)",
-          "https://www.manualslib.com/brand/rokinon/lenses.html"
+          "Samyang lens manuals — check for AF or manual focus on the lens",
+          "https://global.samyanglens.com/pages/manuals"
         ]
       ]
     },
@@ -4152,7 +4148,11 @@
       "s": 4,
       "r": [
         [
-          "Canon EF 24-105mm f/4L IS II USM support and manual (Canon USA). Check that your lens says II",
+          "Original EF 24–105mm f/4L IS USM manuals",
+          "https://www.usa.canon.com/support/p/ef-24-105mm-f-4l-is-usm"
+        ],
+        [
+          "EF 24–105mm f/4L IS II USM manuals (if the lens says II)",
           "https://www.usa.canon.com/support/p/ef-24-105mm-f-4l-is-ii-usm"
         ]
       ]
@@ -4214,8 +4214,8 @@
       "h": "a994f7",
       "r": [
         [
-          "Canon RF50mm F1.8 STM instruction manual",
-          "https://www.usa.canon.com/support/p/rf50mm-f1-8-stm"
+          "Canon RF50mm F1.8 STM instruction manual (PDF)",
+          "https://gdlp01.c-wss.com/gds/2/0300040302/01/rf50f18stm-im-en.pdf"
         ]
       ],
       "u": "PV",
@@ -4235,8 +4235,8 @@
       "s": 4,
       "r": [
         [
-          "Sony FE 50mm F1.8 (SEL50F18F) manuals (Sony)",
-          "https://www.sony.com.au/electronics/support/lenses-e-mount-lenses/sel50f18f/downloads"
+          "Sony FE 50mm F1.8 (SEL50F18F) manuals",
+          "https://www.sony.com/electronics/support/product/SEL50F18F/manuals"
         ]
       ]
     },
@@ -4293,8 +4293,8 @@
       "s": 4,
       "r": [
         [
-          "Rokinon lens manuals, by model (ManualsLib)",
-          "https://www.manualslib.com/brand/rokinon/lenses.html"
+          "Rokinon 100mm F2.8 Macro product information",
+          "https://buyrokinon.com/products/100mm-f2-8-full-frame-macro"
         ]
       ]
     },
@@ -4312,8 +4312,8 @@
       "s": 4,
       "r": [
         [
-          "Rokinon lens manuals, by model (ManualsLib)",
-          "https://www.manualslib.com/brand/rokinon/lenses.html"
+          "Rokinon AF 18mm F2.8 Sony E product information",
+          "https://buyrokinon.com/products/18mm-f2-8-af-compact-full-frame-sony-e"
         ]
       ]
     },
@@ -4588,8 +4588,8 @@
       "s": 1,
       "r": [
         [
-          "Manfrotto 190X series instructions (PDF)",
-          "https://www.manfrotto.com/media/downloadable/manual/instruction-190XPROL.pdf"
+          "Manfrotto 190X (MT190X3) specifications and downloads",
+          "https://www.manfrotto.com/global-en/camera-video-supports/190x-aluminium-3-section-camera-tripod-mt190x3/"
         ]
       ]
     },
@@ -4964,8 +4964,8 @@
       "h": "48aa81",
       "r": [
         [
-          "DeWalt DCF787 product page and manual",
-          "https://www.dewalt.com/product/dcf787c2/20v-max-brushless-cordless-compact-14-in-impact-driver-kit"
+          "DeWalt DCF787 instruction manual (PDF)",
+          "https://www.dewalt.com/GLOBALBOM/QU/DCF787C2/1/Instruction_Manual/EN/NA384126_DCF787_T1_NA.pdf"
         ]
       ],
       "u": "SHOP",
@@ -4983,8 +4983,8 @@
       "h": "7023aa",
       "r": [
         [
-          "DeWalt DCF885 product page and manual",
-          "https://www.dewalt.com/product/dcf885b/20v-max-14-in-impact-driver-tool-only"
+          "DeWalt DCF885 product support and manual",
+          "https://www.dewalt.com/en-us/product/dcf885b/20v-max-cordless-14-impact-driver-tool-only"
         ]
       ],
       "u": "SHOP",
@@ -5322,8 +5322,8 @@
       "h": "a79516",
       "r": [
         [
-          "Cricut Explore Air 2: getting started",
-          "https://help.cricut.com/hc/en-us/articles/360009503393"
+          "Cricut manuals — choose your Explore model",
+          "https://help.cricut.com/hc/en-us/articles/360055603134-Cricut-User-Manuals"
         ]
       ],
       "u": "ST2",
@@ -5683,8 +5683,8 @@
       "h": "5439f7",
       "r": [
         [
-          "Singer manuals, by model number",
-          "https://singer.com/manuals"
+          "SINGER manuals — search the Heavy Duty model number",
+          "https://manual.singer.com/manuals"
         ]
       ],
       "u": "ST1",
@@ -5755,8 +5755,8 @@
       "s": 2,
       "r": [
         [
-          "Get started with Intel RealSense depth cameras (Intel)",
-          "https://www.intelrealsense.com/get-started-depth-camera"
+          "RealSense depth camera setup",
+          "https://www.realsenseai.com/get-started-depth-camera/"
         ]
       ]
     },
@@ -5831,8 +5831,8 @@
       "s": 2,
       "r": [
         [
-          "How to connect an Xbox wireless controller to a PC (How-To Geek)",
-          "https://www.howtogeek.com/729937/how-to-connect-an-xbox-wireless-controller-to-a-pc"
+          "Microsoft guide to connecting an Xbox controller to Windows",
+          "https://www.microsoft.com/en-us/windows/tips/controller"
         ]
       ]
     },
@@ -5850,8 +5850,8 @@
       "s": 2,
       "r": [
         [
-          "How to connect an Xbox wireless controller to a PC (How-To Geek)",
-          "https://www.howtogeek.com/729937/how-to-connect-an-xbox-wireless-controller-to-a-pc"
+          "Microsoft guide to connecting an Xbox controller to Windows",
+          "https://www.microsoft.com/en-us/windows/tips/controller"
         ]
       ]
     },
