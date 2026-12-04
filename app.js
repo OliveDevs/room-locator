@@ -365,6 +365,21 @@ function whereHtml(k,live){
   return '<div class="where-map"><p><strong>'+esc(unit.name)+', shelf '+shelf+'</strong> lit up on the room map. Shelf 1 is the lowest.</p><div class="where-row">'+miniRoomHtml([{u:unit.code}],c)+shelfStackHtml(unit,shelf,c)+'</div><button type="button" class="where-3d-go" data-u="'+esc(unit.code)+'" data-s="'+shelf+'" data-c="'+esc(c)+'">See the shelf in 3D</button><div class="where-3d room3d" hidden></div></div>';
 }
 // The same 3D room the staff page uses, loaded only when someone asks for it (it is a big download for a phone)
+// ---------- Smart project search: a small language model (all-MiniLM-L6-v2, about 23 MB, free) runs in the visitor's
+// own browser. meaning.json holds every item and kit already turned into numbers by the same model; the query is turned
+// into numbers the same way and the closest items win. Loads only when someone uses "By project or use".
+const Meaning=(()=>{let st='idle',fe=null,H=[],V=[],KI=[],KV=[],p=null;const cache=new Map();
+  const unpack=([b,s])=>{const bin=atob(b),out=new Float32Array(bin.length);for(let i=0;i<bin.length;i++){let v=bin.charCodeAt(i);if(v>127)v-=256;out[i]=v*s}return out};
+  function load(){if(p)return p;st='loading';p=(async()=>{
+      const [T,m]=await Promise.all([import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js'),fetch('meaning.json?v=1').then(r=>{if(!r.ok)throw Error('meaning.json');return r.json()})]);
+      T.env.allowLocalModels=false;
+      fe=await T.pipeline('feature-extraction',m.model,{dtype:m.dtype});
+      H=Object.keys(m.items);V=H.map(h=>unpack(m.items[h]));KI=Object.keys(m.kits);KV=KI.map(id=>unpack(m.kits[id]));st='ready'})()
+    .catch(e=>{st='failed';console.warn('Smart search unavailable',e)});return p}
+  async function embed(t){if(cache.has(t))return cache.get(t);const e=(await fe(t,{pooling:'mean',normalize:true})).data;
+    const dot=v=>{let s=0;for(let i=0;i<v.length;i++)s+=v[i]*e[i];return s};
+    const r={items:new Map(H.map((h,i)=>[h,dot(V[i])])),kits:KI.map((id,i)=>[id,dot(KV[i])]).sort((a,b)=>b[1]-a[1])};cache.set(t,r);return r}
+  return {load,embed,cached:t=>cache.get(t),get state(){return st}}})();
 const loadScript=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{t.remove();no(Error(src))};document.head.appendChild(t)});
 let room3dPromise;
 function load3d(){
@@ -520,7 +535,7 @@ function listing(category='',type=''){
   const PROJECTS=[
     {kit:'interview',t:{interview:2,podcast:3,voiceover:3,'voice over':3,narrat:2,audiobook:3,record:1,talk:1,voice:1},
       pick:['Audio|Field Recorders','~Lavalier','~Shotgun','Audio|Microphones','Audio|Interfaces','Audio|Headphones','Audio|Stands','Audio|Sound Blankets','~XLR Cable']},
-    {kit:'video',t:{film:2,video:2,movie:2,documentar:2,youtube:2,vlog:2,camcorder:2,shoot:1,scene:1,cinema:2},
+    {kit:'video',t:{film:2,video:2,movie:2,documentar:2,youtube:2,'music video':4,vlog:2,camcorder:2,shoot:1,scene:1,cinema:2},
       pick:['Photo & Video|Camcorders','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','~VideoMic|Shotgun|Wireless PRO|Lavalier','~Boompole','Photo & Video|Tripods','Photo & Video|Gimbals','Lighting|Lights','Lighting|Light Sticks','Cables & More|SD Cards']},
     {kit:'phone',t:{phone:2,tiktok:3,reel:2,selfie:3,iphone:2,vlog:1},
       pick:['~Phone Gimbal|Phone Tripod Mount|GorillaPod 1K|Compact Action Tripod','~Ring Light','~Wireless PRO|Lavalier','Lighting|Light Sticks']},
@@ -530,14 +545,14 @@ function listing(category='',type=''){
     {kit:'stopmotion',t:{'stop motion':4,stopmotion:4,claymation:4,animat:2,dragonframe:4},
       pick:['~DragonFrame','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','Photo & Video|Tripods','Lighting|Lights','Lighting|Light Sticks']},
     {t:{'green screen':4,greenscreen:4,backdrop:3,background:1,chroma:3},pick:['~Backdrop','Lighting|Lights','Lighting|Stands','~Reflector','Lighting|Light Sticks']},
-    {kit:'present',t:{present:2,slide:2,powerpoint:3,keynote:3,lecture:2,'movie night':4,screening:3,projector:3,pitch:2,talk:1,'give a talk':3},
+    {kit:'present',t:{present:2,slide:2,powerpoint:3,keynote:3,lecture:2,'movie night':4,screening:3,projector:3,pitch:2,talk:1,'give a talk':3,workshop:2,teach:2,class:1},
       pick:['Lighting|Projectors','Lighting|Projector Screens','Cables & More|HDMI Cables','~USB C to HDMI|Mini-DisplayPort to HDMI|DisplayPort to HDMI|Dongle','Cables & More|HDMI Adapters','Cables & More|Laser Pointers','~PartyBox|Bose|Computer Speaker','Cables & More|Extension Cords']},
     {kit:'projection',t:{'projection mapping':4,'project onto':4,projection:2,mapping:2,installation:2},
       pick:['Lighting|Projectors','Lighting|Projector Screens','Cables & More|HDMI Cables','Cables & More|HDMI Adapters','~USB C to HDMI|Mini-DisplayPort to HDMI|Dongle','Computing|Laptops']},
     {kit:'event',t:{event:2,party:2,concert:2,announce:2,'open mic':4,perform:2,gig:2,pa:3,speech:2,loud:2,outdoor:1,dj:3,dance:1},
       pick:['~Bose|PartyBox|BX8','Audio|Mixers','~SM58|Handheld|CAD 22|Beyerdynamic|Studio Wireless|Dual-Channel Wireless','Audio|Stands','~PA Speaker Stand','~XLR Cable','Cables & More|Power Strips','Cables & More|Extension Cords']},
     {t:{dj:4,turntabl:3,'beat match':4},pick:['Audio|MIDI Controllers','Audio|Mixers','Audio|Headphones','~Bose|PartyBox|BX8','Cables & More|Audio Cables']},
-    {kit:'music',t:{music:2,song:2,beat:2,produc:2,'record music':4,sing:2,vocal:2,rap:2,album:2,mix:1,ableton:3},
+    {kit:'music',t:{music:2,song:2,beat:2,'music produc':4,'=producing':2,'=producer':2,'record music':4,sing:2,vocal:2,rap:2,album:2,mix:1,ableton:3},
       pick:['Audio|Interfaces','Audio|MIDI Controllers','Audio|Instruments','Audio|Microphones','Audio|Headphones','~JBL|Fostex','Cables & More|MIDI Cables','~Desktop Microphone Stand|Mic Stand']},
     {kit:'synth',t:{synth:3,midi:3,keyboard:1,electronic:2,drum:2,'drum pad':3},pick:['Audio|MIDI Controllers','Audio|Instruments','Audio|Interfaces','Cables & More|MIDI Cables','Audio|Headphones']},
     {kit:'band',t:{band:3,guitar:3,cello:3,instrument:2,ensemble:3,'live music':4,rehears:2},
@@ -548,9 +563,10 @@ function listing(category='',type=''){
       pick:['Virtual Reality|VR Headsets','Virtual Reality|Other','Virtual Reality|VR Accessories','Computing|Laptops','~Augmented Reality']},
     {t:{'3d scan':4,scan:2,depth:3,'motion capture':4,mocap:4,'hand tracking':4,track:1,kinect:3,gesture:3,'body tracking':4,capture:1,motion:1},
       pick:['~RealSense','~Kinect','~Leap','~Vive Tracker','Computing|Laptops']},
-    {kit:'action',t:{'360':4,gopro:3,action:2,sport:2,bike:2,helmet:2,skate:2,underwater:2,pov:3},pick:['Photo & Video|360 Cameras','~GoPro','~Feiyu','~Compact Action Tripod','~GorillaPod']},
+    {kit:'action',t:{'360':4,gopro:3,action:2,sport:2,helmet:2,'bike ride':3,biking:2,skate:2,underwater:2,pov:3},pick:['Photo & Video|360 Cameras','~GoPro','~Feiyu','~Compact Action Tripod','~GorillaPod']},
     {kit:'colour-light',t:{dmx:4,'stage light':4,mood:2,ambient:2,'light up':2,rgb:3,colour:1,color:1,gel:2,glow:2,theat:2,lighting:2},
       pick:['Lighting|DMX Lighting Control','Lighting|Light Sticks','Lighting|Lights','~Lighting Gel','Lighting|Stands']},
+    {t:{'=light':2,dark:2,bright:2,lamp:3,illuminat:3,'=lights':2},pick:['Lighting|Lights','Lighting|Light Sticks','Lighting|Stands','~Lighting Gel','~Reflector']},
     {kit:'sew',t:{sew:3,costume:3,cloth:2,hem:3,alter:2,dress:2,quilt:3,embroider:3,fabric:2,stitch:3,zipper:3,button:1,tailor:3,cosplay:3},
       pick:['Soft Tech|Sewing Machines','Soft Tech|Sewing Accessories','Soft Tech|Irons','Soft Tech|Steamers','~SteamWave']},
     {kit:'press',t:{iron:3,wrinkl:3,crease:3,steam:3,press:2},pick:['Soft Tech|Irons','Soft Tech|Steamers','~SteamWave']},
@@ -562,6 +578,12 @@ function listing(category='',type=''){
     {t:{robot:3,arduino:3,circuit:3,electronic:2,solder:3,'=wire':2,'=wiring':2,'heat shrink':4,breadboard:3,sensor:2,motor:2,battery:1,led:1,raspberry:3},
       pick:['~Bench Power Supply','~Needle Nose|Diagonal Cutting|Linesman','Shop & Tools|Heat Guns','Shop & Tools|Digital Calipers','~USB A to USB B','~Rechargeable AA','Shop & Tools|Glue Guns'],
       note:'No soldering irons are in Lending’s list; these help around an electronics build.'},
+    {t:{bird:3,wildlife:3,'far away':3,faraway:3,telephoto:4,moon:2,stadium:2,'zoom lens':4,distant:2},
+      pick:['~100mm-400mm|75mm-300mm','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','Photo & Video|Tripods','Cables & More|SD Cards']},
+    {t:{jewel:3,macro:4,'close up':3,closeup:3,'close-up':3,etsy:3,product:2,tiny:2,small:1,insect:3,detail:2},
+      pick:['~Macro|Micro-NIKKOR|Laowa','~Ring Light','Lighting|Light Sticks','Lighting|Lights','~Magic Arm|Clamp','Photo & Video|Tripods','Photo & Video|Mirrorless Cameras','Photo & Video|DSLR Cameras','~Reflector']},
+    {t:{fix:2,repair:3,bike:3,bicycle:3,tighten:2,loose:2,broken:1,'take apart':3},
+      pick:['Shop & Tools|Socket Sets','~Adjustable Wrench','Shop & Tools|Screwdrivers','Shop & Tools|Hand Tools','Shop & Tools|Drills']},
     {t:{measur:3,length:2,width:2,size:2,dimension:3,caliper:3,distanc:2},pick:['Shop & Tools|Digital Calipers','Shop & Tools|Measuring Tapes','Shop & Tools|Levels']},
     {t:{edit:3,editing:3,premiere:3,'final cut':4,photoshop:3,render:2,draw:2,illustrat:3,'digital art':4,design:1,laptop:2,computer:2},
       pick:['Computing|Laptops','Computing|Monitors','Computing|Tablets','~iPad Pro|iPad Mini','Cables & More|SD Card Readers','~^Keyboard USB|^MOUSE','Audio|Headphones']},
@@ -583,6 +605,14 @@ function listing(category='',type=''){
       const m=pick.startsWith('~')?(re=>pool.filter(k=>re.test(k.n)))(new RegExp(pick.slice(1),'i')):(([c,t])=>pool.filter(k=>k.c===c&&k.t===t))(pick.split('|'));
       for(const k of m)if(!seen.has(k)){seen.add(k);out.push(k)}}
     return out};
+  // the model's closeness (0 to 1) decides; the project list above still lifts its picks, and a word that appears in an
+  // item's name or uses nudges it up. Below 0.27 nothing is really close, so the word match stands.
+  const blendSmart=(pool,projects,base,sem)=>{const sim=k=>sem.items.get(k.h)??0,all=pool.map(k=>[k,sim(k)]),best=Math.max(0,...all.map(x=>x[1]));
+    if(projects.length){const picks=pickItems(pool,projects),n=picks.length||1,rank=new Map(picks.map((k,i)=>[k,i]));
+      return all.map(([k,v])=>[k,rank.has(k)?v+0.25+0.15*(1-rank.get(k)/n):v>=Math.max(0.5,best-0.04)?v:-1]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,48)}
+    if(best<0.27)return base;
+    const lex=new Set(base);
+    return all.filter(([k,v])=>v>=Math.max(0.27,best-0.13)).map(([k,v])=>[k,v+(lex.has(k)?0.05:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,24)};
   const selfs=new Map(),useWords=new Map(), wordsOf=k=>{if(!useWords.has(k.h||k.n))useWords.set(k.h||k.n,[...new Set((useHay(k)+' '+k.n.toLowerCase()).split(/[^a-z0-9]+/).filter(Boolean))]);return useWords.get(k.h||k.n)};
   const keysOf=words=>words.filter(w=>!FILLER.has(w)).map(stem).filter(w=>w.length>1);
   const has=(tokens,w)=>w.length<4?tokens.includes(w):tokens.some(t=>t.startsWith(w));       // whole words only: "phone" is not in "microphone"
@@ -642,7 +672,11 @@ function listing(category='',type=''){
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
     let rows=pool, said='';
     let projects=[];
-    if(words.length&&mode==='use'){projects=projectsFor(words);rows=projects.length?pickItems(pool,projects):byUse(pool,words);said=rows.length?rows.length+(rows.length===1?' thing':' things')+' good for that':'';const note=projects.find(p=>p.note);if(note&&rows.length)said+='. '+note.note}
+    let sem=null;
+    if(words.length&&mode==='use'){projects=projectsFor(words);const base=projects.length?pickItems(pool,projects):byUse(pool,words),qt=words.join(' ');
+      sem=Meaning.cached(qt);rows=sem?blendSmart(pool,projects,base,sem):base;
+      if(!sem){Meaning.load().then(()=>Meaning.state==='ready'&&Meaning.embed(qt)).then(r=>{if(r&&mode==='use'&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
+      said=rows.length?rows.length+(rows.length===1?' thing':' things')+' good for that':'';const note=projects.find(p=>p.note);if(note&&rows.length)said+='. '+note.note}
     else if(words.length){
       // each word scores by where it lands: the kind of thing it is ("Microphones" for "mic") beats a word in the name,
       // which beats a part of a word ("microSD"). Plurals count as the same word, and a few everyday names map to Lending's.
@@ -662,12 +696,14 @@ function listing(category='',type=''){
     clear.hidden = !(q.value || c.value || type);
     document.getElementById('count').textContent = rows.length === 1 ? '1 matching item' : rows.length + ' matching items';
     const projectKits=projects.filter(p=>p.kit).map(p=>KITS.find(x=>x.id===p.kit)).filter(Boolean);
-    const kits=projects.length?projectKits.slice(0,2):words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
+    const smartKits=sem&&!projects.length?sem.kits.filter((x,i)=>x[1]>=0.45&&x[1]>=sem.kits[0][1]-0.04).slice(0,2).map(([id])=>KITS.find(x=>x.id===id)).filter(Boolean):[];
+    const kits=projects.length?projectKits.slice(0,2):smartKits.length?smartKits:words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
     document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A kit for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
+    if(said&&mode==='use'&&words.length&&!sem&&Meaning.state==='loading')said+=' · smart search is loading';
     if(said)document.getElementById('count').textContent=said;
     else if(words.length&&mode==='use'&&!rows.length)document.getElementById('count').textContent=kits.length?'':'Nothing matched. Try other words for what you want to do.';
   }
-  for (const button of modeButtons) button.addEventListener('click', () => { mode = button.dataset.mode; showSearchMode(); q.focus(); draw(); });
+  for (const button of modeButtons) button.addEventListener('click', () => { mode = button.dataset.mode; if (mode === 'use') Meaning.load(); showSearchMode(); q.focus(); draw(); });
   q.addEventListener('input',draw);c.addEventListener('change',()=>{type='';draw()});draw();
 }
 function roomView(){
