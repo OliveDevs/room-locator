@@ -229,3 +229,7 @@
 /* Single-card image-panel trial. */
 .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #eeeae4 !important; border-bottom: 4px solid #009b98 !important; padding: 12px !important; box-sizing: border-box; }
 :root:not([data-theme=light]) .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #c9c8c3 !important; }
+
+/* White product stage in both themes; preserve accurate contrast. */
+:root .public-site #results a.item-card[href="#i61bb28"] .card-photo { background: #fff !important; padding: 14px !important; border-bottom: 1px solid #dfe3e5 !important; }
+.public-site #results a.item-card[href="#i61bb28"] .card-thumb { object-fit: contain; }
