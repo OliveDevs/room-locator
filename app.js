@@ -417,7 +417,7 @@ function attach3d(root){
         const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{far:1.1,colors:Object.fromEntries(KIT_HEX.map((h,i)=>['k'+i,h])),idleTip:'Drag to turn the room. Each piece\'s shelf is lit in its colour.'});
         if(view){view.mark(list);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
       if(!box.dataset.ready){const u=b.dataset.u,n=Number(b.dataset.s);
-        const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{focus:u,blink:true,idleTip:'Drag to turn the room. The flashing shelf is where it lives.'});
+        const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{focus:u,blink:true,far:1.3,idleTip:'Drag to turn the room. The flashing shelf is where it lives.'});
         if(view){view.mark([{unit:u,shelf:n,kind:'pick'}]);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
       b.textContent='Hide the 3D room'}
     catch(e){b.textContent='The 3D room could not load. Try again';box.hidden=true}
@@ -760,7 +760,9 @@ function roomView(){
   const nameOf=u=>u.code==='UND'?'Under the Desk + Doodads':u.name;
   const pos=r=>'left:'+(r[0]/2)+'%;top:'+(r[1]/1.5)+'%;width:'+Math.max(4,(r[2]-r[0])/2)+'%;height:'+Math.max(4,(r[3]-r[1])/1.5)+'%';
   const elsewhere=ROOM.units.filter(u=>!u.rect&&itemsIn(u.code).length);
-  app.innerHTML=''+pup('map','pup-room')+'<h1>Room map</h1><p class="intro">Drag to turn the room. Tap a unit\u2019s name to see all its shelves. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console in Lending had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+' It shows where things live, not whether they are checked out.</p>'+
+  const unitHex=u=>'#'+(UNIT_COLORS[u.code]||0xc9c3b6).toString(16).padStart(6,'0');   // the colour the unit has in the 3D room
+  app.innerHTML='<section class="catalog-hero room-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library \u00b7 A29</p><h1>Room map</h1><p class="intro">Every shelving unit in Lending. Turn the room, tap a unit to see what is on each of its shelves. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+'</p></div><img src="dog/map.png?v=3" width="251" height="240" alt="">'+
+    '<div class="room-units" role="group" aria-label="Shelving units">'+placed.map(u=>'<button type="button" class="room-unit-pick" data-unit="'+esc(u.code)+'" style="--unit:'+unitHex(u)+'">'+esc(nameOf(u))+'</button>').join('')+'</div></section>'+
     '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
     '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
     DESK_RECTS.map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<span class="room-tag room-tag-desk">Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
@@ -772,13 +774,14 @@ function roomView(){
   const shelvesOf=unit=>{const m=new Map();(unit.boards&&unit.boards.length?unit.boards:[1]).forEach(b=>m.set(b,[]));itemsIn(unit.code).forEach(k=>{const b=boardFor(unit,k.s);if(!m.has(b))m.set(b,[]);m.get(b).push(k)});return [...m.entries()].sort((x,y)=>y[0]-x[0])};
   // A unit up close, drawn like the shelving itself: the top shelf at the top, shelf 1 at the bottom, and what is on each.
   // Tapping a shelf lights it in the 3D room.
-  const caseHtml=(unit,title,pick)=>{const sh=shelvesOf(unit),col=catColor(colourOf(unit)),n=itemsIn(unit.code).length;
+  const caseHtml=(unit,title,pick)=>{const sh=shelvesOf(unit),col=unitHex(unit);
     return (title?'<h3 class="room-sub">'+esc(title)+'</h3>':'')+'<div class="unit-case" style="--case:'+col+'">'+sh.map(([b,items])=>
       '<div class="case-row'+(b===pick?' picked':'')+(items.length?'':' empty')+'" data-unit="'+esc(unit.code)+'" data-shelf="'+b+'"><button type="button" class="case-n" aria-label="Light shelf '+b+' in the room">'+b+'</button><div class="case-items">'+
       (items.length?items.map(k=>'<a href="#i'+k.h+'"><i style="background:'+catColor(k.c)+'"></i>'+esc(k.n)+'</a>').join(''):'<span>Empty</span>')+'</div></div>').join('')+'</div>'};
   const showUnit=(code,shelf)=>{
     const unit=ROOM.units.find(u=>u.code===(code==='DOO'?'UND':code)),detail=document.getElementById('room-detail');if(!unit)return;
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));
+    app.querySelectorAll('.room-unit-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===unit.code)));
     const doo=unit.code==='UND'?ROOM.units.find(u=>u.code==='DOO'):null;
     const parts=doo?[[doo,'Doodads, on top'],[unit,'Under the Desk']]:[[unit,'']];   // Doodads stands on top, so it is drawn above
     const things=parts.reduce((t,[u])=>t+itemsIn(u.code).length,0),boards=parts.reduce((t,[u])=>t+shelvesOf(u).length,0);
@@ -794,6 +797,7 @@ function roomView(){
     else if(picked)picked.scrollIntoView({block:'nearest'});
   };
   app.querySelectorAll('.room-block').forEach(button=>button.addEventListener('click',()=>showUnit(button.dataset.unit)));
+  app.querySelectorAll('.room-unit-pick').forEach(button=>button.addEventListener('click',()=>{view?.mark([]);showUnit(button.dataset.unit);document.getElementById('room-detail').scrollIntoView({behavior:'smooth',block:'nearest'})}));
   document.getElementById('room-unit-choice').addEventListener('change', event => showUnit(event.target.value));
   const box = document.getElementById('room-3d');
   const status = document.getElementById('room-3d-status');

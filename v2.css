@@ -7,11 +7,8 @@
 .site-header .brand { display: flex; align-items: flex-end; gap: 10px; margin: 0; font: 800 clamp(21px, 2.4vw, 27px)/1 var(--display); color: inherit; text-decoration: none; white-space: nowrap; }
 .public-site .site-header .brand, .staff-page .site-header .brand { color: inherit; }
 .brand-staff { font-weight: 650; opacity: .8; }
-.loki-run { --loki-track: 54px; position: relative; display: inline-block; width: calc(var(--loki-track) + 46px); height: 40px; margin-bottom: -6px; }
-.loki-run img { position: absolute; left: 0; bottom: 0; width: auto; height: 46px; transform: translateX(var(--x, 0px)) scaleX(var(--face, 1)); transition: transform .7s ease-in-out; }
-.loki-run.trot img { animation: loki-hop .35s ease-in-out 2; }
-@keyframes loki-hop { 50% { translate: 0 -5px; } }
-@media (prefers-reduced-motion: reduce) { .loki-run img { transition: none; } .loki-run.trot img { animation: none; } }
+.loki-run { position: relative; display: inline-block; width: clamp(150px, 20vw, 280px); height: 60px; margin: -8px 0 -6px; }
+.loki-run img { position: absolute; left: 0; bottom: 0; height: auto; image-rendering: pixelated; }
 
 .header-nav { display: flex; align-items: center; gap: clamp(12px, 2vw, 26px); }
 .site-header .header-nav a, .nav-drop-btn { color: inherit; font: 650 15px var(--body); text-decoration: none; }
@@ -28,8 +25,7 @@
 @media (max-width: 640px) {
   .header-inner { flex-wrap: wrap; row-gap: 4px; padding-top: 10px; padding-bottom: 8px; min-height: 0; }
   .site-header .brand { font-size: 21px; }
-  .loki-run { --loki-track: 36px; height: 34px; }
-  .loki-run img { height: 38px; }
+  .loki-run { width: 170px; zoom: .8; }
   .header-nav { width: 100%; overflow: visible; flex-wrap: wrap; gap: 4px 18px; }
   .header-nav .theme-toggle { position: absolute; top: 12px; right: 16px; }
   .nav-menu { left: -8px; min-width: 230px; }
@@ -132,3 +128,31 @@
 .site-header .nav-menu a[style*="--tab"] { display: flex; align-items: center; gap: 12px; }
 .site-header .nav-menu a[style*="--tab"]::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--tab); flex: none; }
 .site-header .header-nav .nav-menu a { color: var(--ink) !important; }   /* the header colours its links for a dark bar; the menu is light */
+
+/* Item page, calmer: no line of map text, a smaller shelf box, no flat map next to the 3D room, a one-line photo credit */
+.public-site .item-lead.iv { border-top: 0; padding-top: 0; }
+.iv .where-map > p { display: none; }
+.iv-desc .location { display: inline-block; width: auto; max-width: 100%; padding: 12px 20px 14px; border-radius: 10px; }
+.iv-desc .location small { font-size: 12px; }
+.iv-desc .location strong { display: block; font-size: 22px !important; margin: 2px 0 0; }
+.iv-desc .location p { margin: 4px 0 0; font-size: 12px; }
+.public-site .iv > .item-photo figcaption > strong, .public-site .iv > .item-photo figcaption > span { display: none; }
+.iv-side .calendar-hint { display: none; }
+@media (min-width: 1000px) {
+  .iv .item-where.iv-3d-auto { grid-template-columns: minmax(0, 1fr); }
+  .iv .item-where.iv-3d-auto .where-map { display: none; }   /* the 3D room already flashes the shelf */
+  .iv .item-where.iv-3d-auto .where-3d { margin-top: 0; }
+}
+
+/* Room map: the same welcome box as the home page, with every unit in its 3D colour */
+.room-hero { margin-bottom: 18px; }
+.room-hero img { width: clamp(70px, 14vw, 170px); }
+.room-units { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.room-unit-pick { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px 8px 10px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .09); color: #f6f3ee; font: 650 14px var(--body); cursor: pointer; }
+.room-unit-pick::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: var(--unit); }
+.room-unit-pick:hover { background: rgba(255, 255, 255, .17); }
+.room-unit-pick[aria-pressed="true"] { background: #fff; color: #18232e; }
+.public-site .room-controls { justify-content: flex-end; margin: 0 0 10px; }
+.public-site .room-controls label, .public-site .room-controls select { display: none; }
+.public-site .room-layout { margin-top: 0; }
+.public-site .room-3d-public { background: var(--soft); }
