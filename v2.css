@@ -335,8 +335,8 @@
 @media (prefers-reduced-motion: no-preference) { .shelf-zoom-grid a { animation: sz-in .25s ease-out both; } }
 @keyframes sz-in { from { opacity: 0; transform: scale(.94); } }
 
-/* Dec 4, later: an eggshell page in light mode, a bigger nav without "Home" (the title goes home), the menu opens on hover */
-:root[data-theme=light]{--paper:#f4efe4;--soft:#ebe5d6;--line:#ddd5c4}
+/* Dec 4, later: a soft page colour in light mode, a bigger nav without "Home" (the title goes home), the menu opens on hover */
+:root[data-theme=light]{--paper:#f5f5f2;--soft:#ebebe7;--line:#dddcd6}   /* light mode: soft warm grey, not yellow */
 :root[data-theme=light] .site-footer p{color:#55534d}
 .site-header .header-nav{gap:clamp(6px,1.2vw,14px)}
 .site-header .header-nav > a,.site-header .nav-drop-btn{font-size:17px;padding:8px 12px;min-height:42px;border-radius:10px;display:inline-flex;align-items:center}
