@@ -404,7 +404,7 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=catalog-2');
+    if (!window.Room3D) await loadScript('room3d.js?v=focus-1');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
@@ -417,7 +417,7 @@ function attach3d(root){
         const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{far:1.1,colors:Object.fromEntries(KIT_HEX.map((h,i)=>['k'+i,h])),idleTip:'Drag to turn the room. Each piece\'s shelf is lit in its colour.'});
         if(view){view.mark(list);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
       if(!box.dataset.ready){const u=b.dataset.u,n=Number(b.dataset.s);
-        const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{focus:u,blink:true,far:1.3,idleTip:'Drag to turn the room. The flashing shelf is where it lives.'});
+        const view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,null,{focus:u,blink:true,dim:true,far:1.3,idleTip:'Drag to turn the room. The flashing shelf is where it lives.'});
         if(view){view.mark([{unit:u,shelf:n,kind:'pick'}]);box.dataset.ready='1'}else{box.hidden=true;b.remove();return}}
       b.textContent='Hide the 3D room'}
     catch(e){b.textContent='The 3D room could not load. Try again';box.hidden=true}
@@ -838,6 +838,17 @@ function roomView(){
     return (title?'<h3 class="room-sub">'+esc(title)+'</h3>':'')+'<div class="unit-case" style="--case:'+col+'">'+sh.map(([b,items])=>
       '<div class="case-row'+(b===pick?' picked':'')+(items.length?'':' empty')+'" data-unit="'+esc(unit.code)+'" data-shelf="'+b+'"><button type="button" class="case-n" aria-label="Light shelf '+b+' in the room">'+b+'</button><div class="case-items">'+
       (items.length?items.map(k=>'<a href="#i'+k.h+'"><i style="background:'+catColor(k.c)+'"></i>'+esc(k.n)+'</a>').join(''):'<span>Empty</span>')+'</div></div>').join('')+'</div>'};
+  const together=code=>code==='UND'||code==='DOO'?[code,code==='UND'?'DOO':'UND']:[code];   // Doodads stands on Under the Desk
+  // one shelf up close: a picture of each thing on it
+  const shelfZoom=(code,shelf)=>{const unit=ROOM.units.find(u=>u.code===code);if(!unit||!shelf)return '';const items=itemsIn(code).filter(k=>boardFor(unit,k.s)===shelf);
+    return '<div class="shelf-zoom" style="--case:'+unitHex(code==='DOO'?ROOM.units.find(u=>u.code==='UND')||unit:unit)+'"><h3>'+esc(unit.name)+', shelf '+shelf+'</h3>'+
+      (items.length?'<div class="shelf-zoom-grid">'+items.map(k=>'<a href="#i'+k.h+'" style="--cat:'+catColor(k.c)+'"><span class="sz-photo">'+thumbHtml(k)+'</span>'+esc(k.n)+'</a>').join('')+'</div>':'<p>Nothing is on this shelf right now.</p>')+'</div>'};
+  const pickShelf=(code,shelf)=>{view?.mark([{unit:code,shelf,kind:'pick'}]);view?.focus(together(code),shelf);
+    const z=document.getElementById('shelf-zoom');if(z)z.innerHTML=shelfZoom(code,shelf);
+    document.querySelectorAll('#room-detail .case-row').forEach(r=>r.classList.toggle('picked',r.dataset.unit===code&&Number(r.dataset.shelf)===shelf))};
+  const wholeRoom=()=>{view?.mark([]);view?.focus(null);app.querySelectorAll('.room-block.selected').forEach(b=>b.classList.remove('selected'));app.querySelectorAll('.room-unit-pick').forEach(b=>b.setAttribute('aria-pressed','false'));
+    document.getElementById('room-unit-choice').value='';const d=document.getElementById('room-detail');d.classList.remove('unit-open');
+    d.innerHTML='<h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p>'};
   const showUnit=(code,shelf)=>{
     const unit=ROOM.units.find(u=>u.code===(code==='DOO'?'UND':code)),detail=document.getElementById('room-detail');if(!unit)return;
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));
@@ -847,18 +858,19 @@ function roomView(){
     const things=parts.reduce((t,[u])=>t+itemsIn(u.code).length,0),boards=parts.reduce((t,[u])=>t+shelvesOf(u).length,0);
     document.getElementById('room-unit-choice').value=unit.code;
     detail.classList.add('unit-open');
-    detail.innerHTML='<h2>'+esc(nameOf(unit))+'</h2><p class="unit-meta">'+boards+' shelves, '+things+(things===1?' thing':' things')+'. Tap a shelf number to light it in the room.</p>'+parts.map(([u,t])=>caseHtml(u,t,u.code===code||(!doo)?shelf:0)).join('');
+    detail.innerHTML='<div class="unit-head"><h2>'+esc(nameOf(unit))+'</h2><button type="button" class="room-whole">Whole room</button></div><p class="unit-meta">'+boards+' shelves, '+things+(things===1?' thing':' things')+'. Tap a shelf to see it up close.</p><div id="shelf-zoom">'+shelfZoom(code==='DOO'?'DOO':unit.code,shelf)+'</div>'+parts.map(([u,t])=>caseHtml(u,t,u.code===code||(!doo)?shelf:0)).join('');
+    detail.querySelector('.room-whole').addEventListener('click',wholeRoom);
     detail.querySelectorAll('.case-row').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;
-      detail.querySelectorAll('.case-row.picked').forEach(r=>r.classList.remove('picked'));row.classList.add('picked');
-      view?.mark([{unit:row.dataset.unit,shelf:Number(row.dataset.shelf),kind:'pick'}])}));
+      pickShelf(row.dataset.unit,Number(row.dataset.shelf));if(matchMedia('(max-width:780px)').matches)document.getElementById('room-3d').scrollIntoView({behavior:'smooth',block:'nearest'})}));
     const picked=detail.querySelector('.case-row.picked');
     detail.scrollTop=0;
     if(matchMedia('(max-width:780px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
     else if(picked)picked.scrollIntoView({block:'nearest'});
   };
   app.querySelectorAll('.room-block').forEach(button=>button.addEventListener('click',()=>showUnit(button.dataset.unit)));
-  app.querySelectorAll('.room-unit-pick').forEach(button=>button.addEventListener('click',()=>{view?.mark([]);showUnit(button.dataset.unit);document.getElementById('room-detail').scrollIntoView({behavior:'smooth',block:'nearest'})}));
-  document.getElementById('room-unit-choice').addEventListener('change', event => showUnit(event.target.value));
+  const openUnit=code=>{if(!code){wholeRoom();return}view?.mark([]);view?.focus(together(code));showUnit(code)};
+  app.querySelectorAll('.room-unit-pick').forEach(button=>button.addEventListener('click',()=>{openUnit(button.dataset.unit);document.getElementById('room-detail').scrollIntoView({behavior:'smooth',block:'nearest'})}));
+  document.getElementById('room-unit-choice').addEventListener('change', event => openUnit(event.target.value));
   const box = document.getElementById('room-3d');
   const status = document.getElementById('room-3d-status');
   const flatMap = document.getElementById('room-map2');
@@ -877,7 +889,7 @@ function roomView(){
     if (!box.isConnected) return;
     box.hidden = false;
     view = Room3D.init(box, ROOM, (code, shelf) => itemsIn(code).filter(k => boardFor(ROOM.units.find(x => x.code === code) || {}, k.s) === shelf).length,
-      (code, shelf) => { if (shelf) view?.mark([{unit:code,shelf,kind:'pick'}]); else view?.mark([]); showUnit(code,shelf); },
+      (code, shelf) => { showUnit(code,shelf); if (shelf) pickShelf(code,shelf); else { view?.mark([]); view?.focus(together(code)); } },
       {unitColors:UNIT_COLORS,far:1.2,pickUnits:true,idleTip:'Drag to turn the room. Tap a unit\u2019s name to see all its shelves, or tap a shelf.'});
     if (!view) throw new Error('3D map unavailable');
     showMap(flatSelected);
