@@ -1497,7 +1497,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
 
   // ---- edit an item that is already on the website: its photo, manual link and description
   const ef = $('edit-form'), preview = $('edit-preview');
-  let photos = null; fetch('photos.json?v=20261116h').then(r => r.json()).then(p => { photos = p; }).catch(() => {});
+  let photos = null; const photosReady = fetch('photos.json?v=' + Date.now()).then(r => r.json()).then(p => { photos = p; }).catch(() => {});
   const editSearch = ef.elements.thing;
   const editResults = $('edit-search-results'), editMatches = $('edit-matches');
   let selectedEditItem = null, matchingEditItems = [];
@@ -1517,12 +1517,13 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const hasPhoto = k => k.p ? !k.p.none : !!(photos?.lending?.[k.n] || photos?.images?.[photos?.items?.[k.n]]);
   function drawTodo() {
     const none = kinds.filter(k => !gone(k) && !hasPhoto(k));
+    if (!photos) { $('edit-todo').hidden = true; return; }
     $('edit-todo').hidden = !none.length;
     $('edit-todo-title').textContent = none.length + (none.length === 1 ? ' item has' : ' items have') + ' no photo yet';
     $('edit-todo-list').innerHTML = none.map(k => '<li><button type="button" class="link-button" data-todo="' + esc(k.h) + '">' + esc(k.n) + '</button> <span class="tool-note">' + esc(k.w || '') + '</span></li>').join('');
   }
   $('edit-todo-list').addEventListener('click', e => { const b = e.target.closest('[data-todo]'); if (!b) return; const k = kinds.find(x => x.h === b.dataset.todo); if (k) { selectEditItem(k); $('edit-todo').open = false; $('edit-fields').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-  $('tab-edit').addEventListener('click', drawTodo); drawTodo();
+  $('tab-edit').addEventListener('click', drawTodo); photosReady.then(drawTodo);   // only once the photo list is in, or every item looks photo-less
   function selectEditItem(k) {
     selectedEditItem = k;
     editSearch.value = k.n;
