@@ -71,6 +71,15 @@
 
 
 
+<details id="room3d-card" class="room3d-card" hidden>
+<summary>Choose a shelf on the room map</summary>
+<p class="tool-note" id="room3d-help"></p>
+<div id="room3d" class="room3d"></div>
+<p class="room3d-key"><span class="key key-now"></span>where it is now<span class="key key-pick"></span>where it goes</p>
+<details class="empty-fold"><summary id="empty-sum">Empty shelves</summary><ul id="empty-shelves" class="empty-list"></ul></details>
+<div id="shelf-contents" class="shelf-contents" hidden></div>
+</details>
+
 <section id="tool-move" class="tool" role="tabpanel" aria-labelledby="tab-move">
 <form id="move-form" class="staff-form">
 <label class="wide">Find an item<input name="thing" type="search" required placeholder="Type part of the item name" autocomplete="off" aria-describedby="move-search-status"></label>
@@ -219,14 +228,6 @@
 
 <p id="staff-status" class="tool-status" role="status"></p>
 
-<details id="room3d-card" class="room3d-card" hidden>
-<summary>Choose a shelf on the room map</summary>
-<p class="tool-note" id="room3d-help"></p>
-<div id="room3d" class="room3d"></div>
-<p class="room3d-key"><span class="key key-now"></span>where it is now<span class="key key-pick"></span>where it goes</p>
-<details class="empty-fold"><summary id="empty-sum">Empty shelves</summary><ul id="empty-shelves" class="empty-list"></ul></details>
-<div id="shelf-contents" class="shelf-contents" hidden></div>
-</details>
 <section id="code-out" class="code-out" hidden aria-live="polite">
 <div id="qr" class="qr"></div>
 <div class="code-steps">
@@ -325,8 +326,9 @@
 </details>
 </details>
 <details class="staff-group" id="g-settings"><summary>Settings</summary>
-<details class="staff-fold manager-only" id="access" hidden><summary>Student staff access</summary>
+<details class="staff-fold" id="access"><summary>Student staff access</summary>
 <p class="tool-note">Managers choose which tools student staff can use on the staff page. Untick one to hide it from them. Managers always see everything.</p>
+<p class="tool-note" id="access-signin"><strong>Sign in as a manager to change these.</strong> Until then this shows what student staff can use right now.</p>
 <div id="access-list" class="access-list"></div>
 <div class="sync-actions"><button type="button" id="access-save">Save for student staff</button></div>
 <p id="access-why" class="tool-note"></p>
@@ -434,4 +436,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=focus-2"></script>
-<script src="staff.js?v=layout-1" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>
+<script src="staff.js?v=access-2" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>

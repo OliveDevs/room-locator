@@ -395,7 +395,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const off = ACCESS.filter(([k]) => !OFF_BY_DEFAULT.includes(k) && access[k] === false).map(([, n]) => n);
     $('access-note').hidden = isManager() || !off.length;
     $('access-note').textContent = 'Turned off for student staff by a Lending manager: ' + off.join(', ') + '.';
-    $('access-list').innerHTML = ACCESS.map(([k, n]) => '<label class="access-row"><input type="checkbox" data-access="' + k + '"' + ((OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false) ? ' checked' : '') + '> ' + esc(n) + '</label>').join('');
+    const canSet = isManager();                // everyone sees what student staff can use; only a manager can change it
+    $('access-list').innerHTML = ACCESS.map(([k, n]) => '<label class="access-row"><input type="checkbox" data-access="' + k + '"' + ((OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false) ? ' checked' : '') + (canSet ? '' : ' disabled') + '> ' + esc(n) + '</label>').join('');
+    $('access-signin').hidden = canSet; $('access-save').hidden = !canSet;
     if (typeof drawCode === 'function' && made.length) drawCode();
     if (typeof drawNotFound === 'function') drawNotFound();
   }
@@ -1251,7 +1253,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (activeTab === 'move') {
       const k = pickedItem(); if (k && unitBy[k.u] && unitBy[k.u].shelves) marks.push({ unit: k.u, shelf: boardBelow(unitBy[k.u], k.s), kind: 'now' });
       marks.push({ unit: mf.elements.unit.value, shelf: Number(mf.elements.shelf.value), kind: 'pick' });
-      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Make the console code.' : 'Click any shelf to see what is on it and move something from there. Or type the item in Find an item above.';
+      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Save and make the console code below.' : 'Click any shelf to see what is on it and move something from there. Or type the item in Find an item below.';
     } else if (activeTab === 'shelf') {
       marks.push({ unit: sf.elements.fromUnit.value, shelf: Number(sf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: sf.elements.toUnit.value, shelf: Number(sf.elements.toShelf.value), kind: 'pick' });
