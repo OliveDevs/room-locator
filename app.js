@@ -800,7 +800,7 @@ function listing(category='',type=''){
     let sem=null;
     if(words.length&&mode==='use'){projects=projectsFor(words);const base=projects.length?pickItems(pool,projects):byUse(pool,words),qt=words.join(' ');
       sem=Meaning.cached(qt);rows=sem?blendSmart(pool,projects,base,sem):base;
-      if(!sem){Meaning.load().then(async()=>{if(Meaning.state!=='ready')return null;const miss=K.filter(k=>!Meaning.has(k.h));if(miss.length)await Meaning.add(miss.map(k=>({h:k.h,text:meaningText(k)})));return Meaning.embed(qt)}).then(r=>{if(r&&mode==='use'&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
+      if(!sem){Meaning.load().then(async()=>{if(Meaning.state!=='ready')return null;const miss=K.filter(k=>!Meaning.has(k.h));if(miss.length)await Meaning.add(miss.map(k=>({h:k.h,text:meaningText(k)})));return Meaning.embed(qt)}).then(r=>{if(r&&mode==='use'&&document.getElementById('results')&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
       said=rows.length?rows.length+(rows.length===1?' thing':' things')+' good for that':'';const note=projects.find(p=>p.note);if(note&&rows.length)said+='. '+note.note}
     else if(words.length){
       // each word scores by where it lands: the kind of thing it is ("Microphones" for "mic") beats a word in the name,
