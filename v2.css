@@ -182,3 +182,35 @@
 @media (max-width: 999px) { .pdp-top > .item-photo { max-width: 230px; } }
 .pdp-main > h2.pdp-section-title { margin: 56px 0 18px; }
 @media (max-width: 640px) { .pdp-main > h2.pdp-section-title { margin-top: 40px; } }
+
+/* Light theme surfaces and photo treatment. */
+:root[data-theme=light]{--paper:#f6f7f9;--white:#fff;--soft:#edf0f3;--line:#dce2e8;--ink:#202b36;--muted:#596675;color-scheme:light}
+:root[data-theme=light] body{background:var(--paper);color:var(--ink)}
+:root[data-theme=light] body .site-header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+:root[data-theme=light] body .site-header :is(.brand,.header-nav a,.nav-drop-btn,.theme-toggle){color:var(--ink)}
+:root[data-theme=light] body .site-header .header-nav a[aria-current=page]{border-bottom-color:#a6192e}
+:root[data-theme=light] .catalog-hero{background:#eaf0f4;color:var(--ink);border:1px solid #dce4eb}
+:root[data-theme=light] .catalog-hero :is(.intro,.kind-links a){color:#4c5d6d}
+:root[data-theme=light] .catalog-hero :is(.catalog-location,.hero-back){color:#9c2035}
+:root[data-theme=light] .catalog-hero .kind-links a[aria-current=page]{color:var(--ink);border-color:#a6192e}
+:root[data-theme=light] .catalog-search .search-mode button{background:transparent;border:1px solid #bac6d1;color:var(--ink)}
+:root[data-theme=light] .catalog-search .search-mode button[aria-pressed=true]{background:#233545;border-color:#233545;color:#fff}
+:root[data-theme=light] .catalog-search .search-tools #query{background:#fff;border:1px solid #b8c5d0}
+:root[data-theme=light] .public-site #results a.item-card,:root[data-theme=light] .public-site .kit-directory a.item-card,:root[data-theme=light] a.kit-card{background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 2px 5px #18232e05!important}
+:root[data-theme=light] .public-site #results a.item-card:hover{border-color:var(--cat)!important;box-shadow:0 5px 16px #18232e12!important}
+:root[data-theme=light] .public-site #results .card-photo{background:#fff}
+:root[data-theme=light] .public-site #results .card-thumb{background:#fff!important;mix-blend-mode:normal}
+:root[data-theme=light] .public-site :is(.guide-stack .guide-section,.room-detail,.pdp-card,.pdp-alts),:root[data-theme=light] .staff-page :is(.staff-group,.staff-manuals,.connect,.signed-line){background:#fff!important;border:1px solid var(--line);border-radius:14px}
+:root[data-theme=light] .public-site :is(.room-3d-public,.room-map2,.mini-room,.mini-stack){background:#eaf0f3}
+:root[data-theme=light] .room-unit-pick{background:#fff;color:var(--ink);border:1px solid #cdd7df}
+:root[data-theme=light] .room-unit-pick[aria-pressed=true]{background:#233545;color:#fff;border-color:#233545}
+:root[data-theme=light] :is(input,select,textarea){color:var(--ink);background:#fff;border-color:#b8c5d0}
+:root[data-theme=light] .staff-main .tool-tabs{background:#e7edf2}
+:root[data-theme=light] .staff-main .tool-tabs button[aria-selected=true]{background:#fff;color:#a6192e;border-color:#cdd7df}
+:root[data-theme=light] .staff-main .home-status{background:#eaf0f4!important}
+:root[data-theme=light] :is(.manual-card,.kit-part){background:#f0f3f6}
+:root[data-theme=light] .nav-menu{border:1px solid var(--line);box-shadow:0 12px 28px #18232e1a}
+:root[data-theme=light] .site-footer{background:#e8edf2;color:#4c5d6d;border-top:1px solid var(--line)}
+:root[data-theme=light] .site-footer a{color:#233545}
+/* Cable trial: white photo and category line in both themes. */
+:root .public-site #results a.item-card[href="#i61bb28"] .card-photo{background:#fff!important;border-bottom:4px solid var(--cat)!important;padding:12px!important}
