@@ -205,3 +205,15 @@
 :root:not([data-theme=light]) body.public-site:not(.in-cat) .site-header .header-nav a {
   color: var(--catalog-hero-text);
 }
+
+/* Item page: on a computer the room map fills the column under the photo; on a phone it follows the shelf box */
+@media (min-width: 641px) {
+  .public-site .item-lead { grid-template-rows: auto 1fr; }
+  .public-site .item-lead > .item-summary { grid-column: 1; grid-row: 1 / span 2; }
+  .public-site .item-lead > .item-photo { grid-column: 2; grid-row: 1; }
+  .public-site .item-lead > .where-map { grid-column: 2; grid-row: 2; align-self: start; max-width: none; margin-top: 28px; }
+}
+@media (max-width: 640px) {
+  .public-site .item-lead > .item-photo { order: 1; }
+  .public-site .item-lead > .where-map { margin-top: 18px; }
+}

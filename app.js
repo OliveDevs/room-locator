@@ -484,7 +484,7 @@ function itemView(k,fromConsole){
   if (!location.search) app.querySelector('.back').href = '#';
   if(!fromConsole){const r=app.querySelector('.reminder-top'),lead=app.querySelector('.item-lead');if(r&&lead)lead.after(r)}   // browsing: the item comes first, the return reminder after it (from the console's code it stays on top: you are borrowing it)
   attachCalendar(k,fromConsole);
-  {const loc=app.querySelector('.item-summary .location');if(loc&&k.in){loc.insertAdjacentHTML('afterend',whereHtml(k,live));attach3d(app)}}
+  {const lead=app.querySelector('.item-lead');if(lead&&k.in){lead.insertAdjacentHTML('beforeend',whereHtml(k,live));attach3d(app)}}   // the room map sits under the photo on a computer, under the shelf box on a phone
   if(k.in&&k.h){const loc=app.querySelector('.item-summary .location');if(loc){loc.insertAdjacentHTML('afterend','<div class="item-code" id="item-code"><div class="kit-qr"></div><p><strong>Light its shelf in Lending.</strong> Hold this up to the scanner on the console and its shelf lights up on the model.</p></div>');showItemCode(k)}}
   if(liveAvail()){const loc=app.querySelector('.item-summary .location');if(loc)attachAvail(k,loc)}
   {const pose=itemPose(k),first=document.querySelector('.guide-stack .guide-section');if(pose&&first)first.insertAdjacentHTML('afterbegin',pup(pose,'pup-item'))}
