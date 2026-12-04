@@ -481,7 +481,7 @@ function listing(category='',type=''){
       <p class="intro">Find equipment, see where it lives, and pull up the instructions when you need them.</p>
       <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">Lending hours and borrowing rules ↗</a>
     </div>
-    <img src="dog/hero.png?v=2" width="280" height="300" alt="">
+    <img src="dog/${matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp'}?v=2" width="280" height="300" alt="">
     <div class="catalog-search">
       <label for="query">Search the catalog</label>
       <div class="search-mode" role="group" aria-label="How to search">
