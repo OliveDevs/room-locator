@@ -405,3 +405,5 @@ dialog.staff-confirm p { margin: 0 0 18px; color: var(--muted); }
 dialog.staff-confirm .row { display: flex; gap: 10px; justify-content: flex-end; }
 dialog.staff-confirm button { border: 0; border-radius: 10px; padding: 10px 16px; font: 650 15px var(--body); cursor: pointer; background: var(--soft); color: var(--ink); }
 dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
+/* phones: Loki's track stops short of the Dark/Light button in the corner */
+@media (max-width: 640px) { .loki-run { width: max(70px, calc(100vw - 300px)); } }

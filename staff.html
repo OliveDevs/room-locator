@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=staff-8"><script src="theme.js?v=2"></script><script src="nav.js?v=4" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits">Kits</a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=staff-9"><script src="theme.js?v=2"></script><script src="nav.js?v=5" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits">Kits</a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div class="staff-banner">
   <div>
@@ -327,12 +327,12 @@
 </section>
 <details class="staff-group" id="g-records"><summary>Records</summary>
 <details class="staff-fold" id="notfound"><summary>Not seen in the last audit</summary>
-<p class="tool-note">Things listed on a unit that was audited at the console, that nobody scanned. Most are simply checked out, so this is a list to glance at, not a to-do list. They keep their shelf. Each one comes off by itself when it's scanned at the console, or when you say where it is.</p>
+<p class="tool-note">Things on an audited unit that nobody scanned. Most are just checked out. They keep their shelf.</p>
 <ul class="nf-list" id="nf-list"></ul>
 <div class="sync-actions manager-only" hidden><button type="button" id="nf-clear" class="button-secondary">Clear the whole list</button></div>
 </details>
 <details class="staff-fold" id="log"><summary>Change history</summary>
-<p class="tool-note">Every change saved on this page goes on the website straight away and waits here until the console has it. Make them anywhere, then show the console one code. After it takes them, sync the website and they move to the history.</p>
+<p class="tool-note">Every change, newest first. Changes saved here wait at the top until the console has them.</p>
 <h2>Waiting for the console</h2>
 <p><button type="button" id="log-show" class="link-button" hidden>Show the one code that has all of them</button></p>
 <ul id="log-waiting" class="log-list"></ul>
@@ -341,7 +341,7 @@
 <div id="log-done"></div>
 </details>
 <details class="staff-fold" id="editions"><summary>Earlier editions</summary>
-<p class="tool-note">The item list as it was on any day it changed, to look at: what Lending had, where it lived, and what has changed since. Nothing here changes the website.</p>
+<p class="tool-note">The item list as it was on any day it changed. Looking changes nothing.</p>
 <label>Show Lending as it was on<select id="edition-pick"></select></label>
 <p id="edition-why" class="tool-note"></p>
 <div id="edition-tools" hidden>
@@ -351,15 +351,15 @@
 <div id="edition-view"></div>
 </details>
 <details class="staff-fold" id="inventory"><summary>Inventory spreadsheet</summary>
-<p class="tool-note">Every item with where it lives: unit, shelf (1 is the bottom) and how many Lending has. It opens in Excel, Numbers or Google Sheets. Items taken out of Lending are at the end.</p>
+<p class="tool-note">Every item with its unit, shelf and count, for Excel, Numbers or Google Sheets.</p>
 <div class="sync-actions"><button type="button" id="inventory-get">Download the spreadsheet</button></div>
 <p id="inventory-why" class="tool-note"></p>
 </details>
 </details>
 <details class="staff-group" id="g-settings"><summary>Settings</summary>
 <details class="staff-fold" id="access"><summary>Student staff access</summary>
-<p class="tool-note">Managers choose which tools student staff can use on the staff page. Untick one to hide it from them. Managers always see everything.</p>
-<p class="tool-note" id="access-signin"><strong>Sign in as a manager to change these.</strong> Until then this shows what student staff can use right now.</p>
+<p class="tool-note">Untick a tool to hide it from student staff. Managers always see everything.</p>
+<p class="tool-note" id="access-signin">Only a manager can change these.</p>
 <div id="access-list" class="access-list"></div>
 <div class="sync-actions"><button type="button" id="access-save">Save for student staff</button></div>
 <p id="access-why" class="tool-note"></p>
@@ -373,38 +373,38 @@
 <p class="tool-note" id="staff-way">Student staff sign in by scanning the console's Staff page code.</p>
 <div class="sync-actions"><button type="button" id="share-off" class="button-secondary">Turn off the typed staff passcode</button></div>
 <details id="share-on" class="sync-paste"><summary>Set a typed staff passcode instead</summary>
-<p class="tool-note">Only if student staff need to save from a laptop. At least 10 characters: a few words together is easy to remember and hard to guess. Saving a new one signs out every device that used the old one.</p>
+<p class="tool-note">Only if student staff need a laptop. At least 10 characters.</p>
 <label>New passcode<input id="share-pass" type="password" autocomplete="off"></label>
 <label>Again<input id="share-pass2" type="password" autocomplete="off"></label>
 <div class="sync-actions"><button type="button" id="share-save">Save the passcode</button></div>
 </details>
 <p id="share-why" class="tool-note"></p>
 <h2>Manager passcode</h2>
-<p class="tool-note">For Lending's managers. It signs a device in as a manager from the passcode box at the top. At least 10 characters. Saving a new one signs out every device that used the old one.</p>
+<p class="tool-note">At least 10 characters. A new one signs out devices that used the old one.</p>
 <label>New manager passcode<input id="manager-pass" type="password" autocomplete="new-password"></label>
 <label>Again<input id="manager-pass2" type="password" autocomplete="new-password"></label>
 <div class="sync-actions"><button type="button" id="manager-save">Save the manager passcode</button></div>
 <p id="manager-why" class="tool-note"></p>
 <div id="owner-box" hidden>
 <h2>Owner passcode</h2>
-<p class="tool-note">Only for the project's owner. Signs in as a manager from the passcode box at the top and keeps working when the manager passcode changes. At least 10 characters.</p>
+<p class="tool-note">Yours only. Keeps working when the manager passcode changes. At least 10 characters.</p>
 <label>Passcode<input id="owner-pass" type="password" autocomplete="new-password"></label>
 <label>Again<input id="owner-pass2" type="password" autocomplete="new-password"></label>
 <div class="sync-actions"><button type="button" id="owner-save">Save</button></div>
 <p id="owner-why" class="tool-note"></p>
 </div>
 <h2>Console link</h2>
-<p class="tool-note">Lets a phone that scans the console's Staff page code save without typing anything. Redo it if the console or its card is replaced, or to sign out every phone that signed in by scanning the console (for example after a student leaves the job). Phones then scan the console again.</p>
+<p class="tool-note">Lets phones that scan the console save. Redo it if the console or its card is replaced, or to sign out every phone that scanned it.</p>
 <div class="sync-actions"><button type="button" id="link-console" class="button-secondary">Link the console again</button></div>
 <div id="link-code" hidden><div id="link-qr" class="qr"></div><p class="note">Unlock the console with its PIN, then show it this code. You only see it once.</p></div>
 </div>
 <h2>This device</h2>
-<p class="tool-note">After signing out, this device needs the console's Staff page code or the passcode to save again.</p>
+<p class="tool-note">Signing out means scanning the console or typing a passcode again.</p>
 <div class="sync-actions"><button type="button" id="device-signout" class="button-secondary">Sign this device out</button></div>
 </div>
 </details>
 <details class="staff-fold" id="checks"><summary>Check everything</summary>
-<p class="tool-note">Checks the website, the site key, the passcode and the console link.</p>
+<p class="tool-note">Checks the website, the site key, the passcodes and the console link.</p>
 <p><button type="button" id="health-go" class="button-secondary">Check everything</button></p>
 <ul id="health" class="health" aria-live="polite"></ul>
 <p><button type="button" id="health-renew" hidden>Renew the console's link</button></p>
@@ -445,4 +445,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=focus-2"></script>
-<script src="staff.js?v=passcodes-2" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>
+<script src="staff.js?v=roles-1" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>

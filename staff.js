@@ -284,7 +284,7 @@ $('manager-save').addEventListener('click', async e => {
 const drawRole = () => {
   const m = isManager(), signed = !!keep.get('rl-key');
   document.querySelectorAll('.manager-only').forEach(el => { el.hidden = !m; });
-  $('role-note').textContent = !signed ? '' : m ? 'This device is signed in as a manager.' : 'This device is signed in as student staff. Changing passcodes, linking the console and resetting the website are for Lending managers.';
+  $('role-note').textContent = !signed ? '' : m ? '' : 'Signed in as student staff. Passcodes, the console link and the website reset are for managers.';
 };
 addEventListener('rl-key-changed', drawRole); setTimeout(drawRole, 0);
 // the Manuals link at the top opens that section
@@ -1312,7 +1312,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     $('home-wait-show').hidden = !wait; $('home-wait').parentElement.hidden = !$('home-wait').textContent;
     const inNow = !!keep.get('rl-key');
     $('home-key').textContent = ''; $('home-key-set').hidden = true;
-    $('signed').hidden = !inNow; $('signed-as').textContent = isManager() ? 'Signed in as a manager.' : 'Signed in as staff.';
+    $('signed').hidden = !inNow; $('signed-as').textContent = /^owner:/.test(keep.get('rl-slot')) ? 'Signed in as the owner.' : isManager() ? 'Signed in as a manager.' : 'Signed in as staff.';
     if (inNow) $('connect').hidden = true; else drawSignIn();
     $('device').hidden = !keep.get('rl-key');
   };
