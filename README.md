@@ -33,7 +33,7 @@ The full disclosure, with example prompts, is at the top of `firmware/RoomLocato
 - `CLOUDFLARE-PLAN.md`: what else Cloudflare could help with (staff sign-in, keeping the GitHub key off staff devices, change history) and what it shouldn't.
 - `data.json`: inventory, stable `h` QR identifiers, and item locations.
 - `photos.json`: image mapping with source/license links. Original SVG illustrations are in the repository root.
-- `meaning.json`: the smart project search's index. A small free language model (all-MiniLM-L6-v2) turns every item and kit into numbers; the browser loads the same model when someone uses "By project or use" and finds the closest items. After adding items, rebuild it with `cd tools && npm install`, then `node tools/build-meaning.mjs`.
+- `meaning.json`: the smart project search's index. A small free language model (all-MiniLM-L6-v2) turns every item and kit into numbers; the browser loads the same model when someone uses "By project or use" and finds the closest items. Items added on the staff page are embedded in the browser on the fly, so the smart search finds them without a rebuild. Rebuilding only bakes them into the file so that work is not repeated each visit: `cd tools && npm install`, then `node tools/build-meaning.mjs`.
 - `room.json`: geometry, board positions and the console's type list from the Room Locator SD snapshot.
 - `staff.html`, `staff.js`: staff tools. Make QR codes the Room Locator console reads (move a thing, move a shelf, add a new item) and download a `data.json` update for a new item's guide.
 - `room3d.js`: the 3D model of the room on the staff page. Click a shelf to pick where something goes.

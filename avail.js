@@ -95,17 +95,21 @@ const RLAvail = (() => {
       if (!timer) timer = setTimeout(() => { const q = queue; queue = new Map(); timer = null; get([...q.keys()]).then(m => q.forEach((rs, i) => rs.forEach(r => r(m[i])))); }, 90);
     });
   }
+  // The line itself is hidden while empty, and a hidden element never scrolls into view, so the whole card is watched.
+  const lineOf = new Map();   // watched card -> its availability line
+  const box = el => el.closest('.item-card') || el.parentElement || el;
   const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return; seen.unobserve(e.target);
-    want(e.target.dataset.avail).then(r => { e.target.innerHTML = cardHtml(r); e.target.dataset.level = level(r); });
+    const el = lineOf.get(e.target); lineOf.delete(e.target); watched.delete(el);
+    if (el) want(el.dataset.avail).then(r => { el.innerHTML = cardHtml(r); el.dataset.level = level(r); });
   }), { rootMargin: '300px 0px' }) : null;
   const watched = new Set();
   function watch(root) {
     if (mode === 'off') return;
-    for (const el of watched) if (!el.isConnected || el.dataset.level) { if (seen) seen.unobserve(el); watched.delete(el); }   // cards replaced by a new search
+    for (const el of watched) if (!el.isConnected || el.dataset.level) { if (seen) { seen.unobserve(box(el)); lineOf.delete(box(el)); } watched.delete(el); }   // cards replaced by a new search
     root.querySelectorAll('[data-avail]:not([data-level])').forEach(el => {
       const r = cache.get(el.dataset.avail);
-      if (fresh(r)) { el.innerHTML = cardHtml(r); el.dataset.level = level(r); } else if (seen) { seen.observe(el); watched.add(el); }
+      if (fresh(r)) { el.innerHTML = cardHtml(r); el.dataset.level = level(r); } else if (seen) { lineOf.set(box(el), el); seen.observe(box(el)); watched.add(el); }
     });
   }
 

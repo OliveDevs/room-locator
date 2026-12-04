@@ -13,10 +13,10 @@
 
   var SRU = 'https://cmu.alma.exlibrisgroup.com/view/sru/01CMU_INST';
   var PRIMO = 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?vid=01CMU_INST:01CMU&docid=alma';
-  var MAX_BATCH = 50;
+  var MAX_BATCH = 50;                    // the most records CMU's SRU server returns in one answer
   // Only copies on the Lending desk shelves count. The same record can list copies elsewhere (IDeATe's DAMAGED location
   // does today); those are listed in `locations` with counted:false and left out of the numbers.
-  var LENDING = { library: 'IDeATe', locations: ['BASEMENT'] };   // AVA $b library code, $j location code                    // the most records CMU's SRU server returns in one answer
+  var LENDING = { library: 'IDeATe', locations: ['BASEMENT'] };   // AVA $b library code, $j location code
   var ID_RE = /^99\d{8,18}4436$/;        // Alma record IDs start with 99 and end with CMU's institution code, 4436
 
   function isRecordId(id) { return typeof id === 'string' && ID_RE.test(id); }
