@@ -1,0 +1,109 @@
+{
+  "note": "Where each unit sits on the website's room map and 3D room, measured from Josh's floor plan of Hunt Library A29 (17 ft 5 in by 23 ft 1 in). Website only: the console keeps its own map in room.json. Same 200 by 150 grid as room.json; one step is about 1.4 inches. desk: the L-shaped front desk, drawn but not clickable.",
+  "units": {
+    "AUD": [
+      31,
+      3,
+      56,
+      13
+    ],
+    "CMP": [
+      57,
+      3,
+      82,
+      13
+    ],
+    "VR": [
+      83,
+      3,
+      108,
+      13
+    ],
+    "ST1": [
+      109,
+      3,
+      134,
+      13
+    ],
+    "ST2": [
+      135,
+      3,
+      160,
+      13
+    ],
+    "SHOP": [
+      161,
+      3,
+      186,
+      13
+    ],
+    "AUDW": [
+      2,
+      13,
+      17,
+      54
+    ],
+    "LP": [
+      2,
+      59,
+      26,
+      101
+    ],
+    "PV": [
+      2,
+      106,
+      17,
+      148
+    ],
+    "CBL": [
+      66,
+      137,
+      100,
+      148
+    ],
+    "UND": [
+      101,
+      137,
+      153,
+      148
+    ],
+    "DOO": [
+      104,
+      139,
+      150,
+      148
+    ],
+    "TRI": [
+      62,
+      31,
+      114,
+      66
+    ],
+    "DSK": [
+      178,
+      18,
+      198,
+      67
+    ],
+    "TRN": [
+      22,
+      136,
+      31,
+      146
+    ]
+  },
+  "desk": [
+    [
+      84,
+      88,
+      152,
+      106
+    ],
+    [
+      135,
+      106,
+      152,
+      131
+    ]
+  ]
+}
