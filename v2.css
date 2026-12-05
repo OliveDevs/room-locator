@@ -514,3 +514,4 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .mannequin-photo { display: block; width: 100%; max-width: 420px; border-radius: 12px; margin-top: 8px; }
 .loan-breaks-head { margin: 10px 0 4px; font-weight: 600; font-size: 14px; }
 .loan-break p { align-self: end; margin: 0 0 10px; }
+.mannequin-note { margin: 10px 0 0; font-weight: 600; }
