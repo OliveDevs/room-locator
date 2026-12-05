@@ -484,11 +484,20 @@ function attachAvail(k,loc){
   const box=document.getElementById('avail');if(!box)return;
   RLAvail.get([id]).then(m=>{if(!box.isConnected)return;const r=m[id];RLAvail.fill(box,r,link);if(RLAvail.level(r)==='none')alternativesFor(k,box)});
 }
+const altMixed=t=>/accessor|adapter|parts|misc|peripheral|^other$|^stands$|^cables$/i.test(t);
+const ALT_SKIP=new Set('and for the ext pin mic male female long short new old cable cables adapter usb with type camera microphone light stand small large mini audio video pro kit set tool tools power wireless digital card cricut dpa canon sony zoom rode dewalt oculus logitech akai novation shure epson manfrotto janome brother apple dell microsoft htc vive'.split(' '));
+const altWords=n=>new Set((n.toLowerCase().match(/[a-z0-9]*[a-z][a-z0-9]*/g)||[]).filter(w=>w.length>=3&&!ALT_SKIP.has(w)));
+const altShare=(a,b)=>{const A=altWords(a.n);return [...altWords(b.n)].some(w=>A.has(w))};
 function alternativesFor(k,box){
-  const own=catalogId(k),pool=K.filter(x=>x!==k&&catalogId(x)&&catalogId(x)!==own),same=pool.filter(x=>x.c===k.c&&x.t===k.t);
+  const own=catalogId(k),pool=K.filter(x=>x!==k&&catalogId(x)&&catalogId(x)!==own&&!/\breserve\b/i.test(x.n));   // reserve copies are held back, so not offered
   Meaning.similar(k.h).catch(()=>[]).then(sim=>{
     const near=new Map(sim),close=x=>near.get(x.h)||0;
-    const picks=[...same.sort((a,b)=>close(b)-close(a)),...pool.filter(x=>!same.includes(x)&&close(x)>=0.6).sort((a,b)=>close(b)-close(a))].slice(0,16);
+    // Only things that could stand in for it. Grab-bag kinds (accessories, adapters, cables, stands, other) hold
+    // unlike things, so there a pick has to share a real word of the name (MOUSE and MOUSE USB-C), or be nearly the same thing.
+    // Brands and words like cable or adapter don't count: a Cricut pen is no stand-in for a Cricut mat.
+    const same=pool.filter(x=>x.t===k.t&&(!altMixed(k.t)?close(x)>=0.6:altShare(k,x)&&close(x)>=0.7||close(x)>=0.85));
+    const other=pool.filter(x=>!same.includes(x)&&(x.c===k.c&&altShare(k,x)&&close(x)>=0.7||close(x)>=0.88));
+    const picks=[...same.sort((a,b)=>close(b)-close(a)),...other.sort((a,b)=>close(b)-close(a))].slice(0,16);
     if(!picks.length)return;
     return RLAvail.get(picks.map(catalogId)).then(m=>{
       if(!box.isConnected)return;
@@ -924,7 +933,7 @@ function roomView(){
     d.innerHTML='<h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p>'};
   const showUnit=(code,shelf)=>{
     if(code==='MANNEQUIN'){const d=document.getElementById('room-detail');d.classList.add('unit-open');app.querySelectorAll('.room-block').forEach(b=>b.classList.remove('selected'));
-      d.innerHTML='<div class="unit-head"><h2>The mannequin</h2><button type="button" class="room-whole">Whole room</button></div><p class="unit-meta">Not for loan. Dressed for the holidays.</p><img class="mannequin-photo" src="mannequin.jpg?v=1" alt="The Lending mannequin in a hard hat, inflatable antlers, sunglasses and a mustache, holding a plaid stocking that says Wade">';
+      d.innerHTML='<div class="unit-head"><h2>The mannequin</h2><button type="button" class="room-whole">Whole room</button></div><img class="mannequin-photo" src="mannequin.jpg?v=1" alt="The Lending mannequin in a hard hat, inflatable antlers, sunglasses and a mustache, holding a plaid stocking that says Wade"><p class="mannequin-note">Not for loan duh. Buuutt dressed to impress</p>';
       d.querySelector('.room-whole').addEventListener('click',wholeRoom);if(matchMedia('(max-width:780px)').matches)d.scrollIntoView({behavior:'smooth',block:'start'});return}
     const unit=ROOM.units.find(u=>u.code===(code==='DOO'?'UND':code)),detail=document.getElementById('room-detail');if(!unit)return;
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));
