@@ -516,3 +516,10 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .loan-break p { align-self: end; margin: 0 0 10px; }
 .mannequin-note { margin: 10px 0 0; font-weight: 600; }
 #subs-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; }
+
+/* phones: "Bundles" keeps the links row short enough that the Dark switch never sits on Map */
+.nav-short { display: none; }
+@media (max-width: 640px) { .nav-long { display: none; } .nav-short { display: inline; } }
+/* Wade's name sits beside his dot, so it never runs under a shelf unit */
+.room-mannequin span { left: 100%; top: 50%; transform: translateY(-50%); margin: 0 0 0 5px; }
+@media (max-width: 380px) { .header-nav { gap: 4px 10px !important; } }
