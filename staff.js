@@ -437,7 +437,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['loans', 'Loan rules'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['loans', 'Loan rules'], ['subs', 'Stand-ins'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
   const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
@@ -1769,6 +1769,27 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   if (demo.on()) new MutationObserver(() => { const t = status.textContent; if (/^(Saved|Deleted|Moved|Added|Taken|Done|Updated)\b/.test(t)) status.textContent = 'Demo mode: that would have saved. Nothing went to the website.'; }).observe(status, { childList: true, characterData: true, subtree: true });
   document.getElementById('demo-off').addEventListener('click', () => { box.checked = false; box.dispatchEvent(new Event('change')); });
   draw();
+})();
+
+// ---- stand-ins: groups of things that can take each other's place (substitutes.json). An out-of-stock item suggests the rest of its group.
+(() => {
+  const box = $('subs-text'), why = $('subs-why');
+  let names = new Set(), cur = { groups: [] };
+  Promise.all([fetch('substitutes.json?v=' + Date.now()).then(r => r.ok ? r.json() : { groups: [] }).catch(() => ({ groups: [] })), fetch('data.json?v=' + Date.now()).then(r => r.json()).catch(() => ({ kinds: [] }))])
+    .then(([s, d]) => { cur = demo.get('substitutes.json') || s; names = new Set((d.kinds || []).map(k => k.n)); box.value = (cur.groups || []).map(g => g.join(' | ')).join('\n'); });
+  const gate = () => { const may = typeof allowed !== 'function' || allowed('subs'), signed = !!keep.get('rl-key'); $('subs-save').disabled = !(signed && may); why.textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Stand-ins off for student staff.'; };
+  setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
+  $('subs-save').addEventListener('click', async e => {
+    const groups = lines(box.value).map(l => [...new Set(l.split('|').map(x => x.trim()).filter(Boolean))]);
+    const short = groups.findIndex(g => g.length < 2);
+    if (short >= 0) { why.textContent = 'Line ' + (short + 1) + ' needs at least two items.'; return; }
+    const unknown = groups.flat().filter(n => names.size && !names.has(n));
+    if (unknown.length) { why.textContent = 'Not in the item list: ' + [...new Set(unknown)].slice(0, 4).join(', ') + '. Use the exact names from the inventory.'; return; }
+    const out = { note: cur.note || 'Stand-ins: things that can take each other’s place.', groups };
+    why.textContent = 'Saving...';
+    if (await publish({ 'substitutes.json': out }, 'Stand-ins: ' + groups.length + ' groups (staff page)', e.target)) { cur = out; why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Item pages use it in about a minute.'; }
+    else why.textContent = status.textContent || 'It didn’t save. Try again.';
+  });
 })();
 
 // ---- loan rules: each semester's loan length, due time and last return day, and the loan between semesters (policy.json)

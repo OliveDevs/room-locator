@@ -515,3 +515,4 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .loan-breaks-head { margin: 10px 0 4px; font-weight: 600; font-size: 14px; }
 .loan-break p { align-self: end; margin: 0 0 10px; }
 .mannequin-note { margin: 10px 0 0; font-weight: 600; }
+#subs-text { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; }

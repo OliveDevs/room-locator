@@ -1,0 +1,378 @@
+{
+ "note": "Stand-ins: things that can take each other's place. When an item is out, its page suggests the others in its group that are in. Items in no group get automatic suggestions. Staff change these on the staff page, under Settings, Stand-ins.",
+ "groups": [
+  [
+   "H4essential Field Recorder",
+   "Zoom H4essential Field Audio Recorder",
+   "Zoom H4nPro Field Audio Recorder",
+   "Zoom H6 Audio Recorder",
+   "Zoom F3 Field Recorder",
+   "Tascam DR-60DmkII Field Recorder",
+   "Zoom H1n Audio Recorder",
+   "Zoom H1 Audio Recorder"
+  ],
+  [
+   "AKG Headphones",
+   "Sony Headphones",
+   "SonyHeadphones EE"
+  ],
+  [
+   "AKAI MPKmini Keyboard II",
+   "AKAI MPKmini Keyboard III",
+   "AKAI MPKmini Keyboard II EE",
+   "M-Audio Oxygen25 MIDI Keyboard"
+  ],
+  [
+   "minilogue xd",
+   "DEEPMIND 12 MIDI Controller",
+   "MicroMoog Synthesizer",
+   "OP-1 Field Synthesizer"
+  ],
+  [
+   "Novation LaunchPad Mini",
+   "AKAI Drum Pad",
+   "Ableton Push 2"
+  ],
+  [
+   "Launch Control XL",
+   "X-Touch Mini USB MIDI Controller",
+   "LIVID Alias 8"
+  ],
+  [
+   "Scarlett 2i2 Audio Interface",
+   "Focusrite Scarlett",
+   "Motu M2 Audio Interface",
+   "U-PHORIA UMC202HD",
+   "ODE Interface"
+  ],
+  [
+   "Audio Mixer 402VLZ4",
+   "Alesis Multimix4 4-Channel Mixer",
+   "802VLZ4 8-Channel Audio Mixer",
+   "Audio Mixer ProFX16"
+  ],
+  [
+   "Rode VideoMic Pro+ Mountable Shotgun Microphone",
+   "Rode DSLR Mic",
+   "Audio-Technica Condenser Shotgun Microphone"
+  ],
+  [
+   "Rode Wireless PRO Microphone",
+   "Sony Omni Wireless Lavalier Microphone",
+   "Dual-Channel Wireless Microphone System",
+   "Wireless Phone Microphone",
+   "Studio Wireless Mic"
+  ],
+  [
+   "Audio-Technica Pro70 Wired Lavalier Microphone",
+   "CAI B3 LAVALIER",
+   "DPA Core Microphone-L"
+  ],
+  [
+   "Shure SM-58 Cardioid Dynamic Microphone",
+   "Shure Microphone",
+   "CAD 22 Handheld Cardioid Microphone",
+   "Beyerdynamic M-58 Omnidirectional Microphone",
+   "Korg Microphone"
+  ],
+  [
+   "WA-87 Microphone",
+   "AKG P420 Microphone",
+   "SM-7B Microphone"
+  ],
+  [
+   "Yeti USB Microphone",
+   "USB Mic"
+  ],
+  [
+   "Bose S1 Pro+ PA System",
+   "PartyBox Bluetooth Speaker"
+  ],
+  [
+   "BX8 Powered Speaker",
+   "Rokit Powered 8 Speaker",
+   "JBL 305P MkII Studio Monitors",
+   "Fostex 6301 Powered Speakers"
+  ],
+  [
+   "Desktop Speakers",
+   "Computer Speaker",
+   "USB Speakers"
+  ],
+  [
+   "Mic Stand",
+   "Multi-Function Stand",
+   "Microphone Tripod"
+  ],
+  [
+   "1/4\" to 1/8\" Adapter",
+   "1/4\" to 1/8\" Audio Adapter.",
+   "1/8\" to 1/4\" Audio Adapter",
+   "1/8\" to 1/4\" Adapter",
+   "1/8\" to 1/4\" AUX"
+  ],
+  [
+   "1/8\" Audio Cable",
+   "1/8\" AUX",
+   "1/8\" M to M Cable"
+  ],
+  [
+   "3.5mm to 2-Male RCA Adapter",
+   "1/8\" to RCA",
+   "RCA Cable, 1/8\" (Audio)"
+  ],
+  [
+   "USB C to A Adapter",
+   "USB C TO A Adapter Type 2"
+  ],
+  [
+   "HDMI Cable",
+   "HDMI Cable 40ft"
+  ],
+  [
+   "HDMI Cable Micro",
+   "Micro HDMI to HDMI"
+  ],
+  [
+   "HDMI Cable Mini",
+   "MiniHDMI"
+  ],
+  [
+   "7-in-1 USB-C Dongle",
+   "USB-C Hub",
+   "USB Hub"
+  ],
+  [
+   "USB C to HDMI",
+   "7-in-1 USB-C Dongle",
+   "USB-C Hub"
+  ],
+  [
+   "Thunderbolt Cable (L)",
+   "Thunderbolt Cable (S)"
+  ],
+  [
+   "USB C to C Cable",
+   "Apple USB C-C Cable - 2m",
+   "USB C to C Cable (L)",
+   "Thunderbolt 3 Cable"
+  ],
+  [
+   "SD Card Reader",
+   "RockeTek Multi Card Reader",
+   "SD to USB A Adapter",
+   "SD to USB A-C Adapter"
+  ],
+  [
+   "128GB SD Card",
+   "128GB microSD"
+  ],
+  [
+   "Extension Cord",
+   "Power Strip"
+  ],
+  [
+   "MOUSE",
+   "MOUSE USB-C"
+  ],
+  [
+   "C920s Pro HD Webcam",
+   "Logitech Web Cam",
+   "MS Web Cam",
+   "Creative Webcam"
+  ],
+  [
+   "USB DVD DRIVE",
+   "USB BluRay Drive"
+  ],
+  [
+   "iPad Pro",
+   "iPad Mini"
+  ],
+  [
+   "DMX USB Pro",
+   "Open DMX USB Interface"
+  ],
+  [
+   "LED LC500 Light Stick",
+   "RGB LED LC500R Light Stick",
+   "Mini Tube Light"
+  ],
+  [
+   "LED Light Kit",
+   "Lighting kit"
+  ],
+  [
+   "Lighting Gel Kit",
+   "Gel Filters"
+  ],
+  [
+   "Projection Screen",
+   "60\" 16:9 Projection Screen"
+  ],
+  [
+   "Epson Projector H723A",
+   "Epson VS330 Projector",
+   "NEC Projector",
+   "Optoma Projector",
+   "Casio Projector",
+   "Panasonic PT-RZ470"
+  ],
+  [
+   "Epson EF-11 Mini LCD Projector",
+   "Apeman M7 Mini Projector",
+   "Pico Pocket Projector",
+   "AAXA M6 Pico Projector"
+  ],
+  [
+   "Light Stand",
+   "Light Stand-ML",
+   "Backlight Base"
+  ],
+  [
+   "Giroptic 360cam",
+   "Yi 360 Camera",
+   "VIRB 360"
+  ],
+  [
+   "GoPro Hero 5 Camcorder",
+   "GoPro Hero Session Camcorder"
+  ],
+  [
+   "Panasonic HC-VX981 Camcorder",
+   "Panasonic HC-VX98 Camcorder",
+   "Panasonic 4K Video Camcorder",
+   "Canon R800",
+   "Sony HXR-NX100 Camcorder",
+   "SONY NX70U Camcorder"
+  ],
+  [
+   "Canon EOS Rebel T7i Camera",
+   "Canon EOS Rebel T8i Camera",
+   "Canon EOS Rebel T6i Camera",
+   "Canon Rebel T7",
+   "EOS Rebel T3 Camera",
+   "Canon EOS 6D Camera",
+   "Nikon D3300 Camera"
+  ],
+  [
+   "Sony a7 III Camera",
+   "A7 IV Camera",
+   "Sony A6000 Camera",
+   "FX3 Full-Frame Cinema Camera"
+  ],
+  [
+   "Canon EOS R6 II Camera",
+   "EOS R50 Camera"
+  ],
+  [
+   "10-18mm Ultra Wide-Angle Contemporary Lens (Sony E-mount)",
+   "12mm f/2.0 wide-angle lens (Sony E-mount)",
+   "Rokinon AF 18mm f/2.8 FE Lens"
+  ],
+  [
+   "Sony E 30mm f/3.5 Macro Lens",
+   "Laowa Sony A 60mm f/2.8 Lens",
+   "Rokinon 100mm f/2.8 Macro Lens"
+  ],
+  [
+   "Canon RF 35mm f/1.8",
+   "Canon RF 50mm f/1.8"
+  ],
+  [
+   "Canon EOS EF - EOS R Lens Mount Adapter",
+   "Mount Adapter EF-EOS R"
+  ],
+  [
+   "Large Tripod",
+   "Magnus VT-4000 Tripod",
+   "Manfrotto 190X Tripod",
+   "Small Tripod",
+   "Compact Action Tripod"
+  ],
+  [
+   "Mini Tripod A",
+   "Mini Tripod B",
+   "Mini Tripod C",
+   "Mini Flex Tripod B",
+   "GorillaPod 1K Flexible Mini-Tripod with Ball Head",
+   "GorillaPod SLR-Zoom Flexible Mini- Tripod w/ BH1-01EN Ball Head"
+  ],
+  [
+   "Phone Tripod Mount",
+   "Tripod Phone Mount",
+   "Phone Mount M",
+   "Shill Smartphone Tripod Mount"
+  ],
+  [
+   "Manfrotto 244 RC Magic Arm",
+   "Magic Arm Type 244",
+   "Magic Arm Type 143",
+   "Magic Arm Clamp",
+   "Mini Clamp Arm"
+  ],
+  [
+   "Glue Gun",
+   "Glue Gun - DT-280F",
+   "Glue Gun DWHT75098",
+   "Gorilla Glue Glue Gun Model 100438"
+  ],
+  [
+   "Heat Gun Type 1",
+   "Heat Gun Type 2"
+  ],
+  [
+   "DeWalt Drill",
+   "DeWalt Impact Driver DCF787",
+   "DeWalt Impact Driver DCF885"
+  ],
+  [
+   "Slip Joint Pliers",
+   "Water Pump Pliers"
+  ],
+  [
+   "Cricut Maker",
+   "Cricut Maker 3",
+   "Cricut Explore"
+  ],
+  [
+   "Janome HD-3000 Sewing Machine",
+   "Janome MOD-19 Sewing Machine",
+   "Brother XL2600i Sewing Machine",
+   "Singer HD Sewing Machine",
+   "Singer Talent Sewing Machine"
+  ],
+  [
+   "Steam Iron",
+   "Steam Iron - Travel"
+  ],
+  [
+   "Steamer",
+   "SteamWave Handheld Steamer"
+  ],
+  [
+   "Automatic Buttonhole Foot",
+   "Transparent Button Hole Presser Foot"
+  ],
+  [
+   "Oculus Quest 2",
+   "Oculus Rift S VR Headset",
+   "Oculus Rift S",
+   "HTC VIVE Pro VR Kit",
+   "HTC VIVE Kit",
+   "Oculus RIFT",
+   "Odyssey",
+   "Lenovo Explorer",
+   "Acer Mixed Reality Headset and Controllers"
+  ],
+  [
+   "Kinect2",
+   "Intel RealSense",
+   "Leap Controller"
+  ],
+  [
+   "Xbox Control Wireless",
+   "Xbox Control USB"
+  ]
+ ]
+}
