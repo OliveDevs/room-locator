@@ -506,3 +506,11 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 
 .loan-term { background: var(--soft); border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 12px; }
 .loan-between { margin: 18px 0 8px; font-size: 16px; }
+
+/* the mannequin: not a shelf, but tapping it says hi */
+.room-mannequin { position: absolute; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; background: #1d1d1f; border: 0; padding: 0; cursor: pointer; }
+.room-mannequin span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 3px; font-size: 11px; color: var(--ink); white-space: nowrap; }
+.room-mannequin:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.mannequin-photo { display: block; width: 100%; max-width: 420px; border-radius: 12px; margin-top: 8px; }
+.loan-breaks-head { margin: 10px 0 4px; font-weight: 600; font-size: 14px; }
+.loan-break p { align-self: end; margin: 0 0 10px; }
