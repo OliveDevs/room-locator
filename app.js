@@ -488,9 +488,13 @@ const altMixed=t=>/accessor|adapter|parts|misc|peripheral|^other$|^stands$|^cabl
 const ALT_SKIP=new Set('and for the ext pin mic male female long short new old cable cables adapter usb with type camera microphone light stand small large mini audio video pro kit set tool tools power wireless digital card cricut dpa canon sony zoom rode dewalt oculus logitech akai novation shure epson manfrotto janome brother apple dell microsoft htc vive'.split(' '));
 const altWords=n=>new Set((n.toLowerCase().match(/[a-z0-9]*[a-z][a-z0-9]*/g)||[]).filter(w=>w.length>=3&&!ALT_SKIP.has(w)));
 const altShare=(a,b)=>{const A=altWords(a.n);return [...altWords(b.n)].some(w=>A.has(w))};
+// Stand-ins Lending chose (substitutes.json, edited on the staff page). An item in a group only ever suggests the rest of its group.
+let SUBS=null;const subsReady=()=>SUBS||(SUBS=fetch('substitutes.json?v='+Date.now()).then(r=>r.ok?r.json():{groups:[]}).catch(()=>({groups:[]})));
 function alternativesFor(k,box){
   const own=catalogId(k),pool=K.filter(x=>x!==k&&catalogId(x)&&catalogId(x)!==own&&!/\breserve\b/i.test(x.n));   // reserve copies are held back, so not offered
-  Meaning.similar(k.h).catch(()=>[]).then(sim=>{
+  Promise.all([subsReady(),Meaning.similar(k.h).catch(()=>[])]).then(([subs,sim])=>{
+    const mine=(subs.groups||[]).filter(g=>g.includes(k.n));
+    if(mine.length){const names=[...new Set(mine.flat())].filter(n=>n!==k.n);const picks=names.map(n=>pool.find(x=>x.n===n)).filter(Boolean).slice(0,16);return picks.length&&showAlts(picks)}
     const near=new Map(sim),close=x=>near.get(x.h)||0;
     // Only things that could stand in for it. Grab-bag kinds (accessories, adapters, cables, stands, other) hold
     // unlike things, so there a pick has to share a real word of the name (MOUSE and MOUSE USB-C), or be nearly the same thing.
@@ -498,12 +502,13 @@ function alternativesFor(k,box){
     const same=pool.filter(x=>x.t===k.t&&(!altMixed(k.t)?close(x)>=0.6:altShare(k,x)&&close(x)>=0.7||close(x)>=0.85));
     const other=pool.filter(x=>!same.includes(x)&&(x.c===k.c&&altShare(k,x)&&close(x)>=0.7||close(x)>=0.88));
     const picks=[...same.sort((a,b)=>close(b)-close(a)),...other.sort((a,b)=>close(b)-close(a))].slice(0,16);
-    if(!picks.length)return;
+    if(picks.length)return showAlts(picks)});
+  function showAlts(picks){
     return RLAvail.get(picks.map(catalogId)).then(m=>{
       if(!box.isConnected)return;
       const inNow=picks.filter(x=>/^(available|limited)$/.test(RLAvail.level(m[catalogId(x)]))).slice(0,4);
       box.insertAdjacentHTML('beforeend','<div class="avail-alts">'+pup('sad','pup-alts')+'<p><strong>'+(inNow.length?'In right now instead':'Nothing similar is in right now either')+'</strong></p>'+(inNow.length?'<ul>'+inNow.map(x=>{const r=m[catalogId(x)];return '<li><a href="#i'+esc(x.h)+'">'+esc(x.n)+'</a> <span class="card-avail" data-level="'+RLAvail.level(r)+'">'+RLAvail.cardHtml(r)+'</span></li>'}).join('')+'</ul>':'')+'</div>');
-    })});
+    })}
 }
 function itemView(k,fromConsole){
   app.style.setProperty('--cat',catColor(k.c));app.style.setProperty('--cat-ink',CAT_INK[k.c]||'#000');
