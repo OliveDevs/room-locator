@@ -428,7 +428,7 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=hello-1');
+    if (!window.Room3D) await loadScript('room3d.js?v=wade-1');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
@@ -907,7 +907,7 @@ function roomView(){
     '<div class="room-units" role="group" aria-label="Shelving units">'+placed.map(u=>'<button type="button" class="room-unit-pick" data-unit="'+esc(u.code)+'" style="--unit:'+unitHex(u)+'">'+esc(nameOf(u))+'</button>').join('')+'</div></section>'+
     '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
     '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
-    (ROOM.desk||DESK_RECTS).map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<button type="button" class="room-mannequin" data-unit="MANNEQUIN" style="left:'+((ROOM.mannequin||[11,124])[0]/2)+'%;top:'+((ROOM.mannequin||[11,124])[1]/1.5)+'%" aria-label="The mannequin"><span>Mannequin</span></button>'+'<span class="room-tag room-tag-desk"'+(ROOM.desk?' style="left:'+(ROOM.desk[0][0]/2+1)+'%;top:'+(ROOM.desk[0][1]/1.5+1)+'%"':'')+'>Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
+    (ROOM.desk||DESK_RECTS).map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<button type="button" class="room-mannequin" data-unit="MANNEQUIN" style="left:'+((ROOM.mannequin||[11,124])[0]/2)+'%;top:'+((ROOM.mannequin||[11,124])[1]/1.5)+'%" aria-label="Wade, the mannequin"><span>Wade</span></button>'+'<span class="room-tag room-tag-desk"'+(ROOM.desk?' style="left:'+(ROOM.desk[0][0]/2+1)+'%;top:'+(ROOM.desk[0][1]/1.5+1)+'%"':'')+'>Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
     placed.map(u=>{const small=(u.rect[2]-u.rect[0])<12,tall=(u.rect[3]-u.rect[1])/1.5>(u.rect[2]-u.rect[0])/2*1.4;
       return '<button type="button" class="room-block'+(small?' small':'')+(tall?' tall':'')+'" data-unit="'+esc(u.code)+'" style="'+pos(u.rect)+';--cat:'+unitHex(u)+';--cat-ink:#1f1e1d"><span>'+esc(nameOf(u))+'</span></button>'}).join('')+
     '</div></div><div id="room-detail" class="room-detail"><h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p></div></div>'+
@@ -933,7 +933,7 @@ function roomView(){
     d.innerHTML='<h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p>'};
   const showUnit=(code,shelf)=>{
     if(code==='MANNEQUIN'){const d=document.getElementById('room-detail');d.classList.add('unit-open');app.querySelectorAll('.room-block').forEach(b=>b.classList.remove('selected'));
-      d.innerHTML='<div class="unit-head"><h2>The mannequin</h2><button type="button" class="room-whole">Whole room</button></div><img class="mannequin-photo" src="mannequin.jpg?v=1" alt="The Lending mannequin in a hard hat, inflatable antlers, sunglasses and a mustache, holding a plaid stocking that says Wade"><p class="mannequin-note">Not for loan duh. Buuutt dressed to impress</p>';
+      d.innerHTML='<div class="unit-head"><h2>Wade</h2><button type="button" class="room-whole">Whole room</button></div><img class="mannequin-photo" src="mannequin.jpg?v=1" alt="Wade, the Lending mannequin, in a hard hat, inflatable antlers, sunglasses and a mustache, holding a plaid stocking that says Wade"><p class="mannequin-note">Dressed to impress. Not for loan lol</p>';
       d.querySelector('.room-whole').addEventListener('click',wholeRoom);if(matchMedia('(max-width:780px)').matches)d.scrollIntoView({behavior:'smooth',block:'start'});return}
     const unit=ROOM.units.find(u=>u.code===(code==='DOO'?'UND':code)),detail=document.getElementById('room-detail');if(!unit)return;
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));

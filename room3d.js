@@ -78,8 +78,8 @@ window.Room3D = {
       const base = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 1, 16), dark); base.position.set(x, 0.5, z); scene.add(base);
       const head = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), dark); head.position.set(x, 39, z); scene.add(head);
       keep(body); parts.push(legs, base, head); [legs, base, head].forEach(o => { o.userData.unit0 = null; o.userData.op = 1; o.userData.tr = false; });
-      label('Mannequin', x, 50, z);
-      if (opts.pickUnits) { const tag = scene.children[scene.children.length - 1]; Object.assign(tag.userData, { unit: 'MANNEQUIN', shelf: 0, name: 'Mannequin', isLabel: true, hello: true }); unitLabels.push(tag); } }
+      label('Wade', x, 50, z);
+      if (opts.pickUnits) { const tag = scene.children[scene.children.length - 1]; Object.assign(tag.userData, { unit: 'MANNEQUIN', shelf: 0, name: 'Wade', isLabel: true, hello: true }); unitLabels.push(tag); } }
     if (!room.trueScale) {   // the measured plan doesn't place the carts yet
     [117, 130.5].forEach((cz, i) => { const [x, z] = at(20.4, cz), wood = new THREE.MeshLambertMaterial({ color: COLOR.woodDark });
       const tub = new THREE.Mesh(new THREE.BoxGeometry(6, 9, 10), wood); tub.position.set(x, 7, z); scene.add(keep(tub));
