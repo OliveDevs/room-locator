@@ -428,7 +428,7 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=wade-1');
+    if (!window.Room3D) await loadScript('room3d.js?v=room-true-1');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
