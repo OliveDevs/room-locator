@@ -3,5 +3,14 @@
   "loanDays": 3,
   "dueTime": "18:00",
   "semesterEnd": "2026-12-15",
-  "semesterName": "fall semester"
+  "semesterName": "fall semester",
+  "terms": [
+    {
+      "name": "fall semester",
+      "start": "2026-08-24",
+      "end": "2026-12-15",
+      "loanDays": 3,
+      "dueTime": "18:00"
+    }
+  ]
 }

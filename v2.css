@@ -503,3 +503,6 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .cat-name, .cat-item { transition: none; } }
 #count .link-button { margin-left: 8px; }
+
+.loan-term { background: var(--soft); border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 12px; }
+.loan-between { margin: 18px 0 8px; font-size: 16px; }

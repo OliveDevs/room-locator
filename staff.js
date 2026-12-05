@@ -1771,13 +1771,27 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   draw();
 })();
 
-// ---- loan rules: how long a loan is, when it's due, and the last return day of the semester (policy.json)
+// ---- loan rules: each semester's loan length, due time and last return day, and the loan between semesters (policy.json)
 (() => {
-  const f = { days: $('loan-days'), time: $('loan-time'), end: $('loan-end'), name: $('loan-name') };
-  let cur = { loanDays: 3, dueTime: '18:00', semesterEnd: '', semesterName: 'fall semester' };
-  const fill = p => { cur = { ...cur, ...p }; f.days.value = cur.loanDays; f.time.value = cur.dueTime; f.end.value = cur.semesterEnd || ''; f.name.value = cur.semesterName || ''; };
-  const read = () => fetch('policy.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  read().then(p => fill(demo.get('policy.json') || p));
+  const f = { days: $('loan-days'), time: $('loan-time') }, box = $('loan-terms');
+  let cur = { loanDays: 3, dueTime: '18:00', terms: [] };
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const row = t => {
+    const d = document.createElement('div'); d.className = 'loan-term';
+    d.innerHTML = '<div class="loan-grid"><label>Semester<input data-k="name" placeholder="spring semester" autocomplete="off"></label><label>First day<input data-k="start" type="date"></label><label>Last day to return things<input data-k="end" type="date"></label><label>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label>Due at<input data-k="dueTime" type="time"></label></div><p class="tool-note"><span data-now></span> <button type="button" class="link-button" data-remove>Remove this semester</button></p>';
+    for (const el of d.querySelectorAll('[data-k]')) el.value = t[el.dataset.k] ?? '';
+    const now = () => { const s = d.querySelector('[data-k=start]').value, e = d.querySelector('[data-k=end]').value, n = today(); d.querySelector('[data-now]').textContent = s && e && s <= n && n <= e ? 'In use now.' : e && e < n ? 'Over.' : s && s > n ? 'Starts later.' : ''; };
+    d.addEventListener('input', now); now();
+    d.querySelector('[data-remove]').addEventListener('click', () => d.remove());
+    return d;
+  };
+  const fill = p => {
+    cur = { ...cur, ...p }; f.days.value = cur.loanDays; f.time.value = cur.dueTime;
+    const terms = Array.isArray(cur.terms) && cur.terms.length ? cur.terms : cur.semesterEnd ? [{ name: cur.semesterName || 'semester', start: '', end: cur.semesterEnd, loanDays: cur.loanDays, dueTime: cur.dueTime }] : [];
+    box.innerHTML = ''; for (const t of terms) box.appendChild(row(t));
+  };
+  fetch('policy.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(p => fill(demo.get('policy.json') || p));
+  $('loan-add').addEventListener('click', () => box.appendChild(row({ name: '', start: '', end: '', loanDays: f.days.value || 3, dueTime: f.time.value || '18:00' })));
   const gate = () => {   // student staff can be kept out of it, like any other tool
     const may = typeof allowed !== 'function' || allowed('loans'), signed = !!keep.get('rl-key');
     $('loan-save').disabled = !(signed && may);
@@ -1785,14 +1799,24 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   };
   setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
   $('loan-save').addEventListener('click', async e => {
-    const days = Math.round(Number(f.days.value));
-    if (!(days >= 1 && days <= 120)) { $('loan-why').textContent = 'The usual loan has to be between 1 and 120 days.'; return; }
-    if (!/^\d\d:\d\d$/.test(f.time.value)) { $('loan-why').textContent = 'Pick the time things are due.'; return; }
-    const out = { note: cur.note || 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.',
-      loanDays: days, dueTime: f.time.value, semesterEnd: f.end.value || '', semesterName: f.name.value.trim() || 'semester' };
-    $('loan-why').textContent = 'Saving...';
-    if (await publish({ 'policy.json': out }, 'Loan rules: ' + days + (days === 1 ? ' day' : ' days') + ', due ' + out.dueTime + (out.semesterEnd ? ', everything back by ' + out.semesterEnd : '') + ' (staff page)', e.target)) {
-      cur = out; $('loan-why').textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';
-    } else $('loan-why').textContent = status.textContent || 'It didn\u2019t save. Try again.';
+    const why = $('loan-why'), days = Math.round(Number(f.days.value));
+    if (!(days >= 1 && days <= 120)) { why.textContent = 'The loan between semesters has to be between 1 and 120 days.'; return; }
+    if (!/^\d\d:\d\d$/.test(f.time.value)) { why.textContent = 'Pick the time things are due between semesters.'; return; }
+    const terms = [...box.children].map(d => Object.fromEntries([...d.querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.dataset.k === 'loanDays' ? Math.round(Number(el.value)) : el.value.trim()])));
+    for (const t of terms) {
+      const n = t.name || 'A semester';
+      if (!t.name) { why.textContent = 'Give every semester a name, like spring semester.'; return; }
+      if (!t.start || !t.end) { why.textContent = n + ' needs a first day and a last return day.'; return; }
+      if (t.end < t.start) { why.textContent = n + ' ends before it starts.'; return; }
+      if (!(t.loanDays >= 1 && t.loanDays <= 120)) { why.textContent = n + ' needs a loan between 1 and 120 days.'; return; }
+      if (!/^\d\d:\d\d$/.test(t.dueTime)) { why.textContent = n + ' needs a due time.'; return; }
+    }
+    terms.sort((a, b) => a.start < b.start ? -1 : 1);
+    for (let i = 1; i < terms.length; i++) if (terms[i].start <= terms[i - 1].end) { why.textContent = terms[i - 1].name + ' and ' + terms[i].name + ' overlap. Fix the dates.'; return; }
+    const out = { note: 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.', loanDays: days, dueTime: f.time.value, terms };
+    why.textContent = 'Saving...';
+    if (await publish({ 'policy.json': out }, 'Loan rules: ' + (terms.length ? terms.map(t => t.name + ' ' + t.loanDays + (t.loanDays === 1 ? ' day' : ' days') + ' until ' + t.end).join('; ') : days + ' days') + ' (staff page)', e.target)) {
+      fill(out); why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';
+    } else why.textContent = status.textContent || 'It didn\u2019t save. Try again.';
   });
 })();

@@ -5,6 +5,16 @@ let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS
 // Loan rules staff can change on the staff page (policy.json): how long a loan is, what time it's due, and the last return day of the semester
 let POLICY={loanDays:3,dueTime:'18:00',semesterEnd:'',semesterName:'semester'};
 const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' a.m.':' p.m.')};
+// staff can set each semester's own rules ahead of time (policy.json terms); the one that holds today wins.
+// Between semesters there is no last return day and the everyday loan applies.
+function applyTerm(){
+  if(!Array.isArray(POLICY.terms)||!POLICY.terms.length)return;
+  const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const t=POLICY.terms.find(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
+  POLICY=t?{...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:t.end,semesterName:t.name||'semester'}:{...POLICY,semesterEnd:'',semesterName:'semester'};
+}
+// how many loan days are really left: the usual loan, or fewer when the semester ends first
+function loanDaysLeft(){const end=semesterEndDate(),days=Number(POLICY.loanDays)||3;if(!end||end<new Date())return days;const a=new Date();a.setHours(0,0,0,0);const b=new Date(end);b.setHours(0,0,0,0);return Math.min(days,Math.max(0,Math.round((b-a)/864e5)))}
 const semesterEndDate=()=>{if(!POLICY.semesterEnd)return null;const [h,m]=String(POLICY.dueTime||'18:00').split(':').map(Number);const d=new Date(POLICY.semesterEnd+'T00:00');if(Number.isNaN(d.getTime()))return null;d.setHours(h||18,m||0,0,0);return d};
 const dayWords=d=>d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
 const MODEL_CHOICES={
@@ -600,7 +610,7 @@ function rulesView(){
   app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
     '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the current hours before you go.</p></section>'+
-    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, the end of the '+esc(POLICY.semesterName||'semester')+', whatever the loan.</p>':'')+'</section>'+
+    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, the end of the '+esc(POLICY.semesterName||'semester')+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+'</section>'+
     '<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
@@ -1043,6 +1053,6 @@ function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');a
   }
   window.scrollTo(0,0);
 }
-fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p)POLICY={...POLICY,...p}}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
+fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p){POLICY={...POLICY,...p};applyTerm()}}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
   if(kits&&Array.isArray(kits.kits)){const by=Object.fromEntries(ALL.map(k=>[k.n,k]));KITS=kits.kits.map(x=>({...x,parts:x.parts.map(p=>({...p,pick:p.pick.filter(n=>!by[n]||by[n].x!==0)}))}))}   /* a removed item drops out of its kits */
   PHOTO=photos;ROOM=room;if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'}));
