@@ -1778,7 +1778,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const row = t => {
     const d = document.createElement('div'); d.className = 'loan-term';
-    d.innerHTML = '<div class="loan-grid"><label>Semester<input data-k="name" placeholder="spring semester" autocomplete="off"></label><label>First day<input data-k="start" type="date"></label><label>Last day to return things<input data-k="end" type="date"></label><label>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label>Due at<input data-k="dueTime" type="time"></label></div><p class="tool-note"><span data-now></span> <button type="button" class="link-button" data-remove>Remove this semester</button></p>';
+    d.innerHTML = '<div class="loan-grid"><label>Semester<input data-k="name" placeholder="spring semester" autocomplete="off"></label><label>First day<input data-k="start" type="date"></label><label>Last day to return things<input data-k="end" type="date"></label><label>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label>Due at<input data-k="dueTime" type="time"></label></div><p class="loan-breaks-head">Breaks: things are due back the day before each one starts</p><div data-breaks></div><p class="tool-note"><button type="button" class="link-button" data-add-break>Add a break</button> · <span data-now></span> <button type="button" class="link-button" data-remove>Remove this semester</button></p>';
+    const breakRow = b => { const r = document.createElement('div'); r.className = 'loan-grid loan-break'; r.innerHTML = '<label>Break<input data-b="name" placeholder="spring break" autocomplete="off"></label><label>First day of the break<input data-b="start" type="date"></label><p><button type="button" class="link-button" data-drop>Remove</button></p>'; r.querySelector('[data-b=name]').value = b.name || ''; r.querySelector('[data-b=start]').value = b.start || ''; r.querySelector('[data-drop]').addEventListener('click', () => r.remove()); return r; };
+    for (const b of t.breaks || []) d.querySelector('[data-breaks]').appendChild(breakRow(b));
+    d.querySelector('[data-add-break]').addEventListener('click', () => d.querySelector('[data-breaks]').appendChild(breakRow({})));
     for (const el of d.querySelectorAll('[data-k]')) el.value = t[el.dataset.k] ?? '';
     const now = () => { const s = d.querySelector('[data-k=start]').value, e = d.querySelector('[data-k=end]').value, n = today(); d.querySelector('[data-now]').textContent = s && e && s <= n && n <= e ? 'In use now.' : e && e < n ? 'Over.' : s && s > n ? 'Starts later.' : ''; };
     d.addEventListener('input', now); now();
@@ -1802,7 +1805,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const why = $('loan-why'), days = Math.round(Number(f.days.value));
     if (!(days >= 1 && days <= 120)) { why.textContent = 'The loan between semesters has to be between 1 and 120 days.'; return; }
     if (!/^\d\d:\d\d$/.test(f.time.value)) { why.textContent = 'Pick the time things are due between semesters.'; return; }
-    const terms = [...box.children].map(d => Object.fromEntries([...d.querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.dataset.k === 'loanDays' ? Math.round(Number(el.value)) : el.value.trim()])));
+    const terms = [...box.children].map(d => ({ ...Object.fromEntries([...d.querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.dataset.k === 'loanDays' ? Math.round(Number(el.value)) : el.value.trim()])), breaks: [...d.querySelectorAll('.loan-break')].map(r => ({ name: r.querySelector('[data-b=name]').value.trim(), start: r.querySelector('[data-b=start]').value })).filter(b => b.name || b.start) }));
     for (const t of terms) {
       const n = t.name || 'A semester';
       if (!t.name) { why.textContent = 'Give every semester a name, like spring semester.'; return; }
@@ -1810,6 +1813,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       if (t.end < t.start) { why.textContent = n + ' ends before it starts.'; return; }
       if (!(t.loanDays >= 1 && t.loanDays <= 120)) { why.textContent = n + ' needs a loan between 1 and 120 days.'; return; }
       if (!/^\d\d:\d\d$/.test(t.dueTime)) { why.textContent = n + ' needs a due time.'; return; }
+      for (const b of t.breaks) { if (!b.name || !b.start) { why.textContent = 'Every break in ' + n + ' needs a name and a first day.'; return; } if (b.start <= t.start || b.start > t.end) { why.textContent = b.name + ' has to start inside ' + n + '.'; return; } }
     }
     terms.sort((a, b) => a.start < b.start ? -1 : 1);
     for (let i = 1; i < terms.length; i++) if (terms[i].start <= terms[i - 1].end) { why.textContent = terms[i - 1].name + ' and ' + terms[i].name + ' overlap. Fix the dates.'; return; }

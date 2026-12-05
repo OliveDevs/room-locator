@@ -9,9 +9,14 @@ const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);return
 // Between semesters there is no last return day and the everyday loan applies.
 function applyTerm(){
   if(!Array.isArray(POLICY.terms)||!POLICY.terms.length)return;
-  const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=iso(new Date());
   const t=POLICY.terms.find(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
-  POLICY=t?{...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:t.end,semesterName:t.name||'semester'}:{...POLICY,semesterEnd:'',semesterName:'semester'};
+  if(!t){POLICY={...POLICY,semesterEnd:'',semesterName:'semester',cutoffWhy:'',cutoffs:[]};return}
+  // every return-by day left this semester: the day before each break, and the semester's last return day
+  const dayBefore=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-1);return iso(d)};
+  const cutoffs=(t.breaks||[]).filter(b=>b.start&&b.name).map(b=>({date:dayBefore(b.start),why:'the day before '+b.name})).concat([{date:t.end,why:'the end of the '+(t.name||'semester')}])
+    .filter(c=>c.date>=today).sort((a,b)=>a.date<b.date?-1:1);
+  POLICY={...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:cutoffs[0].date,semesterName:t.name||'semester',cutoffWhy:cutoffs[0].why,cutoffs};
 }
 // how many loan days are really left: the usual loan, or fewer when the semester ends first
 function loanDaysLeft(){const end=semesterEndDate(),days=Number(POLICY.loanDays)||3;if(!end||end<new Date())return days;const a=new Date();a.setHours(0,0,0,0);const b=new Date(end);b.setHours(0,0,0,0);return Math.min(days,Math.max(0,Math.round((b-a)/864e5)))}
@@ -146,7 +151,7 @@ function attachCalendar(k,fromConsole){
     const end=semesterEndDate(),capped=end&&due>end&&end>new Date();
     if(capped)due=end;
     input.value=localDateTime(due);
-    status.textContent=capped?'Filled in with '+dayWords(end)+', the last day to return things this '+(POLICY.semesterName||'semester')+'. Everything comes back by then. If your checkout email says something else, change it.'
+    status.textContent=capped?'Filled in with '+dayWords(end)+', '+(POLICY.cutoffWhy||'the last day to return things this '+(POLICY.semesterName||'semester'))+'. Everything comes back by then. If your checkout email says something else, change it.'
       :'Filled in with the usual loan: '+days+(days===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. If your checkout email says something else, change it.';
   };
   const extend=document.getElementById('extend-link');
@@ -423,7 +428,7 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=focus-2');
+    if (!window.Room3D) await loadScript('room3d.js?v=hello-1');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
@@ -610,7 +615,7 @@ function rulesView(){
   app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
     '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the current hours before you go.</p></section>'+
-    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, the end of the '+esc(POLICY.semesterName||'semester')+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+'</section>'+
+    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, '+esc(POLICY.cutoffWhy||'the end of the '+(POLICY.semesterName||'semester'))+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+((POLICY.cutoffs||[]).length>1?'<p>Later return-by days this '+esc(POLICY.semesterName||'semester')+': '+POLICY.cutoffs.slice(1).map(c=>dayWords(new Date(c.date+'T12:00')).replace(/,? at .*$/,'')+' ('+esc(c.why)+')').join('; ')+'.</p>':'')+'<p>Nothing goes out over winter break. Borrowing over a mid-semester break needs Lending\u2019s OK: email help@ideate.cmu.edu at least two weeks before.</p>'+'</section>'+
     '<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
@@ -893,7 +898,7 @@ function roomView(){
     '<div class="room-units" role="group" aria-label="Shelving units">'+placed.map(u=>'<button type="button" class="room-unit-pick" data-unit="'+esc(u.code)+'" style="--unit:'+unitHex(u)+'">'+esc(nameOf(u))+'</button>').join('')+'</div></section>'+
     '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
     '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
-    (ROOM.desk||DESK_RECTS).map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<span class="room-tag room-tag-desk"'+(ROOM.desk?' style="left:'+(ROOM.desk[0][0]/2+1)+'%;top:'+(ROOM.desk[0][1]/1.5+1)+'%"':'')+'>Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
+    (ROOM.desk||DESK_RECTS).map(r=>'<span class="room-desk" style="'+pos(r)+'"></span>').join('')+'<button type="button" class="room-mannequin" data-unit="MANNEQUIN" style="left:'+((ROOM.mannequin||[11,124])[0]/2)+'%;top:'+((ROOM.mannequin||[11,124])[1]/1.5)+'%" aria-label="The mannequin"><span>Mannequin</span></button>'+'<span class="room-tag room-tag-desk"'+(ROOM.desk?' style="left:'+(ROOM.desk[0][0]/2+1)+'%;top:'+(ROOM.desk[0][1]/1.5+1)+'%"':'')+'>Front desk</span><span class="room-door" style="top:'+(119/1.5)+'%;height:'+(30/1.5)+'%"></span><span class="room-tag room-tag-door">Way in</span>'+
     placed.map(u=>{const small=(u.rect[2]-u.rect[0])<12,tall=(u.rect[3]-u.rect[1])/1.5>(u.rect[2]-u.rect[0])/2*1.4;
       return '<button type="button" class="room-block'+(small?' small':'')+(tall?' tall':'')+'" data-unit="'+esc(u.code)+'" style="'+pos(u.rect)+';--cat:'+unitHex(u)+';--cat-ink:#1f1e1d"><span>'+esc(nameOf(u))+'</span></button>'}).join('')+
     '</div></div><div id="room-detail" class="room-detail"><h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p></div></div>'+
@@ -918,6 +923,9 @@ function roomView(){
     document.getElementById('room-unit-choice').value='';const d=document.getElementById('room-detail');d.classList.remove('unit-open');
     d.innerHTML='<h2>Choose a unit</h2><p>Tap a unit\u2019s name in the room, or choose it from the list above, to see every shelf and what is on it.</p>'};
   const showUnit=(code,shelf)=>{
+    if(code==='MANNEQUIN'){const d=document.getElementById('room-detail');d.classList.add('unit-open');app.querySelectorAll('.room-block').forEach(b=>b.classList.remove('selected'));
+      d.innerHTML='<div class="unit-head"><h2>The mannequin</h2><button type="button" class="room-whole">Whole room</button></div><p class="unit-meta">Not for loan. Dressed for the holidays.</p><img class="mannequin-photo" src="mannequin.jpg?v=1" alt="The Lending mannequin in a hard hat, inflatable antlers, sunglasses and a mustache, holding a plaid stocking that says Wade">';
+      d.querySelector('.room-whole').addEventListener('click',wholeRoom);if(matchMedia('(max-width:780px)').matches)d.scrollIntoView({behavior:'smooth',block:'start'});return}
     const unit=ROOM.units.find(u=>u.code===(code==='DOO'?'UND':code)),detail=document.getElementById('room-detail');if(!unit)return;
     app.querySelectorAll('.room-block').forEach(b=>b.classList.toggle('selected',b.dataset.unit===unit.code));
     app.querySelectorAll('.room-unit-pick').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===unit.code)));
@@ -934,6 +942,7 @@ function roomView(){
     if(matchMedia('(max-width:780px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
   };
   app.querySelectorAll('.room-block').forEach(button=>button.addEventListener('click',()=>showUnit(button.dataset.unit)));
+  app.querySelectorAll('.room-mannequin').forEach(button=>button.addEventListener('click',()=>showUnit('MANNEQUIN')));
   const openUnit=code=>{if(!code){wholeRoom();return}view?.mark([]);view?.focus(together(code));showUnit(code)};
   app.querySelectorAll('.room-unit-pick').forEach(button=>button.addEventListener('click',()=>{openUnit(button.dataset.unit);document.getElementById('room-detail').scrollIntoView({behavior:'smooth',block:'nearest'})}));
   document.getElementById('room-unit-choice').addEventListener('change', event => openUnit(event.target.value));
@@ -1055,4 +1064,4 @@ function route(){if(!DATA)return;document.body.classList.remove('has-pdp-bar');a
 }
 fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p){POLICY={...POLICY,...p};applyTerm()}}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v=catalog-1').then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v=catalog-1').then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layout.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits,layout])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
   if(kits&&Array.isArray(kits.kits)){const by=Object.fromEntries(ALL.map(k=>[k.n,k]));KITS=kits.kits.map(x=>({...x,parts:x.parts.map(p=>({...p,pick:p.pick.filter(n=>!by[n]||by[n].x!==0)}))}))}   /* a removed item drops out of its kits */
-  PHOTO=photos;ROOM=room;if(layout&&layout.units){ROOM={...room,trueScale:true,desk:layout.desk,units:room.units.map(u=>layout.units[u.code]?{...u,rect:layout.units[u.code]}:u)}}if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'}));
+  PHOTO=photos;ROOM=room;if(layout&&layout.units){ROOM={...room,trueScale:true,desk:layout.desk,mannequin:layout.mannequin,units:room.units.map(u=>layout.units[u.code]?{...u,rect:layout.units[u.code]}:u)}}if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'}));

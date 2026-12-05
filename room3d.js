@@ -72,14 +72,15 @@ window.Room3D = {
       const [x, z] = at((a + c) / 2, (b + d) / 2); m.position.set(x, 10, z); scene.add(keep(m));
     });
     { const [x, z] = room.trueScale && room.desk ? at((desk[0][0] + desk[0][2]) / 2, (desk[0][1] + desk[0][3]) / 2) : at(87, 130); label('Front desk', x, 30, z); }
-    if (!room.trueScale) {   // the measured plan doesn't place the mannequin or the carts yet
-    { const dark = new THREE.MeshLambertMaterial({ color: 0x1d1d1f }), [x, z] = at(11, 124);
+    { const dark = new THREE.MeshLambertMaterial({ color: 0x1d1d1f }), [x, z] = room.mannequin ? at(...room.mannequin) : at(11, 124);
       const body = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3, 30, 16), dark); body.position.set(x, 21, z); scene.add(body);
       const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 8, 8), dark); legs.position.set(x, 4, z); scene.add(legs);
       const base = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 1, 16), dark); base.position.set(x, 0.5, z); scene.add(base);
       const head = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), dark); head.position.set(x, 39, z); scene.add(head);
       keep(body); parts.push(legs, base, head); [legs, base, head].forEach(o => { o.userData.unit0 = null; o.userData.op = 1; o.userData.tr = false; });
-      label('Mannequin', x, 50, z); }
+      label('Mannequin', x, 50, z);
+      if (opts.pickUnits) { const tag = scene.children[scene.children.length - 1]; Object.assign(tag.userData, { unit: 'MANNEQUIN', shelf: 0, name: 'Mannequin', isLabel: true, hello: true }); unitLabels.push(tag); } }
+    if (!room.trueScale) {   // the measured plan doesn't place the carts yet
     [117, 130.5].forEach((cz, i) => { const [x, z] = at(20.4, cz), wood = new THREE.MeshLambertMaterial({ color: COLOR.woodDark });
       const tub = new THREE.Mesh(new THREE.BoxGeometry(6, 9, 10), wood); tub.position.set(x, 7, z); scene.add(keep(tub));
       const handle = new THREE.Mesh(new THREE.BoxGeometry(1, 6, 1), wood); handle.position.set(x, 14, z - 4.5); scene.add(handle); handle.userData = { unit0: null, op: 1, tr: false }; parts.push(handle);
@@ -130,7 +131,7 @@ window.Room3D = {
       return h ? h.object : null;
     };
     const tip = document.createElement('p'); tip.className = 'room3d-tip'; holder.appendChild(tip);
-    const describe = m => m && m.userData.isLabel ? m.userData.name + ' · tap to see every shelf' : m ? m.userData.name + ', shelf ' + m.userData.shelf + ' · ' + (n => n ? n + (n === 1 ? ' thing' : ' things') : 'empty')(countOnShelf(m.userData.unit, m.userData.shelf)) : (opts.idleTip || 'Drag to turn the room. Click a shelf to pick it.');
+    const describe = m => m && m.userData.isLabel ? m.userData.name + (m.userData.hello ? ' · tap to say hi' : ' · tap to see every shelf') : m ? m.userData.name + ', shelf ' + m.userData.shelf + ' · ' + (n => n ? n + (n === 1 ? ' thing' : ' things') : 'empty')(countOnShelf(m.userData.unit, m.userData.shelf)) : (opts.idleTip || 'Drag to turn the room. Click a shelf to pick it.');
     renderer.domElement.addEventListener('pointermove', e => { const m = hit(e); if (m !== hovered) { hovered = m; renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; tip.textContent = describe(m); paint(); } });
     renderer.domElement.addEventListener('pointerleave', () => { hovered = null; tip.textContent = describe(null); paint(); });
     let down = null;
