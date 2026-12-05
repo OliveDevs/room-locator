@@ -233,7 +233,8 @@ $('connect-save').addEventListener('click', async () => {
   const all = (await readLocked()) || {}, pass = $('connect-newpass').value, cpass = keep.get('rl-cpass'), expires = $('connect-expires').value, did = [], left = [];
   let out = null, firstLink = false;
   try {
-    if (pass.length >= 10) { out = await lockKey(pass, 'pass'); did.push('the staff passcode'); } else if (slotOf(all, 'pass')) left.push('The staff passcode still opens the OLD key: set the passcode again under "Passcode and sign-out".');
+    if (pass.length >= 10) { out = await lockKey(pass, 'manager'); did.push('the manager passcode'); } else if (slotOf(all, 'manager')) left.push('The manager passcode still opens the OLD key: set it again under "Passcode and sign-out".');
+    if (slotOf(all, 'owner')) left.push('Set the owner passcode again at staff.html#owner.');
     if (cpass && (!slotOf(all, 'console') || await openLocked(all, cpass, 'console') !== null)) {
       const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
       const box = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockBytes(cpass, salt), new TextEncoder().encode(value));
@@ -317,6 +318,9 @@ const showStaffSection = () => {
 };
 addEventListener('hashchange', showStaffSection);
 setTimeout(showStaffSection, 0);
+// the new-site-key steps only show at staff.html#new-key (or #owner), never on the everyday sign-in box
+const showNewKey = () => { const on = location.hash === '#new-key' || location.hash === '#owner'; $('new-key').hidden = !on; if (on && location.hash === '#new-key') $('new-key').open = true; };
+addEventListener('hashchange', showNewKey); showNewKey();
 const showOwner = () => { if (location.hash === '#owner' && keep.get('rl-key') && isManager()) { $('owner-box').hidden = false; $('device').hidden = false; openFold($('device')); $('owner-box').scrollIntoView({ block: 'center' }); } };
 addEventListener('hashchange', showOwner); setTimeout(showOwner, 800);
 $('owner-save').addEventListener('click', async e => {
@@ -433,7 +437,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['loans', 'Loan rules'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
   const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
@@ -1371,7 +1375,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       }
       if (k) for (const kit of k.kits) for (const part of kit.parts) for (const name of part.pick || []) if (!d.kinds.some(it => it.n === name)) wrong.push('the project bundle "' + kit.name + '" lists ' + name + ', which is not in the inventory');
       if (wrong.length) line('bad', wrong.length + (wrong.length === 1 ? ' item needs fixing: ' : ' items need fixing: ') + wrong.slice(0, 5).join('; ') + (wrong.length > 5 ? '; and ' + (wrong.length - 5) + ' more' : '') + '.');
-      else line('ok', 'Every item is on a real shelf, every page code matches the code the console makes, and every kit part exists.');
+      else line('ok', 'Every item is on a real shelf, every page code matches the code the console makes, and every bundle part exists.');
     }
     // 3. the site key on this device
     const locked = await readLocked(); let keyWorks = false;
@@ -1765,4 +1769,30 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   if (demo.on()) new MutationObserver(() => { const t = status.textContent; if (/^(Saved|Deleted|Moved|Added|Taken|Done|Updated)\b/.test(t)) status.textContent = 'Demo mode: that would have saved. Nothing went to the website.'; }).observe(status, { childList: true, characterData: true, subtree: true });
   document.getElementById('demo-off').addEventListener('click', () => { box.checked = false; box.dispatchEvent(new Event('change')); });
   draw();
+})();
+
+// ---- loan rules: how long a loan is, when it's due, and the last return day of the semester (policy.json)
+(() => {
+  const f = { days: $('loan-days'), time: $('loan-time'), end: $('loan-end'), name: $('loan-name') };
+  let cur = { loanDays: 3, dueTime: '18:00', semesterEnd: '', semesterName: 'fall semester' };
+  const fill = p => { cur = { ...cur, ...p }; f.days.value = cur.loanDays; f.time.value = cur.dueTime; f.end.value = cur.semesterEnd || ''; f.name.value = cur.semesterName || ''; };
+  const read = () => fetch('policy.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  read().then(p => fill(demo.get('policy.json') || p));
+  const gate = () => {   // student staff can be kept out of it, like any other tool
+    const may = typeof allowed !== 'function' || allowed('loans'), signed = !!keep.get('rl-key');
+    $('loan-save').disabled = !(signed && may);
+    $('loan-why').textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Loan rules off for student staff.';
+  };
+  setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
+  $('loan-save').addEventListener('click', async e => {
+    const days = Math.round(Number(f.days.value));
+    if (!(days >= 1 && days <= 120)) { $('loan-why').textContent = 'The usual loan has to be between 1 and 120 days.'; return; }
+    if (!/^\d\d:\d\d$/.test(f.time.value)) { $('loan-why').textContent = 'Pick the time things are due.'; return; }
+    const out = { note: cur.note || 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.',
+      loanDays: days, dueTime: f.time.value, semesterEnd: f.end.value || '', semesterName: f.name.value.trim() || 'semester' };
+    $('loan-why').textContent = 'Saving...';
+    if (await publish({ 'policy.json': out }, 'Loan rules: ' + days + (days === 1 ? ' day' : ' days') + ', due ' + out.dueTime + (out.semesterEnd ? ', everything back by ' + out.semesterEnd : '') + ' (staff page)', e.target)) {
+      cur = out; $('loan-why').textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';
+    } else $('loan-why').textContent = status.textContent || 'It didn\u2019t save. Try again.';
+  });
 })();

@@ -1,0 +1,7 @@
+{
+  "note": "Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.",
+  "loanDays": 3,
+  "dueTime": "18:00",
+  "semesterEnd": "2026-12-15",
+  "semesterName": "fall semester"
+}

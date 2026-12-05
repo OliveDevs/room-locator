@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=phone-1"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits">Project bundles</a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=loans-1"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits">Project bundles</a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div id="demo-bar" class="demo-bar" role="status" hidden><p><strong>Demo mode.</strong> Changes look real on this page but nothing goes to the website or the console. Reload keeps them; turning demo off throws them away.</p><button type="button" id="demo-off" class="link-button">Turn off</button></div>
 <div class="staff-banner">
@@ -28,7 +28,8 @@
 </div>
 </div>
 <p id="connect-none" hidden></p>
-<details class="sync-paste"><summary>Set up a new site key</summary>
+<details class="sync-paste" id="new-key" hidden><summary>Set up a new site key</summary>
+<p class="tool-note">Only for the owner, when the old key has run out. Opened with staff.html#new-key.</p>
 <ol>
 <li>Sign in to GitHub with an account that can edit the room-locator repository, then open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">New fine-grained token &#8599;</a></li>
 <li>Repository access: Only select repositories, then pick room-locator</li>
@@ -37,7 +38,7 @@
 </ol>
 <label>Site key<input id="connect-key" type="password" autocomplete="off" placeholder="github_pat_..."></label>
 <label>The date GitHub says it expires, if it has one<input id="connect-expires" type="date"></label>
-<label>Staff passcode, at least 10 characters (so other devices keep working)<input id="connect-newpass" type="password" autocomplete="off"></label>
+<label>Manager passcode, at least 10 characters (so managers can sign in with the new key)<input id="connect-newpass" type="password" autocomplete="off"></label>
 <div class="sync-actions"><button type="button" id="connect-save">Use this key on this device</button></div>
 </details>
 <button type="button" id="connect-forget" class="link-button" hidden>Sign this device out</button>
@@ -372,6 +373,19 @@
 </details>
 </details>
 <details class="staff-group" id="g-settings"><summary>Settings</summary>
+<details class="staff-fold" id="loan-rules"><summary>Loan rules</summary>
+<p class="tool-note">What the website fills in for return reminders, and what the rules page says. Change it when Lending's policy changes.</p>
+<div class="loan-grid">
+<label>Usual loan, in days<input id="loan-days" type="number" min="1" max="120" step="1"></label>
+<label>Due at<input id="loan-time" type="time"></label>
+<label>Last day to return things this semester<input id="loan-end" type="date"></label>
+<label>Which semester<input id="loan-name" placeholder="fall semester" autocomplete="off"></label>
+</div>
+<p class="tool-note">Reminders never go past the last return day. Leave it empty between semesters.</p>
+<div class="sync-actions"><button type="button" id="loan-save">Save loan rules</button></div>
+<p id="loan-why" class="tool-note" role="status"></p>
+</details>
+
 <details class="staff-fold" id="access"><summary>Student staff access</summary>
 <p class="tool-note">Untick a tool to hide it from student staff. Managers always see everything.</p>
 <p class="tool-note" id="access-signin">Only a manager can change these.</p>
@@ -460,4 +474,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=focus-2"></script>
-<script src="staff.js?v=bundles-1" defer></script><script src="lights.js?v=workspace-3" defer></script></body></html>
+<script src="staff.js?v=loans-1" defer></script><script src="lights.js?v=workspace-4" defer></script></body></html>
