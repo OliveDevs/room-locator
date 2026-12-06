@@ -6,6 +6,13 @@
 //   opts: spin, fill, tint (paler boards hold fewer things), focus (a unit code to turn towards), colors, idleTip,
 //         unitColors ({code: 0xRRGGBB}: each unit in its own colour)
 window.Room3D = {
+  // The room as measured from the floor plan (layout.json): same units and shelves, true positions. The console keeps room.json's.
+  // Each unit is a live view of the original, so shelf changes made after this still show.
+  measure(room, layout) {
+    if (!layout || !layout.units) return room;
+    return { ...room, trueScale: true, desk: layout.desk, mannequin: layout.mannequin,
+      get units() { return room.units.map(u => layout.units[u.code] ? Object.defineProperty(Object.create(u), 'rect', { value: layout.units[u.code], enumerable: true }) : u); } };
+  },
   init(holder, room, countOnShelf, onPick, opts) {
     opts = opts || {};
     if (!window.THREE || !THREE.OrbitControls) return null;

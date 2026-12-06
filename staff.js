@@ -357,7 +357,9 @@ async function latest(name, isIt) {
 const cleanPend = p => ({ note: 'Changes saved to the website first, waiting for the console, and the history of changes. Written by the staff page.', waiting: Array.isArray(p && p.waiting) ? p.waiting.filter(e => e && e.id && typeof e.code === 'string') : [], history: Array.isArray(p && p.history) ? p.history.filter(Boolean).slice(0, 2000) : [], ...(p && p.published ? { published: p.published } : {}) });
 const readPending = async () => cleanPend(await latest('pending.json', g => g && Array.isArray(g.waiting)).catch(() => null));
 
-Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room.json?v=' + Date.now()).then(r => r.json()), fetch('pending.json?v=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([data, room, pendIn]) => {
+let LAYOUT = null;   // where units really stand (layout.json), for the 3D room only; room.json stays the console's
+Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room.json?v=' + Date.now()).then(r => r.json()), fetch('pending.json?v=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null), fetch('layout.json?v=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([data, room, pendIn, layout]) => {
+  LAYOUT = layout;
   // just saved from this browser and the site has not caught up yet: use the saved copy (for a quarter of an hour at most)
   try { const fresh = JSON.parse(keep.get('rl-fresh') || 'null');
     if (fresh && Date.now() - fresh.at < 15 * 60 * 1000) { if (fresh['data.json'] && fresh['data.json'].published > (data.published || '')) data = fresh['data.json']; if (fresh['room.json'] && fresh['room.json'].published > (room.published || '')) room = fresh['room.json']; if (fresh['pending.json'] && fresh['pending.json'].published > ((pendIn && pendIn.published) || '')) pendIn = fresh['pending.json']; }
@@ -1264,7 +1266,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   let activeTab = 'move', shelfStep = 'from';
   const fire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
   const setPlace = (unitSel, shelfSel, u, n) => { unitSel.value = u; fire(unitSel); shelfSel.value = String(n); fire(shelfSel); };
-  const view3d = window.Room3D && Room3D.init($('room3d'), room, (u, n) => onShelf(u, boardBelow(unitBy[u], n)).length, (u, n) => {
+  const view3d = window.Room3D && Room3D.init($('room3d'), Room3D.measure(room, LAYOUT), (u, n) => onShelf(u, boardBelow(unitBy[u], n)).length, (u, n) => {
     if (activeTab === 'move') setPlace(mf.elements.unit, mf.elements.shelf, u, n);
     else if (activeTab === 'add') setPlace(af.elements.unit, af.elements.shelf, u, n);
     else if (activeTab === 'shelf') {
