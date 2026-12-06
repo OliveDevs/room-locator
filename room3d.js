@@ -143,7 +143,7 @@ window.Room3D = {
       return h ? h.object : null;
     };
     const tip = document.createElement('p'); tip.className = 'room3d-tip'; holder.appendChild(tip);
-    const describe = m => m && m.userData.isLabel ? m.userData.name + (m.userData.hello ? ' · tap to say hi' : ' · tap to see every shelf') : m ? m.userData.name + ', shelf ' + m.userData.shelf + ' · ' + (n => n ? n + (n === 1 ? ' thing' : ' things') : 'empty')(countOnShelf(m.userData.unit, m.userData.shelf)) : (opts.idleTip || 'Drag to turn the room. Click a shelf to pick it.');
+    const describe = m => m && m.userData.isLabel ? m.userData.name + (m.userData.hello ? ' · tap to say hi' : ' · tap to see every shelf') : m ? m.userData.name + ', shelf ' + m.userData.shelf + ' · ' + (n => n ? n + (n === 1 ? ' item' : ' items') : 'empty')(countOnShelf(m.userData.unit, m.userData.shelf)) : (opts.idleTip || 'Drag to turn the room. Click a shelf to pick it.');
     renderer.domElement.addEventListener('pointermove', e => { const m = hit(e); if (m !== hovered) { hovered = m; renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; tip.textContent = describe(m); paint(); } });
     renderer.domElement.addEventListener('pointerleave', () => { hovered = null; tip.textContent = describe(null); paint(); });
     let down = null;

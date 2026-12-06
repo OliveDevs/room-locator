@@ -481,7 +481,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     for (let n = u.shelves; n >= 1; n--) {
       if (!hasBoard(u, n)) { html += '<option value="' + n + '">Groove ' + n + ' (no board: goes on shelf ' + boardBelow(u, n) + ')</option>'; continue; }
       const c = onShelf(code, n).length;
-      html += '<option value="' + n + '">Shelf ' + n + (n === 1 ? ', bottom' : n === u.shelves ? ', top' : '') + (c ? ' · ' + c + (c === 1 ? ' thing' : ' things') : ' · empty') + '</option>';
+      html += '<option value="' + n + '">Shelf ' + n + (n === 1 ? ', bottom' : n === u.shelves ? ', top' : '') + (c ? ' · ' + c + (c === 1 ? ' item' : ' items') : ' · empty') + '</option>';
     }
     select.innerHTML = html;
     if (keep && [...select.options].some(o => o.value === String(keep))) select.value = String(keep);
@@ -700,7 +700,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     function setTarget(sh) { target = sh; if (waiting) { const k = waiting; waiting = null; add(k, sh); } draw(); }
     function draw() {
       $('sm-target').innerHTML = waiting ? '<strong>' + esc(waiting.n) + '</strong>: now scan or click the shelf it goes on.'
-        : target ? 'Putting things on <strong>' + esc(unitName(target.u)) + ', shelf ' + target.b + '</strong>. Scan what goes here, or scan another shelf label.'
+        : target ? 'Putting items on <strong>' + esc(unitName(target.u)) + ', shelf ' + target.b + '</strong>. Scan what goes here, or scan another shelf label.'
         : 'Scan a shelf label or a sticker to start.';
       $('sm-list').innerHTML = moves.map((m, i) => '<li><span><strong>' + esc(m.k.n) + '</strong> ' + esc(placeName(m.k.u, m.k.s)) + ' → ' + esc(unitName(m.u)) + ', shelf ' + m.b + '</span><button type="button" class="link-button" data-i="' + i + '">Undo</button></li>').join('');
       $('sm-save').hidden = $('sm-clear').hidden = !moves.length;
@@ -782,7 +782,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     e.preventDefault();
     const picked = [...$('many-list').querySelectorAll('input:checked')].map(i => kinds.find(k => k.h === i.value)).filter(Boolean);
     const u = yf.elements.toUnit.value, s = Number(yf.elements.toShelf.value || 0);
-    if (!picked.length) { status.textContent = 'Tick at least one thing.'; return; }
+    if (!picked.length) { status.textContent = 'Tick at least one item.'; return; }
     if (!unitBy[u]) { status.textContent = 'Choose where they go.'; return; }
     const dest = unitBy[u].shelves ? boardBelow(unitBy[u], s) : 0, from = yf.elements.fromUnit.value;
     if (u === from && dest === boardBelow(unitBy[from], Number(yf.elements.fromShelf.value))) { status.textContent = 'That is the shelf they are already on.'; return; }
@@ -795,7 +795,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const shelfNow = () => {
     const c = sf.elements.fromUnit.value, n = Number(sf.elements.fromShelf.value);
     const things = c && n ? onShelf(c, n) : [];
-    $('shelf-now').textContent = c && n ? (things.length ? things.length + ' things: ' + things.slice(0, 6).map(k => k.n).join(', ') + (things.length > 6 ? ', and more' : '') : 'This shelf is empty.') : '';
+    $('shelf-now').textContent = c && n ? (things.length ? things.length + ' items: ' + things.slice(0, 6).map(k => k.n).join(', ') + (things.length > 6 ? ', and more' : '') : 'This shelf is empty.') : '';
   };
   sf.elements.fromUnit.addEventListener('change', () => { shelfOptions(sf.elements.fromShelf, sf.elements.fromUnit.value); shelfNow(); });
   sf.elements.fromShelf.addEventListener('change', shelfNow);
@@ -806,7 +806,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!a || !an || !b || !bn) { status.textContent = 'Choose both shelves.'; return; }
     const bnb = boardBelow(unitBy[b], bn);
     if (a === b && boardBelow(unitBy[a], an) === bnb) { status.textContent = 'Those are the same shelf.'; return; }
-    if (!onShelf(a, boardBelow(unitBy[a], an)).length) { status.textContent = 'The shelf you are moving from is empty on this copy of the room. If the console shows things there, move them on the console.'; return; }
+    if (!onShelf(a, boardBelow(unitBy[a], an)).length) { status.textContent = 'The shelf you are moving from is empty on this copy of the room. If the console shows items there, move them on the console.'; return; }
     const swap = sf.elements.how.value === 'swap';
     saveChanges([{ code: 'RL:SHELF:' + a + '-' + an + ':' + b + '-' + bn + (swap ? ':SWAP' : ''), title: swap ? 'Swap two shelves' : 'Move a whole shelf',
       what: (swap ? 'Swap ' : 'Move everything on ') + placeName(a, boardBelow(unitBy[a], an)) + (swap ? ' with ' : ' to ') + placeName(b, bnb) + '.' }], e.submitter).then(ok => { if (ok) shelfNow(); });
@@ -1110,9 +1110,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!needsSave) list.push('The website already matches the console.');
     if (count.C) list.push(count.C + (count.C === 1 ? ' count changed' : ' counts changed'));
     if (count.R) list.push(count.R + (count.R === 1 ? ' item taken out of Lending' : ' items taken out of Lending'));
-    if (count.N) list.push(count.N + (count.N === 1 ? ' thing not seen in an audit: it goes on the Not seen list' : ' things not seen in an audit: they go on the Not seen list'));
-    if (count.F) list.push(count.F + (count.F === 1 ? ' thing found again' : ' things found again'));
-    if (count.I) list.push(count.I + (count.I === 1 ? ' thing moved' : ' things moved'));
+    if (count.N) list.push(count.N + (count.N === 1 ? ' item not seen in an audit: it goes on the Not seen list' : ' items not seen in an audit: they go on the Not seen list'));
+    if (count.F) list.push(count.F + (count.F === 1 ? ' item found again' : ' items found again'));
+    if (count.I) list.push(count.I + (count.I === 1 ? ' item moved' : ' items moved'));
     if (count.S) list.push(count.S + (count.S === 1 ? ' whole shelf moved' : ' whole shelves moved'));
     if (count.X) list.push(count.X + (count.X === 1 ? ' pair of shelves swapped' : ' pairs of shelves swapped'));
     if (count.U) list.push(count.U + (count.U === 1 ? ' pair of units traded places' : ' pairs of units traded places'));
@@ -1443,11 +1443,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     } else if (activeTab === 'shelf') {
       marks.push({ unit: sf.elements.fromUnit.value, shelf: Number(sf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: sf.elements.toUnit.value, shelf: Number(sf.elements.toShelf.value), kind: 'pick' });
-      help.textContent = shelfStep === 'from' ? 'Click the shelf you are emptying (orange), then the shelf its things go to (green).' : 'Now click the shelf its things go to (green).';
+      help.textContent = shelfStep === 'from' ? 'Click the shelf you are emptying (orange), then the shelf its items go to (green).' : 'Now click the shelf its items go to (green).';
     } else if (activeTab === 'many') {
       marks.push({ unit: yf.elements.fromUnit.value, shelf: Number(yf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: yf.elements.toUnit.value, shelf: Number(yf.elements.toShelf.value), kind: 'pick' });
-      help.textContent = shelfStep === 'from' ? 'Click the shelf the things are on (orange) and tick what is moving below. Then click the shelf they go to (green).' : 'Tick what is moving below, then click the shelf it goes to (green).';
+      help.textContent = shelfStep === 'from' ? 'Click the shelf the items are on (orange) and tick what is moving below. Then click the shelf they go to (green).' : 'Tick what is moving below, then click the shelf it goes to (green).';
     } else if (activeTab === 'add') {
       marks.push({ unit: af.elements.unit.value, shelf: Number(af.elements.shelf.value), kind: 'pick' });
       help.textContent = 'Click the shelf the new item will live on.';
@@ -1778,7 +1778,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   function drawNotFound() {
     const nf = kinds.filter(k => k.nf && !gone(k)).sort((a, b) => a.n.localeCompare(b.n));
     $('home-nf-line').hidden = !nf.length;
-    $('home-nf').textContent = nf.length + (nf.length === 1 ? ' thing was' : ' things were') + ' not seen in the last audit (most are probably checked out).';
+    $('home-nf').textContent = nf.length + (nf.length === 1 ? ' item was' : ' items were') + ' not seen in the last audit (most are probably checked out).';
     $('notfound').hidden = !nf.length;
     $('nf-list').innerHTML = nf.map(k => '<li class="nf-row"><div><strong>' + esc(k.n) + '</strong><br><span class="tool-note">Listed on ' + esc(k.w || k.u) + '</span></div><div class="sync-actions nf-actions">'
       + '<button type="button" data-nf="here" data-h="' + esc(k.h) + '">It\u2019s there</button>'
@@ -1798,7 +1798,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   $('nf-clear').addEventListener('click', async e => {
     if (!isManager()) return; const n = kinds.filter(k => k.nf && !gone(k)).length; if (!n) return;
     if (!confirm('Clear all ' + n + ' from the list? They keep their shelves. Nothing is taken out of Lending.')) return;
-    await saveChanges([{ code: 'RL:FOUND:ALL', title: 'Cleared the not-seen list', what: n + (n === 1 ? ' thing' : ' things') + ' taken off the list.' }], e.target, { needKey: true }); drawNotFound();
+    await saveChanges([{ code: 'RL:FOUND:ALL', title: 'Cleared the not-seen list', what: n + (n === 1 ? ' item' : ' items') + ' taken off the list.' }], e.target, { needKey: true }); drawNotFound();
   });
   drawNotFound(); addEventListener('rl-key-changed', drawNotFound);
   // ---- the inventory as a spreadsheet (a .csv file: Excel, Numbers and Google Sheets all open it)
@@ -1929,7 +1929,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
         g.n++; g.names[name] = (g.names[name] || 0) + 1; if (why) g.why.push(why); if (at > g.last) g.last = at; }
       for (const g of gs) { const ns = Object.entries(g.names).sort((a, b) => b[1] - a[1]).map(x => x[0]); g.name = ns[0]; g.also = ns.slice(1); }
       const top = gs.sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
-      note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different things. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> for emails to reply to.' : '');
+      note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different items. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> for emails to reply to.' : '');
       list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong><b class="req-n">' + g.n + (g.n === 1 ? ' request' : ' requests') + '</b>' + (g.why.length ? '<span>For ' + g.why.slice(-3).map(w => esc(w.replace(/^for\s+/i, ''))).join('; ') + '</span>' : '') + (g.also.length ? '<span>Also written as ' + g.also.slice(0, 4).map(esc).join(', ') + '</span>' : '') + '</li>').join('');
     });
   }).catch(() => { note.textContent = 'Couldn’t read the requests sheet. Check it is still published to the web.'; });
@@ -1978,7 +1978,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const gate = () => { const may = typeof allowed !== 'function' || allowed('subs'), signed = !!keep.get('rl-key'); $('subs-save').disabled = !(signed && may); if (!changed) why.textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Stand-ins off for student staff.'; };
   setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
   $('subs-save').addEventListener('click', async e => {
-    const out = { note: cur.note || 'Stand-ins: things that can take each other’s place.', groups: groups.filter(g => g.length > 1) };
+    const out = { note: cur.note || 'Stand-ins: items that can take each other’s place.', groups: groups.filter(g => g.length > 1) };
     why.textContent = 'Saving...';
     if (await publish({ 'substitutes.json': out }, 'Stand-ins: ' + out.groups.length + ' groups (staff page)', e.target)) { cur = out; changed = false; why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Item pages use it in about a minute.'; }
     else why.textContent = status.textContent || 'It didn’t save. Try again.';
@@ -2026,7 +2026,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       + '<div class="loan-grid"><label>Borrowing<select data-k="mode"><option value="loans">Normal loans</option><option value="request">By request only, for classes</option></select></label>'
       + '<label data-loan>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label data-loan>Due at<input data-k="dueTime" type="time"></label></div>'
       + '<label class="loan-hours">Lending\u2019s hours<textarea data-k="hours" rows="2" placeholder="Mon to Fri 10 a.m. to 6 p.m."></textarea></label>'
-      + '<p class="loan-breaks-head">Breaks <span>(things come back the day before each one)</span></p><div data-breaks></div>'
+      + '<p class="loan-breaks-head">Breaks <span>(items come back the day before each one)</span></p><div data-breaks></div>'
       + '<p class="loan-term-tools"><button type="button" class="link-button" data-add-break>Add a break</button><button type="button" class="link-button" data-remove>Remove ' + esc(title(t)) + '</button></p></div>';
     const d = box.firstChild;
     for (const el of d.querySelectorAll('[data-k]')) el.value = t[el.dataset.k] ?? '';

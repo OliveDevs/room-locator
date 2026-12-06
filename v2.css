@@ -928,10 +928,26 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .staff-dashboard:has(.staff-mapside > #room3d-card[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .staff-mapside { position: sticky; top: 16px; align-self: start; min-width: 0; }
 .staff-mapside:has(> #room3d-card[hidden]) { display: none; }
-.staff-mapside .room3d-card { margin: 0; background: var(--white, #fff); border-radius: 14px; padding: 12px 14px; box-shadow: 0 0 0 1px var(--line); }
-.staff-mapside .room3d-card > summary { font-size: 17px; }
 @media (max-width: 840px) {
   body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr); }
   .staff-mapside { position: static; }
 }
 .staff-bottom { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+/* side map: no box, quieter type so it doesn't crowd the column */
+.staff-page .staff-main .staff-mapside .room3d-card { margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
+.staff-page .staff-main .staff-mapside .room3d-card > summary { font: 700 18px/1.3 var(--display); padding: 6px 0 4px; }
+.staff-page .staff-mapside #room3d-help { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+.staff-page .staff-mapside .room3d { border-radius: 12px; overflow: hidden; }
+.staff-page .staff-mapside .room3d-key { font-size: 14px; font-weight: 600; margin: 12px 0 4px; gap: 8px; }
+.staff-page .staff-mapside .room3d-key .key { width: 14px; height: 14px; border-radius: 4px; }
+.staff-page .staff-mapside .room3d-key .key-pick { margin-left: 16px; }
+.staff-page .staff-mapside .empty-fold summary { font-size: 14px; }
+/* header icons: saved items and scan */
+.header-nav .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; color: inherit; text-decoration: none !important; }
+.header-nav .nav-icon:hover, .header-nav .nav-icon:focus-visible { background: rgba(255,255,255,.16); }
+.header-nav .nav-icon svg { display: block; }
+.header-nav .nav-drop + .nav-icon { margin-left: -10px; }
+/* scan page sits centred on wide screens */
+.scan-page:not(.audit-page) { max-width: 640px; margin-inline: auto; }
+.header-nav .nav-icon svg { width: 22px !important; height: 22px !important; min-width: 22px; }
+.scan-page:not(.audit-page) .intro { margin-bottom: 20px; }
