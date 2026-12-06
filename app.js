@@ -624,13 +624,29 @@ function staffConfirm(title,text,yes,onYes){
 // a row of shortcuts into the staff page, e.g. staffStrip([['tool=add','Add an item'],...])
 function staffStrip(links){if(!staffSignedIn())return '';return '<div class="staff-strip"><strong>Staff</strong>'+links.map(([h,t])=>'<a href="staff.html#'+h+'">'+esc(t)+'</a>').join('')+'</div>'}
 // One page for the rules every item shares, instead of the same fold on every item page
+// the semesters staff set (policy.json terms), with the year, each break and a countdown to every return-by day
+function termsHtml(){
+  if(!Array.isArray(POLICY.terms)||!POLICY.terms.length)return '';
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=iso(new Date());
+  const day=s=>new Date(s+'T12:00'),short=s=>day(s).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+  const away=s=>{const n=Math.round((day(s)-day(today))/864e5);return n<0?'passed':n===0?'today':n===1?'tomorrow':'in '+n+' days'};
+  const before=s=>{const d=day(s);d.setDate(d.getDate()-1);return iso(d)};
+  const title=t=>{const n=String(t.name||'Semester').replace(/ semester$/i,'');return n.charAt(0).toUpperCase()+n.slice(1)+' '+(t.start||t.end||'').slice(0,4)};
+  const terms=POLICY.terms.filter(t=>t.start&&t.end&&t.end>=today).sort((a,b)=>a.start<b.start?-1:1);if(!terms.length)return '';
+  return '<section class="rules-terms"><h2>Dates</h2>'+terms.map(t=>{
+    const now=t.start<=today;
+    const rows=[[t.start,'Semester starts',now?'':away(t.start)]]
+      .concat((t.breaks||[]).filter(b=>b.start&&b.name).map(b=>[before(b.start),'Everything back before '+b.name,away(before(b.start))]))
+      .concat([[t.end,'Everything back, end of the semester',away(t.end)]]).sort((a,b)=>a[0]<b[0]?-1:1);
+    return '<h3>'+esc(title(t))+(now?' <span>now</span>':'')+'</h3><table class="rules-dates"><tbody>'+rows.map(r=>'<tr class="'+(r[2]==='passed'?'past':'')+'"><td>'+esc(short(r[0]))+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</tbody></table>'+
+      '<p class="rules-loan">Loans are '+(Number(t.loanDays||POLICY.loanDays)||3)+' days, due at '+timeWords(t.dueTime||POLICY.dueTime).replace(/\.$/,'')+'.</p>'}).join('')+'</section>'}
 function rulesView(){
   document.title='Borrowing rules · IDeATe Lending';
   app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
     '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the current hours before you go.</p></section>'+
     '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, '+esc(POLICY.cutoffWhy||'the end of the '+(POLICY.semesterName||'semester'))+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+((POLICY.cutoffs||[]).length>1?'<p>Later return-by days this '+esc(POLICY.semesterName||'semester')+': '+POLICY.cutoffs.slice(1).map(c=>dayWords(new Date(c.date+'T12:00')).replace(/,? at .*$/,'')+' ('+esc(c.why)+')').join('; ')+'.</p>':'')+'<p>Nothing goes out over winter break. Borrowing over a mid-semester break needs Lending\u2019s OK: email help@ideate.cmu.edu at least two weeks before.</p>'+'</section>'+
-    '<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
+    termsHtml()+'<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration

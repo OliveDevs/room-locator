@@ -685,3 +685,14 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .wish-asked p { margin: 0; font-weight: 600; font-size: 14px; }
 .wish-form .wish-asked button { justify-self: stretch; display: flex; justify-content: space-between; gap: 12px; text-align: left; font-weight: 600; padding: 9px 12px; background: var(--paper, #fff); color: var(--ink); border-radius: 8px; }
 .wish-form .wish-asked button span { font-weight: 400; color: var(--muted, #5c5c58); white-space: nowrap; }
+
+/* the rules page's semester dates, with a countdown to each return-by day */
+.rules-terms h3 { margin: 18px 0 6px; font-size: 17px; }
+.rules-terms h3 span { font-size: 13px; font-weight: 600; color: var(--red, #c41230); margin-left: 6px; }
+.rules-dates { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rules-dates td { padding: 7px 0; vertical-align: top; }
+.rules-dates td:first-child { width: 7.5em; font-weight: 600; white-space: nowrap; }
+.rules-dates td:last-child { text-align: right; white-space: nowrap; color: var(--muted, #5c5c58); padding-left: 12px; }
+.rules-dates tr.past { color: var(--muted, #5c5c58); }
+.rules-dates tr.past td:first-child { font-weight: 400; }
+.rules-loan { margin-top: 6px; color: var(--muted, #5c5c58); font-size: 14px; }
