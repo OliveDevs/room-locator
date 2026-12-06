@@ -537,3 +537,44 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .wish-status { margin: 0; font-size: 14px; }
 .wish-done p { margin: 0; }
 .req-list { padding-left: 18px; } .req-list li { margin: 8px 0; } .req-list span { font-size: 14px; color: var(--muted, #5c5c58); }
+
+/* scanning stickers */
+.search-tools { display: flex; gap: 8px; align-items: stretch; }
+.search-tools input { flex: 1; min-width: 0; }
+.scan-link { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: var(--paper, #fff); text-decoration: none; font-weight: 700; }
+.scan-page { max-width: 640px; }
+.scan-page h1 { margin: 8px 0 6px; }
+.scan-mode { margin: 14px 0; }
+.scan-mode a { text-decoration: none; }
+.scan-pick { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.scan-pick label { display: grid; gap: 4px; font-weight: 600; }
+.scan-pick select { font: inherit; padding: 8px 10px; border-radius: 8px; }
+.scan-cam-wrap { position: relative; border-radius: 14px; overflow: hidden; background: var(--soft); min-height: 120px; display: grid; place-items: center; }
+#scan-cam { width: 100%; }
+#scan-cam:not(.on) { display: none; }
+#scan-cam video { width: 100% !important; display: block; }
+#scan-go { font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 10px; background: var(--red, #c41230); color: #fff; margin: 30px; cursor: pointer; }
+.scan-status { font-size: 14px; color: var(--muted, #5c5c58); min-height: 1.4em; }
+.scan-type { display: grid; gap: 6px; margin: 4px 0 18px; }
+.scan-type label { font-weight: 600; font-size: 14px; }
+.scan-type div { display: flex; gap: 8px; }
+.scan-type input { flex: 1; min-width: 0; font: inherit; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); }
+.scan-type button { font: inherit; font-weight: 700; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper, #fff); cursor: pointer; }
+.scan-hit { display: flex; gap: 14px; align-items: center; padding: 12px; margin-bottom: 10px; border-radius: 14px; background: var(--soft); color: var(--ink); text-decoration: none; }
+.scan-hit .card-photo { flex: 0 0 72px; height: 72px; display: grid; place-items: center; background: #fff; border-radius: 10px; overflow: hidden; }
+.scan-hit .card-photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.scan-hit strong, .scan-hit b, .scan-hit small { display: block; }
+.scan-hit b { font-size: 20px; margin: 2px 0; }
+.scan-hit small { color: var(--muted, #5c5c58); }
+.scan-miss { padding: 12px; border-radius: 12px; background: var(--soft); }
+.scan-tally { font-size: 17px; }
+.scan-out h2 { font-size: 17px; margin: 18px 0 6px; }
+.scan-list { list-style: none; padding: 0; margin: 0; }
+.scan-list li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.scan-list span { color: var(--muted, #5c5c58); font-size: 14px; text-align: right; }
+.scan-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.scan-mode { display: flex; gap: 8px; }
+.scan-mode a { padding: 9px 16px; border-radius: 10px; background: var(--soft); color: var(--ink); font-weight: 700; }
+.scan-mode a[aria-pressed="true"] { background: var(--ink); color: var(--paper, #fff); }
+.scan-actions button { font: inherit; font-weight: 700; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--soft); color: var(--ink); cursor: pointer; }
+.search-mode.scan-mode { display: flex !important; flex-direction: row !important; width: auto; } .scan-mode a { flex: 0 0 auto; }
