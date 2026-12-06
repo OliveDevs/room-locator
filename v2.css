@@ -984,3 +984,10 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
   .header-nav .nav-icon { width: 32px; height: 32px; }
   .header-nav .nav-icon + .nav-icon { margin-left: -10px; }
 }
+#inventory .inv-preset { display: grid; gap: 6px; margin: 10px 0 12px; max-width: 360px; }
+#inventory .inv-more { margin: 4px 0 14px; }
+#inventory .inv-more > summary { font-weight: 650; cursor: pointer; padding: 4px 0; }
+#inventory .inv-own { display: grid; gap: 6px; max-width: 360px; }
+.req-badge { background: var(--ink); color: var(--paper, #fff); animation: none; gap: 5px; grid-auto-flow: column; }
+.req-badge svg { display: block; }
+.req-new { font-style: normal; color: var(--red, #c41230); font-size: 13px; font-weight: 700; margin-left: 6px; }

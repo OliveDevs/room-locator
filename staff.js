@@ -1804,26 +1804,45 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   // ---- the inventory as a spreadsheet (a .csv file: Excel, Numbers and Google Sheets all open it)
   // the columns staff can pick; choices are remembered on this device
   const INV = [
-    ['name', 'Item', k => k.n, true], ['cat', 'Category', k => k.c, true], ['type', 'Type', k => k.t, true], ['count', 'How many', k => gone(k) ? 0 : (k.x || 1), true],
+    ['name', 'Item', k => k.n, true],
+    ['pic', 'Photo', k => { const u = invPhoto(k); return u ? '=IMAGE("' + u.replace(/"/g, '') + '")' : ''; }, false],
+    ['cat', 'Category', k => k.c, true], ['type', 'Type', k => k.t, true], ['count', 'How many', k => gone(k) ? 0 : (k.x || 1), true],
     ['unit', 'Unit', k => (unitBy[k.u] || {}).name || k.u, true], ['shelf', 'Shelf (1 = bottom)', k => { const u = unitBy[k.u]; return u && u.shelves && k.s ? boardBelow(u, k.s) : ''; }, true],
     ['where', 'Where it lives', k => { const u = unitBy[k.u], sh = u && u.shelves && k.s ? boardBelow(u, k.s) : ''; return u && u.shelves ? (sh ? u.name + ', shelf ' + sh : u.name) : (u ? u.name : k.u) + ' (ask at the desk)'; }, true],
     ['status', 'Status', k => gone(k) ? 'Taken out of Lending' : k.nf ? 'Not seen in the last audit' : 'In Lending', true],
     ['good', 'Good for', k => k.g || '', false], ['desc', 'Description', k => k.d || '', false],
     ['kits', 'In project bundles', k => (typeof kitList !== 'undefined' ? kitList : []).filter(x => (x.parts || []).some(p => (p.pick || []).includes(k.n))).map(x => x.name).join('; '), false],
+    ['piclink', 'Photo link', k => invPhoto(k), false],
     ['photo', 'Has a photo', k => hasPhoto(k) ? 'Yes' : 'No', false],
     ['catalog', 'Catalog record', k => { const pg = (photos && photos.lending && photos.lending[k.n] && photos.lending[k.n].page) || ''; const id = /docid=alma\d+/.test(pg) ? pg : (photos && photos.records && photos.records[k.n] ? 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma' + photos.records[k.n] + '&vid=01CMU_INST:01CMU' : ''); return id; }, false],
     ['page', 'Item page', k => location.href.replace(/staff\.html.*$/, '') + '#i' + k.h, true], ['code', 'Item code', k => k.h, false]
   ];
+  const invPhoto = k => { let u = ''; if (k.p && k.p.none) return ''; if (k.p && k.p.url) u = k.p.url; else { const own = photos?.lending?.[k.n]; const im = photos?.images?.[photos?.items?.[k.n]]; u = (own && own.url) || (im && im.url) || ''; } return u ? new URL(u, location.href).href : ''; };
+  const BLANK = ['Checked', 'Count you found', 'Condition', 'Notes'];
+  const PRESETS = {
+    full: { cols: ['name', 'cat', 'type', 'count', 'where', 'status', 'page'], blank: [], sort: 'place' },
+    check: { cols: ['name', 'count', 'unit', 'shelf'], blank: ['Checked', 'Count you found', 'Notes'], sort: 'place' },
+    photos: { cols: ['name', 'cat', 'pic', 'where'], blank: [], sort: 'cat' }
+  };
   let invPick = {}; try { invPick = JSON.parse(keep.get('rl-inv') || '{}'); } catch (e) {}
   $('inv-cols').insertAdjacentHTML('beforeend', INV.map(([id, label, , on]) => '<label><input type="checkbox" data-col="' + id + '"' + ((invPick.cols ? invPick.cols.includes(id) : on) ? ' checked' : '') + (id === 'name' ? ' disabled' : '') + '> ' + esc(label) + '</label>').join(''));
   [...new Set(kinds.map(k => k.c))].sort().forEach(c => $('inv-cat').insertAdjacentHTML('beforeend', '<option>' + esc(c) + '</option>'));
   for (const [id, key] of [['inv-which', 'which'], ['inv-cat', 'cat'], ['inv-sort', 'sort'], ['inv-extra', 'extra']]) if (invPick[key] != null) $(id).value = invPick[key];
+  $('inv-blank').insertAdjacentHTML('beforeend', BLANK.map(b => '<label><input type="checkbox" data-blank="' + esc(b) + '"' + ((invPick.blank || []).includes(b) ? ' checked' : '') + '> ' + esc(b) + '</label>').join(''));
+  const applyPreset = name => { const pr = PRESETS[name]; if (!pr) { $('inv-more').open = true; return; }
+    $('inv-cols').querySelectorAll('[data-col]').forEach(x => { x.checked = x.dataset.col === 'name' || pr.cols.includes(x.dataset.col); });
+    $('inv-blank').querySelectorAll('[data-blank]').forEach(x => { x.checked = pr.blank.includes(x.dataset.blank); });
+    $('inv-extra').value = ''; $('inv-sort').value = pr.sort; };
+  $('inv-preset').value = invPick.preset || 'full'; if (!invPick.preset) applyPreset('full');
+  $('inv-preset').addEventListener('change', e => applyPreset(e.target.value));
+  $('inv-more').addEventListener('change', () => { $('inv-preset').value = 'own'; });
   $('inventory-get').addEventListener('click', () => {
     const cell = v => { const t = String(v == null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const cols = INV.filter(([id]) => id === 'name' || $('inv-cols').querySelector('[data-col="' + id + '"]').checked);
-    const extra = $('inv-extra').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+    const blank = [...$('inv-blank').querySelectorAll('[data-blank]:checked')].map(x => x.dataset.blank);
+    const extra = blank.concat($('inv-extra').value.split(',').map(x => x.trim()).filter(Boolean)).slice(0, 12);
     const which = $('inv-which').value, cat = $('inv-cat').value, sort = $('inv-sort').value;
-    keep.set('rl-inv', JSON.stringify({ cols: cols.map(c => c[0]), which, cat, sort, extra: $('inv-extra').value }));
+    keep.set('rl-inv', JSON.stringify({ preset: $('inv-preset').value, cols: cols.map(c => c[0]), blank, which, cat, sort, extra: $('inv-extra').value }));
     const order = new Map(units.map((u, i) => [u.code, i]));
     const place = (a, b) => ((order.get(a.u) ?? 999) - (order.get(b.u) ?? 999)) || ((a.s || 0) - (b.s || 0)) || a.n.localeCompare(b.n);
     const by = { place, name: (a, b) => a.n.localeCompare(b.n), cat: (a, b) => a.c.localeCompare(b.c) || a.t.localeCompare(b.t) || a.n.localeCompare(b.n), count: (a, b) => (b.x || 0) - (a.x || 0) || a.n.localeCompare(b.n) }[sort] || place;
@@ -1919,7 +1938,17 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!cfg.sheetCsv && cfg.formUrl && cfg.sheetUrl) { note.innerHTML = 'Requests go to Lending’s Google Form. <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the responses sheet</a>.'; return; }
     if (!cfg.sheetCsv) { note.textContent = 'Not connected yet, so requests come to help@ideate.cmu.edu as emails for now. Once Lending’s Google Form is set up, they collect here instead, most asked first.'; return; }
     return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(text => {
-      const rows = csvRows(text).slice(1).filter(r => r[1]), gs = [];   // columns: time, what, why (the published copy has no emails)
+      const rows = csvRows(text).slice(1).filter(r => r[1]), gs = [];
+      // new since this device last opened the list: a badge beside the title for managers
+      const when = t => { const m = String(t).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(+m[3], m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0)).getTime() : (Date.parse(t) || 0); };
+      const seenAt = () => Number(keep.get('rl-req-seen') || 0);
+      const fresh = rows.filter(r => when(r[0]) > seenAt());
+      const badge = $('req-badge');
+      const drawBadge = n => { badge.hidden = !n || !isManager(); $('req-n').textContent = n; $('req-tip').textContent = n + (n === 1 ? ' new gear request' : ' new gear requests') + '. Click to see them.'; badge.setAttribute('aria-label', $('req-tip').textContent); };
+      drawBadge(fresh.length);
+      const freshNames = new Set(fresh.map(r => r[1].replace(/ \(searched in .*\)$/, '').trim()));
+      badge.addEventListener('click', () => { openFold($('requests')); $('requests').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      $('requests').addEventListener('toggle', () => { if ($('requests').open) { keep.set('rl-req-seen', String(Date.now())); setTimeout(() => drawBadge(0), 1500); } });   // columns: time, what, why (the published copy has no emails)
       // the same wording rules as the public form: "VR headsets" and "vr headset" are one request
       const stop = new Set(['a', 'an', 'the', 'some', 'of', 'for', 'and', 'or', 'to', 'with', 'please', 'pair', 'set', 'new', 'more', 'any', 'like']);
       const keyOf = s => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !stop.has(w)).map(w => w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w).sort().join(' ');
@@ -1930,7 +1959,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       for (const g of gs) { const ns = Object.entries(g.names).sort((a, b) => b[1] - a[1]).map(x => x[0]); g.name = ns[0]; g.also = ns.slice(1); }
       const top = gs.sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
       note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different items. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> for emails to reply to.' : '');
-      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong><b class="req-n">' + g.n + (g.n === 1 ? ' request' : ' requests') + '</b>' + (g.why.length ? '<span>For ' + g.why.slice(-3).map(w => esc(w.replace(/^for\s+/i, ''))).join('; ') + '</span>' : '') + (g.also.length ? '<span>Also written as ' + g.also.slice(0, 4).map(esc).join(', ') + '</span>' : '') + '</li>').join('');
+      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + (Object.keys(g.names).some(n => freshNames.has(n)) ? ' <em class="req-new">New</em>' : '') + '</strong><b class="req-n">' + g.n + (g.n === 1 ? ' request' : ' requests') + '</b>' + (g.why.length ? '<span>For ' + g.why.slice(-3).map(w => esc(w.replace(/^for\s+/i, ''))).join('; ') + '</span>' : '') + (g.also.length ? '<span>Also written as ' + g.also.slice(0, 4).map(esc).join(', ') + '</span>' : '') + '</li>').join('');
     });
   }).catch(() => { note.textContent = 'Couldn’t read the requests sheet. Check it is still published to the web.'; });
 })();
