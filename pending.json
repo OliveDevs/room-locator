@@ -1,6 +1,316 @@
 {
   "note": "Changes saved to the website first, waiting for the console, and the history of changes. Written by the staff page.",
-  "waiting": [],
-  "history": [],
-  "published": "2026-12-03T18:35:43.089Z"
+  "waiting": [
+    {
+      "id": "mxb92josk52k1",
+      "code": "RL:COUNT:821827:5",
+      "title": "Count of USB A to USB B Micro",
+      "what": "Lending now has 5 (was 28). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "821827",
+          28
+        ]
+      }
+    },
+    {
+      "id": "mxb92joth19g8",
+      "code": "RL:COUNT:0530c2:7",
+      "title": "Count of Oculus Quest 2",
+      "what": "Lending now has 7 (was 27). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0530c2",
+          27
+        ]
+      }
+    },
+    {
+      "id": "mxb92jou9l2ry",
+      "code": "RL:COUNT:0ecf64:37",
+      "title": "Count of MOUSE",
+      "what": "Lending now has 37 (was 53). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0ecf64",
+          53
+        ]
+      }
+    },
+    {
+      "id": "mxb92jov0662p",
+      "code": "RL:COUNT:b222b2:4",
+      "title": "Count of USB A to USB B Cable",
+      "what": "Lending now has 4 (was 18). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "b222b2",
+          18
+        ]
+      }
+    },
+    {
+      "id": "mxb92jowms24s",
+      "code": "RL:COUNT:d8a3fe:6",
+      "title": "Count of USB A to USB B Mini",
+      "what": "Lending now has 6 (was 20). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "d8a3fe",
+          20
+        ]
+      }
+    },
+    {
+      "id": "mxb92joxk9o44",
+      "code": "RL:COUNT:3a0788:2",
+      "title": "Count of 128GB microSD",
+      "what": "Lending now has 2 (was 15). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "3a0788",
+          15
+        ]
+      }
+    },
+    {
+      "id": "mxb92joyjw4ig",
+      "code": "RL:COUNT:534e39:17",
+      "title": "Count of USB C to A Adapter",
+      "what": "Lending now has 17 (was 30). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "534e39",
+          30
+        ]
+      }
+    },
+    {
+      "id": "mxb92jozc2w6a",
+      "code": "RL:COUNT:696577:3",
+      "title": "Count of USB C to A Cable",
+      "what": "Lending now has 3 (was 14). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "696577",
+          14
+        ]
+      }
+    },
+    {
+      "id": "mxb92jp0ao5rp",
+      "code": "RL:COUNT:2fe04d:6",
+      "title": "Count of USB Extension Cable",
+      "what": "Lending now has 6 (was 17). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "2fe04d",
+          17
+        ]
+      }
+    },
+    {
+      "id": "mxb92jp1vumlz",
+      "code": "RL:COUNT:bf5a65:7",
+      "title": "Count of USB C to HDMI",
+      "what": "Lending now has 7 (was 14). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "bf5a65",
+          14
+        ]
+      }
+    },
+    {
+      "id": "mxb92jp2gxzja",
+      "code": "RL:COUNT:0606d5:10",
+      "title": "Count of HDMI Cable Mini",
+      "what": "Lending now has 10 (was 16). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0606d5",
+          16
+        ]
+      }
+    },
+    {
+      "id": "mxb92jp3bzd3u",
+      "code": "RL:COUNT:c381ce:5",
+      "title": "Count of MOUSE USB-C",
+      "what": "Lending now has 5 (was 10). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "c381ce",
+          10
+        ]
+      }
+    },
+    {
+      "id": "mxb92jp415blr",
+      "code": "RL:COUNT:c5a261:11",
+      "title": "Count of USB C to C Cable",
+      "what": "Lending now has 11 (was 16). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "c5a261",
+          16
+        ]
+      }
+    },
+    {
+      "id": "mxb92jp5kgbov",
+      "code": "RL:COUNT:60c997:0",
+      "title": "Take out of Lending: SD Card Reader",
+      "what": "No copies exist (Andy, catalog check Dec 5). Was 5.",
+      "at": "2026-12-06T02:56:30.508Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "60c997",
+          5
+        ]
+      }
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB A to USB B Micro",
+      "what": "Lending now has 5 (was 28). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of Oculus Quest 2",
+      "what": "Lending now has 7 (was 27). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of MOUSE",
+      "what": "Lending now has 37 (was 53). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB A to USB B Cable",
+      "what": "Lending now has 4 (was 18). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB A to USB B Mini",
+      "what": "Lending now has 6 (was 20). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of 128GB microSD",
+      "what": "Lending now has 2 (was 15). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB C to A Adapter",
+      "what": "Lending now has 17 (was 30). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB C to A Cable",
+      "what": "Lending now has 3 (was 14). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB Extension Cable",
+      "what": "Lending now has 6 (was 17). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB C to HDMI",
+      "what": "Lending now has 7 (was 14). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of HDMI Cable Mini",
+      "what": "Lending now has 10 (was 16). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of MOUSE USB-C",
+      "what": "Lending now has 5 (was 10). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Count of USB C to C Cable",
+      "what": "Lending now has 11 (was 16). The catalog count is right; the rest were deleted (Andy, Dec 5).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-06T02:56:30.508Z",
+      "title": "Take out of Lending: SD Card Reader",
+      "what": "No copies exist (Andy, catalog check Dec 5). Was 5.",
+      "did": "saved",
+      "by": "Diana"
+    }
+  ],
+  "published": "2026-12-06T02:56:30.508Z"
 }
