@@ -609,3 +609,12 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .saved-new { margin-top: 10px; }
 .heart-folders input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; }
 .heart-folders label { white-space: nowrap; }
+.room-mannequin { z-index: 3; }
+@media (max-width: 380px) { .header-inner .theme-toggle, .header-nav .theme-toggle { top: 14px !important; bottom: auto !important; } }
+@media (max-width: 380px) { body.staff-page .header-inner .theme-toggle, body.staff-page .header-nav .theme-toggle { top: auto !important; bottom: 10px !important; } }
+/* the smallest phones: the moon button sits at the end of the links row; the links shrink a little so Map clears it */
+@media (max-width: 380px) {
+  body .header-inner .theme-toggle, body .header-nav .theme-toggle { top: auto !important; bottom: 10px !important; right: 10px !important; }
+  .header-nav > a, .header-nav .nav-drop-btn { font-size: 15px !important; }
+  .header-nav { gap: 4px 12px !important; padding-right: 44px; box-sizing: border-box; }
+}
