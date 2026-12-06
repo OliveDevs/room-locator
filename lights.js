@@ -9,11 +9,11 @@
   const SPEED_MS = { 1: 1200, 2: 700, 3: 350 };
   const N = 81, MAX = 4, HISTORY_LIMIT = 30;
   const undo = [], redo = [];
-  let units = [], frames = [new Uint8Array(N)], at = 0, color = 1, speed = 2, twinkle = false, playing = null, cells = [];
+  let units = [], frames = [new Uint8Array(N)], at = 0, color = 1, speed = 2, twinkle = false, playing = null, cells = [], kind = '', view = null;
 
   const keep = { get() { try { return JSON.parse(localStorage.getItem('rl-lights') || 'null'); } catch (e) { return null; } },
                  set(v) { try { localStorage.setItem('rl-lights', JSON.stringify(v)); } catch (e) {} } };
-  function snapshot() { return { frames: frames.map(f => Array.from(f)), speed, twinkle, at }; }
+  function snapshot() { return { frames: frames.map(f => Array.from(f)), speed, twinkle, at, kind }; }
   function remember() { keep.set(snapshot()); }
   function restore(v) {
     frames = v.frames.slice(0, MAX).map(f => {
@@ -26,6 +26,8 @@
     at = Math.max(0, Math.min(Number.isInteger(v.at) ? v.at : 0, frames.length - 1));
     $('lights-speed').value = speed;
     $('lights-twinkle').checked = twinkle;
+    if (typeof v.kind === 'string') kind = v.kind;
+    $('lights-start').value = kind;   // the menu keeps naming the design it started from
   }
   function checkpoint(before) {
     if (JSON.stringify(before) === JSON.stringify(snapshot())) return;
@@ -67,6 +69,25 @@
     el.classList.toggle('on', !!v);
   }
 
+  // ---- the room in 3D, lit the way the console's lights will be ----
+  function glowOf(f) {
+    const m = new Map();
+    units.forEach(u => { for (let n = 1; n <= u.shelves; n++) { const v = f[u.first + n - 1]; if (v) m.set(u.code + '-' + n, parseInt(COLORS[v].slice(1), 16)); } });
+    return m;
+  }
+  const glow3d = f => { if (view) view.glow(glowOf(f)); };
+  async function start3d() {
+    if (view || !window.Room3D || !window.THREE) { $('lights-3d').hidden = !view; return; }
+    let layout = null; try { layout = await fetch('layout.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null); } catch (e) { }
+    const room = await fetch('room.json', { cache: 'no-cache' }).then(r => r.json());
+    const unitBy = Object.fromEntries(units.map(u => [u.code, u]));
+    view = Room3D.init($('lights-3d'), layout ? Room3D.measure(room, layout) : room, () => 0, (code, n) => {
+      const u = unitBy[code]; if (!u || n < 1 || n > u.shelves) return;
+      edit(() => setLight(u.first + n - 1));
+    }, { idleTip: 'Drag to turn the room. Click a shelf to paint it.' });
+    glow3d(frames[at]);
+  }
+
   // ---- the board ----
   function drawBoard() {
     const board = $('lights-board'); board.innerHTML = ''; cells = new Array(N).fill(null);
@@ -94,8 +115,9 @@
     const lit = frames[at].filter(Boolean).length;
     $('lights-summary').textContent = 'Frame ' + (at + 1) + ' of ' + frames.length + ' · ' + lit + ' of ' + N + ' lights on · ' + (duration() / 1000) + ' s total';
     $('lights-code').hidden = true;
+    glow3d(frames[at]);
   }
-  function setLight(i) { if (i == null || isNaN(i) || frames[at][i] === color) return; frames[at][i] = color; paint(cells[i], color, false); cells[i].setAttribute('aria-label', cells[i].dataset.where + ': ' + NAMES[color]); $('lights-code').hidden = true; }
+  function setLight(i) { if (i == null || isNaN(i) || frames[at][i] === color) return; frames[at][i] = color; paint(cells[i], color, false); cells[i].setAttribute('aria-label', cells[i].dataset.where + ': ' + NAMES[color]); $('lights-code').hidden = true; glow3d(frames[at]); }
   function wireBoard() {
     const board = $('lights-board');
     let stroke = null;
@@ -179,10 +201,12 @@
     const each = SPEED_MS[speed], whole = duration(), began = performance.now();
     $('lights-play').textContent = 'Stop preview';
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let shown3d = null;
     playing = setInterval(() => {
       const t = performance.now() - began; if (t >= whole) { stop(); return; }
       const f = frames[Math.floor(t / each) % frames.length], beat = Math.floor(t / 160) & 255;
       cells.forEach((el, i) => { if (el) paint(el, f[i], twinkle && !still && f[i] && ((i * 7 + beat * 13) & 255) % 5 === 0); });
+      if (f !== shown3d) { shown3d = f; glow3d(f); }
     }, 40);
   }
 
@@ -221,8 +245,8 @@
     $('lights-speed').addEventListener('change', e => edit(() => { speed = +e.target.value; }));
     $('lights-twinkle').addEventListener('change', e => edit(() => { twinkle = e.target.checked; }));
     $('lights-start').addEventListener('change', e => {
-      const kind = e.target.value;   // the design stays named in the menu after picking it
-      if (kind) edit(() => restore(starters(kind)));
+      const picked = e.target.value;   // the design stays named in the menu after picking it, and after a reload
+      if (picked) edit(() => restore({ ...starters(picked), kind: picked }));
     });
     $('lights-play').addEventListener('click', play);
     $('lights-make').addEventListener('click', () => {
@@ -260,6 +284,7 @@
     drawPalette(); drawBoard(); wire();
     $('lights-status').hidden = true;
     $('lights-editor').hidden = false;
+    start3d().catch(() => { $('lights-3d').hidden = true; });
     return true;
   }
 

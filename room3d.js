@@ -123,8 +123,13 @@ window.Room3D = {
       if (o.material.transparent !== tr) { o.material.transparent = tr; o.material.needsUpdate = true; }
       o.material.opacity = op; o.material.depthWrite = op >= 0.6;
     });
+    // glow: the light board's preview. Each shelf shows its light's colour and glows; a light that is off shows dark
+    let glow = null;
     const paint = () => shelves.forEach(m => {
-      const k = marks.get(m.userData.unit + '-' + m.userData.shelf);
+      const key = m.userData.unit + '-' + m.userData.shelf;
+      if (glow) { const g = glow.get(key) || 0; m.material.color.setHex(g || 0x2b2b2b); m.material.emissive.setHex(g ? new THREE.Color(g).multiplyScalar(0.55).getHex() : 0); return; }
+      if (m.material.emissive.getHex()) m.material.emissive.setHex(0);
+      const k = marks.get(key);
       m.material.color.setHex(m === hovered ? COLOR.hover : k && !(blinks && blinkOff) ? COLOR[k] : isDim(m) ? 0xb9b6ae : m.userData.base);
     });
     let hovered = null;
@@ -210,6 +215,7 @@ window.Room3D = {
     return { retint, setTint(on) { tintOn = !!on; retint(); }, mark(list) { marks.clear(); (list || []).forEach(x => x && x.unit && x.shelf && marks.set(x.unit + '-' + x.shelf, x.kind || 'pick'));
       if (opts.dim) { const us = [...new Set([...marks.keys()].map(k => k.split('-')[0]))]; focusUnits = us.length ? new Set(us) : null; focusShelf = opts.dim === 'shelf' && marks.size === 1 ? [...marks.keys()][0].split('-').map((v, i) => i ? Number(v) : v) : null; fade(); }
       paint(); }, focus, resize: size,
+      glow(map) { glow = map || null; paint(); },
       shelfAt(x, y) { const m = hit({ clientX: x, clientY: y }); return m && !m.userData.isLabel ? { unit: m.userData.unit, shelf: m.userData.shelf } : null; },
       hoverAt(x, y, label) { const m = x == null ? null : hit({ clientX: x, clientY: y }); const s = m && !m.userData.isLabel ? m : null; if (s !== hovered) { hovered = s; paint(); } tip.textContent = s ? (label ? 'Drop on ' : '') + describe(s) : describe(null); } };
   }
