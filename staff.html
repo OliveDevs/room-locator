@@ -1,12 +1,13 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=catalog-3"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=steps-2"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div id="demo-bar" class="demo-bar" role="status" hidden><p><strong>Demo mode.</strong> Changes look real on this page but nothing goes to the website or the console. Reload keeps them; turning demo off throws them away.</p><button type="button" id="demo-off" class="link-button">Turn off</button></div>
 <div class="staff-banner">
   <div>
-    <h1>Staff tools</h1>
-    <p>Update the Lending inventory in Hunt Library A29 and sync changes with the Room Locator console.</p>
+    <h1>Staff tools <button type="button" id="wait-badge" class="wait-badge" hidden><span id="wait-n"></span><span class="wait-tip" id="wait-tip"></span></button></h1>
+    <p>Update the Lending inventory in Hunt Library A29.</p>
+    <div id="signed" class="signed-line" hidden><p><span id="signed-as"></span> <button type="button" id="signed-out" class="link-button">Sign out</button></p><form id="name-ask" class="name-ask" hidden><label for="name-ask-in">Your name or initials, so Change history shows who made each change</label><div><input id="name-ask-in" autocomplete="name" maxlength="24" placeholder="Like DL"><button type="submit">Save</button></div></form></div>
   </div>
   <img src="dog/tape.png?v=1" alt="" width="128" height="128">
 </div>
@@ -28,7 +29,7 @@
 </section>
 <div class="staff-dashboard">
 <div class="staff-workspace">
-<div id="signed" class="signed-line" hidden><p><span id="signed-as"></span> <button type="button" id="signed-out" class="link-button">Sign out</button></p><form id="name-ask" class="name-ask" hidden><label for="name-ask-in">Your name or initials, so Change history shows who made each change</label><div><input id="name-ask-in" autocomplete="name" maxlength="24" placeholder="Like DL"><button type="submit">Save</button></div></form></div>
+
 <section id="connect" class="connect" hidden>
 <h2>Sign in to make changes</h2>
 <p id="connect-why" class="connect-why" role="status"></p>
@@ -72,38 +73,17 @@
 <button type="button" role="tab" id="tab-sync" aria-controls="tool-sync" aria-selected="false" tabindex="-1">Sync website</button>
 <button type="button" role="tab" id="tab-lights" aria-controls="tool-lights" aria-selected="false" tabindex="-1">Wake-up lights</button>
 </div>
-<div id="move-kinds" class="move-kinds" role="group" aria-label="What is moving"><button type="button" data-tab="move">One thing</button><button type="button" data-tab="shelf">A whole shelf</button><button type="button" data-tab="many">Several from one shelf</button></div>
-<details id="room3d-card" class="room3d-card" hidden>
-<summary>Choose a shelf on the room map</summary>
-<p class="tool-note" id="room3d-help"></p>
-<div id="drag-chip" class="drag-chip" hidden></div>
-<div id="room3d" class="room3d"></div>
-<p class="room3d-key"><span class="key key-now"></span>where it is now<span class="key key-pick"></span>where it goes</p>
-<details class="empty-fold"><summary id="empty-sum">Empty shelves</summary><ul id="empty-shelves" class="empty-list"></ul></details>
-<div id="shelf-contents" class="shelf-contents" hidden></div>
-</details>
+<div id="move-kinds" class="move-kinds" role="group" aria-label="What is moving"><button type="button" data-tab="move" data-how="name">One thing</button><button type="button" data-tab="move" data-how="scan">Put away a pile</button><button type="button" data-tab="shelf">A whole shelf</button><button type="button" data-tab="many">Several from one shelf</button></div>
+
 
 <p id="access-note" class="tool-note" hidden></p>
-<section class="home-status">
-<p id="home-done" class="home-done" role="status" hidden></p>
-<section id="ack" class="ack" hidden aria-live="polite">
-<h2 id="ack-title">Last step: show this to the console</h2>
-<div id="ack-qr" class="qr"></div>
-<p id="ack-what">Hold this up to the console's scanner so it knows the website is updated.</p>
-<button type="button" id="ack-done" class="button-secondary">The console took it</button>
-</section>
-<p class="status-line" id="home-nf-line" hidden><span id="home-nf"></span> <button type="button" id="home-nf-show" class="link-button">See the list</button></p>
-<p class="status-line home-wait-line"><span id="home-wait"></span> <button type="button" id="home-wait-show" class="link-button" hidden>Show the console code</button></p>
-<p class="status-line"><span id="home-sync"></span> <span id="home-key"></span> <button type="button" id="home-key-set" class="link-button"></button></p>
-<p id="home-expiry" class="health-warn" hidden></p>
-</section>
+
 
 
 
 
 
 <section id="tool-move" class="tool" role="tabpanel" aria-labelledby="tab-move">
-<div class="move-how" role="group" aria-label="How"><button type="button" data-how="scan" aria-pressed="true">Scan stickers</button><button type="button" data-how="name" aria-pressed="false">Type a name</button></div>
 <details id="scanmove" class="scanmove" open><summary>Scan to move</summary>
 <p class="tool-note">Scan a shelf label, then everything going on that shelf. Or scan a thing first, then its shelf. You can also click the shelf on the room map. Nothing is saved until you press Save.</p>
 <div class="scan-cam-wrap"><div id="sm-cam"></div><button type="button" id="sm-go">Start the camera</button></div>
@@ -114,15 +94,21 @@
 <div class="sync-actions"><button type="button" id="sm-save" hidden>Save these moves</button><button type="button" id="sm-clear" class="button-secondary" hidden>Clear</button></div>
 </details>
 <form id="move-form" class="staff-form">
-<label class="wide">Find an item<input name="thing" type="search" required placeholder="Type part of the item name" autocomplete="off" aria-describedby="move-search-status"></label>
+<h3 class="wide step-head">What's moving?</h3>
+<label class="wide">Type its name<input name="thing" type="search" required placeholder="Type part of the item name" autocomplete="off" aria-describedby="move-search-status"></label>
+<div class="wide step-scan"><button type="button" class="link-button" data-scan-for="move">Or scan its sticker</button><div id="move-cam" class="step-cam"></div></div>
 <div class="wide" id="move-search-results" hidden>
 <p class="tool-note" id="move-search-status" role="status"></p>
 <ul class="edit-matches" id="move-matches" aria-label="Matching items"></ul>
 </div>
-<p class="wide tool-note" id="move-now"></p>
-<label>Move to unit<select name="unit" required></select></label>
-<label>Shelf<select name="shelf" required></select></label>
-<button type="submit" class="wide save-code">Save and make the console code</button>
+<div class="wide step-two" id="move-step2" hidden>
+<h3 class="step-head">Where does it go?</h3>
+<p class="tool-note" id="move-now"></p>
+<div class="step-where"><label>Unit<select name="unit" required></select></label>
+<label>Shelf<select name="shelf" required></select></label></div>
+<button type="button" class="link-button" data-open-map>Or pick the shelf on the room map</button>
+<button type="submit" class="save-code">Save the move</button>
+</div>
 </form>
 </section>
 
@@ -154,16 +140,20 @@
 </section>
 
 <section id="tool-add" class="tool" role="tabpanel" aria-labelledby="tab-add" hidden>
-<p class="tool-note">Fill these in, then save. The item goes on the website straight away, and its code waits on the list for the console.</p>
 <form id="add-form" class="staff-form">
+<h3 class="wide step-head">What is it?</h3>
+<label class="wide">Catalog link <span class="add-extra-hint">(optional)</span><input name="catalog" autocomplete="off" placeholder="Paste its page from the CMU library catalog"><small class="field-help" id="add-cat-note">Fills in the name and how many copies, and keeps the count in step with the catalog.</small></label>
 <label class="wide">Item name<input name="name" required placeholder="Exactly as it appears in the inventory"><small id="name-room" class="field-help"></small></label>
 <label>Category<select name="category" required></select></label>
 <label>Type<select name="type" required></select></label>
+
+<label>How many copies<input name="copies" required type="number" min="1" max="250" step="1" inputmode="numeric" value="1"></label>
+
+<label class="wide">Sticker codes <span class="add-extra-hint">(optional)</span><textarea name="stickers" rows="2" placeholder="One per line, like MOUSE 72"></textarea><small class="field-help">The code under each copy's barcode, so scanning it finds this item.</small></label>
+<h3 class="wide step-head">Where does it go?</h3>
 <label>Room unit<select name="unit" required></select></label>
 <label>Shelf<select name="shelf" required></select></label>
-<label>How many copies<input name="copies" required type="number" min="1" max="250" step="1" inputmode="numeric" value="1"></label>
-<label class="wide">Catalog link <span class="add-extra-hint">(optional)</span><input name="catalog" autocomplete="off" placeholder="Paste its page from the CMU library catalog"><small class="field-help" id="add-cat-note">Fills in the name and how many copies, and keeps the count in step with the catalog.</small></label>
-<label class="wide">Sticker codes <span class="add-extra-hint">(optional)</span><textarea name="stickers" rows="2" placeholder="One per line, like MOUSE 72"></textarea><small class="field-help">The code under each copy's barcode, so scanning it finds this item.</small></label>
+<button type="button" class="link-button wide" data-open-map>Or pick the shelf on the room map</button>
 <button type="submit" class="wide save-code">Save and make the console code</button>
 
 <details class="wide add-extra">
@@ -197,12 +187,15 @@
 <form id="edit-form" class="staff-form">
 <p class="wide tool-note">Change an item's photo, description, checklists, manual link or count. To change its shelf, use Move an item.</p>
 <details class="wide edit-todo" id="edit-todo" hidden><summary id="edit-todo-title"></summary><p class="tool-note">Tap one to add a photo.</p><ul class="edit-matches" id="edit-todo-list"></ul></details>
-<label class="wide">Find an item<input name="thing" type="search" placeholder="Type part of the item name" autocomplete="off" aria-describedby="edit-search-status"></label>
+<h3 class="wide step-head">Which item?</h3>
+<label class="wide">Type its name<input name="thing" type="search" placeholder="Type part of the item name" autocomplete="off" aria-describedby="edit-search-status"></label>
+<div class="wide step-scan"><button type="button" class="link-button" data-scan-for="edit">Or scan its sticker</button><div id="edit-cam" class="step-cam"></div></div>
 <div class="wide" id="edit-search-results" hidden>
 <p class="tool-note" id="edit-search-status" role="status"></p>
 <ul class="edit-matches" id="edit-matches" aria-label="Matching items"></ul>
 </div>
 <div class="wide" id="edit-fields" hidden>
+<h3 class="step-head">What to change</h3>
 <div class="edit-grid">
 <div class="wide edit-preview" id="edit-preview" tabindex="-1"></div>
 <label class="wide">Take or choose a photo<input name="photofile" type="file" accept="image/*"><small class="field-help">Use a photo Lending took. <span id="edit-photo-note" role="status"></span></small></label>
@@ -314,6 +307,28 @@
 
 <p id="staff-status" class="tool-status" role="status"></p>
 
+<details id="room3d-card" class="room3d-card" hidden>
+<summary>Choose a shelf on the room map</summary>
+<p class="tool-note" id="room3d-help"></p>
+<div id="drag-chip" class="drag-chip" hidden></div>
+<div id="room3d" class="room3d"></div>
+<p class="room3d-key"><span class="key key-now"></span>where it is now<span class="key key-pick"></span>where it goes</p>
+<details class="empty-fold"><summary id="empty-sum">Empty shelves</summary><ul id="empty-shelves" class="empty-list"></ul></details>
+<div id="shelf-contents" class="shelf-contents" hidden></div>
+</details>
+<section class="home-status">
+<p id="home-done" class="home-done" role="status" hidden></p>
+<section id="ack" class="ack" hidden aria-live="polite">
+<h2 id="ack-title">Last step: show this to the console</h2>
+<div id="ack-qr" class="qr"></div>
+<p id="ack-what">Hold this up to the console's scanner so it knows the website is updated.</p>
+<button type="button" id="ack-done" class="button-secondary">The console took it</button>
+</section>
+<p class="status-line" id="home-nf-line" hidden><span id="home-nf"></span> <button type="button" id="home-nf-show" class="link-button">See the list</button></p>
+<p class="status-line home-wait-line"><span id="home-wait"></span> <button type="button" id="home-wait-show" class="link-button" hidden>Show the console code</button></p>
+<p class="status-line"><span id="home-sync"></span> <span id="home-key"></span> <button type="button" id="home-key-set" class="link-button"></button></p>
+<p id="home-expiry" class="health-warn" hidden></p>
+</section>
 <section id="code-out" class="code-out" hidden aria-live="polite">
 <div id="qr" class="qr"></div>
 <div class="code-steps">
@@ -549,4 +564,4 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=glow-2"></script>
 <script src="avail-core.js?v=1"></script>
-<script src="staff.js?v=catalog-1" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
+<script src="staff.js?v=steps-1" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>

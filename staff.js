@@ -369,7 +369,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   } catch (e) {}
   demo.history = cleanPend(pendIn).history;   // the real Change history, which demo saves keep as it is
   if (demo.on()) { data = demo.get('data.json') || data; room = demo.get('room.json') || room; pendIn = demo.get('pending.json') || pendIn; }
-  const kinds = data.kinds, units = room.units, types = room.types || [];
+  const kinds = data.kinds, units = room.units, types = room.types || []; window.__rlKinds = kinds;
   let pend = cleanPend(pendIn);
   const unitBy = Object.fromEntries(units.map(u => [u.code, u]));
   const lit = units.filter(u => u.shelves > 0);
@@ -1456,9 +1456,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   }
   if (view3d) {
     card.hidden = false;
-    card.open = true;                                         // the map starts open on the tabs that use it
+    card.open = false;                                        // the map stays closed until someone wants it
     card.addEventListener('toggle', () => { if (card.open && !card.hidden) { view3d.resize(); refresh3d(); } });
-    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'add'].includes(t); if (!card.hidden) { card.open = true; view3d.resize(); refresh3d(); } }));
+    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'add'].includes(t); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
     [mf, sf, yf, af].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });
     refresh3d();
   }
@@ -2129,7 +2129,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     document.querySelectorAll('.staff-tasks [data-task]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.task === task)));
     const tab = document.querySelector('.tool-tabs [aria-selected=true]'), now = tab ? tab.id.slice(4) : '';
     $('move-kinds').hidden = task !== 'move';
-    document.querySelectorAll('#move-kinds [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now)));
+    document.querySelectorAll('#move-kinds [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now && (!x.dataset.how || x.dataset.how === (typeof how === 'string' ? how : 'name')))));
     $('task-more').hidden = task !== 'more';
     document.querySelectorAll('#task-more [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now)));
     panel.hidden = task !== 'audit'; if (card) card.hidden = task === 'audit';
@@ -2144,13 +2144,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     openTab(t); mark(t);
   });
   [$('move-kinds'), $('task-more')].forEach(g => g.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); }));
-  // Move one thing: scan stickers, or type its name
-  document.querySelector('.move-how').addEventListener('click', e => {
-    const b = e.target.closest('[data-how]'); if (!b) return;
-    document.querySelectorAll('.move-how [data-how]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('scanmove').hidden = b.dataset.how !== 'scan'; $('move-form').hidden = b.dataset.how !== 'name';
-  });
-  if (document.querySelector('#move-form [name=thing]').value) document.querySelector('.move-how [data-how=name]').click(); else $('move-form').hidden = true;   // opened from an item page or an audit: the item is already picked
+  // Move: one thing (step by step: what, then where) or put away a pile (scan a shelf, then everything on it)
+  let how = 'name';
+  const setHow = h => { how = h; $('scanmove').hidden = h !== 'scan'; $('move-form').hidden = h !== 'name'; mark('move'); };
+  $('move-kinds').addEventListener('click', e => { const b = e.target.closest('[data-how]'); if (b) setHow(b.dataset.how); });
+  setHow('name');
   setTimeout(() => { const cur = document.querySelector('.tool-tabs [aria-selected=true]'); mark(cur ? taskOf(cur.id.slice(4)) : 'move'); }, 0);
   // an audit in progress shows on the button
   const a = auditNow(); if (a && a.shelves) document.querySelector('[data-task=audit]').textContent = 'Audit shelves (' + (a.at + 1) + ' of ' + a.shelves.length + ')';
@@ -2222,3 +2220,41 @@ const Links = (() => {
 })();
 
 $('sync-send-go').addEventListener('click', () => $('home-wait-show').click());
+
+// ---- step by step: step two of Move shows once an item is picked; "pick it on the room map" opens the map; scanning a
+// sticker picks the item in Move or Edit; the number of changes waiting for the console sits next to the title
+(() => {
+  const mfThing = document.querySelector('#move-form [name=thing]');
+  const step2 = () => { const n = mfThing.value.trim().toLowerCase(); $('move-step2').hidden = !n || !kindsNow().some(k => k.n.toLowerCase() === n); };
+  const kindsNow = () => (window.__rlKinds || []);
+  mfThing.addEventListener('input', () => setTimeout(step2, 0)); setTimeout(step2, 500);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-open-map]'); if (!b) return; const c = $('room3d-card'); c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  // scanning a sticker to pick the item
+  let scanner = null, codes = null;
+  const stop = async () => { if (!scanner) return; const s = scanner; scanner = null; try { await s.stop(); s.clear(); } catch (e) {} document.querySelectorAll('.step-cam').forEach(c => c.classList.remove('on')); };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-scan-for]'); if (!b) return;
+    const which = b.dataset.scanFor, box = $(which + '-cam');
+    if (scanner) { await stop(); b.textContent = 'Or scan its sticker'; return; }
+    b.textContent = 'Starting the camera...';
+    try {
+      if (!window.Html5Qrcode) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      codes = codes || await fetch('codes.json?v=' + Date.now()).then(r => r.json()).then(j => j.codes || {}).catch(() => ({}));
+      const F = Html5QrcodeSupportedFormats; scanner = new Html5Qrcode(box.id, { formatsToSupport: [F.QR_CODE, F.CODE_128, F.CODE_39, F.CODABAR, F.EAN_13, F.UPC_A, F.ITF], verbose: false });
+      box.classList.add('on'); b.textContent = 'Stop the camera';
+      await scanner.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.min(w * .85, 340), height: Math.min(h * .5, 180) }) }, async text => {
+        const t = text.trim(), page = t.match(/[?&]i=([0-9a-f]{6})|#i([0-9a-f]{6})\b/i); let h = page ? (page[1] || page[2]).toLowerCase() : codes[t.toUpperCase()];
+        if (!h) { const m = t.toUpperCase().match(/^[A-D](\d{8,})[A-D]$/); if (m) h = codes[m[1]]; }
+        const k = h && kindsNow().find(x => x.h === h); if (!k) return;
+        navigator.vibrate && navigator.vibrate(40); await stop(); b.textContent = 'Or scan its sticker';
+        const input = document.querySelector('#' + which + '-form [name=thing]'); input.value = k.n; input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (which === 'edit') { const first = document.querySelector('#edit-matches button, #edit-matches li'); if (first) first.click(); }
+      }, () => {});
+    } catch (err) { b.textContent = 'The camera didn’t start. Type the name instead.'; box.classList.remove('on'); scanner = null; }
+  });
+  // changes waiting for the console: a small number by the title
+  const badge = $('wait-badge'), wait = $('home-wait');
+  const draw = () => { const m = (wait.textContent || '').match(/^(\d+)/); badge.hidden = !m; if (m) { $('wait-n').textContent = m[1]; $('wait-tip').textContent = m[1] + (m[1] === '1' ? ' change' : ' changes') + ' waiting for the console. Click to show the code.'; badge.setAttribute('aria-label', $('wait-tip').textContent); } };
+  new MutationObserver(draw).observe(wait, { childList: true, characterData: true, subtree: true }); draw();
+  badge.addEventListener('click', () => { $('home-wait-show').click(); });
+})();
