@@ -638,16 +638,35 @@ const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3"
 // it sends quietly and shows on the staff page; until then it opens an email to Lending with everything filled in.
 let REQ={};fetch('requests.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{REQ=j||{}}).catch(()=>{});
 const wishSent=new Set();
+// Requests other students already sent (only what and why, never emails), grouped so "VR headsets" and "vr headset" count as one.
+// The form shows the closest ones so people tap "Me too" instead of typing their own wording.
+const REQ_STOP=new Set(['a','an','the','some','of','for','and','or','to','with','please','pair','set','new','more','any','like']);
+const reqWords=s=>String(s).toLowerCase().replace(/\(searched in .*\)$/,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!REQ_STOP.has(w)).map(w=>w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w);
+const reqKey=s=>reqWords(s).sort().join(' ');
+let ASKED=null;
+function csvRows(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'&&t[i+1]==='"'){f+='"';i++}else if(ch==='"')q=false;else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'){row.push(f);out.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}if(f||row.length){row.push(f);out.push(row)}return out}
+function askedReady(){if(ASKED)return Promise.resolve(ASKED);return fetch('requests.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{REQ=j||REQ;if(!REQ.sheetCsv)return ASKED=[];
+  return fetch(REQ.sheetCsv+'&x='+Date.now()).then(r=>r.text()).then(t=>{const rows=csvRows(t).slice(1).map(r=>(r[1]||'').trim()).filter(Boolean);ASKED=reqGroups(rows);return ASKED})}).catch(()=>ASKED=[])}
+function reqGroups(names){const gs=[];for(const raw of names){const name=raw.replace(/ \(searched in .*\)$/,'').trim(),k=reqKey(name);if(!k)continue;
+  let g=gs.find(g=>g.key===k||editDist(g.key,k,k.length>8?2:1)<=(k.length>8?2:1));if(!g)gs.push(g={key:k,name,n:0,names:{}});g.n++;g.names[name]=(g.names[name]||0)+1}
+  for(const g of gs)g.name=Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0];return gs.sort((a,b)=>b.n-a.n)}
+function askedLike(q){const w=new Set(reqWords(q));if(!ASKED||!w.size)return[];const k=reqKey(q);
+  return ASKED.map(g=>[g,g.key===k||editDist(g.key,k,2)<=2?9:g.key.split(' ').filter(x=>w.has(x)||[...w].some(y=>y.length>3&&editDist(x,y,1)<=1)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||b[0].n-a[0].n).slice(0,3).map(x=>x[0])}
+function drawAsked(f){const box=f.querySelector('.wish-asked');if(!box)return;const like=askedLike(f.elements.what.value);
+  box.hidden=!like.length;box.innerHTML=like.length?'<p>Already asked for</p>'+like.map(g=>'<button type="button" data-metoo="'+esc(g.name)+'">'+esc(g.name)+' <span>'+g.n+(g.n===1?' person':' people')+' · Me too</span></button>').join(''):''}
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.wish-form');if(f&&e.target.name==='what')drawAsked(f)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-metoo]');if(!b)return;const f=b.closest('.wish-form');f.elements.what.value=b.dataset.metoo;f.dataset.metoo='1';f.requestSubmit()});
 function wishForm(q,c){
+  askedReady().then(()=>document.querySelectorAll('.wish-form').forEach(drawAsked));
   if(wishSent.has(q.toLowerCase()))return '<div class="wish-form wish-done"><p><strong>Sent to Lending. Thanks!</strong></p></div>';
   return '<form class="wish-form" data-cat="'+esc(c||'')+'"><h3>Want Lending to get it?</h3>'
-    +'<label><b>What should Lending get</b><input name="what" required maxlength="120" value="'+esc(q)+'"></label>'
+    +'<div class="wish-asked" hidden></div><label><b>What should Lending get</b><input name="what" required maxlength="120" value="'+esc(q)+'"></label>'
     +'<label><b>What would you use it for <span>(optional)</span></b><input name="why" maxlength="300" autocomplete="off"></label>'
     +'<label><b>Your email, if you want a reply <span>(optional)</span></b><input name="email" type="email" maxlength="80" autocomplete="email"></label>'
     +'<button type="submit">Send to Lending</button><p class="wish-status" role="status"></p></form>'}
 document.addEventListener('submit',e=>{const f=e.target.closest('.wish-form');if(!f)return;e.preventDefault();
   const v=n=>(f.elements[n].value||'').trim(),what=v('what'),why=v('why'),email=v('email'),st=f.querySelector('.wish-status');if(!what){st.textContent='Say what Lending should get.';return}
-  const cat=f.dataset.cat?' (searched in '+categoryName(f.dataset.cat)+')':'';
+  const cat=f.dataset.cat&&!f.dataset.metoo?' (searched in '+categoryName(f.dataset.cat)+')':'';
   if(REQ.formUrl&&REQ.what){const body=new URLSearchParams({[REQ.what]:what+cat});if(REQ.why&&why)body.set(REQ.why,why);if(REQ.email&&email)body.set(REQ.email,email);
     f.querySelector('button').disabled=true;st.textContent='Sending...';
     fetch(REQ.formUrl,{method:'POST',mode:'no-cors',body}).then(()=>{wishSent.add(what.toLowerCase());f.outerHTML='<div class="wish-form wish-done"><p><strong>Sent to Lending. Thanks!</strong> Staff see every request'+(email?', and can write back to you':'')+'.</p></div>'})

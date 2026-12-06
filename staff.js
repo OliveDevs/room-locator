@@ -1810,11 +1810,18 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!cfg.sheetCsv && cfg.formUrl && cfg.sheetUrl) { note.innerHTML = 'Requests go to Lending’s Google Form. <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the responses sheet</a>.'; return; }
     if (!cfg.sheetCsv) { note.textContent = 'Not connected yet, so requests come to help@ideate.cmu.edu as emails for now. Once Lending’s Google Form is set up, they collect here instead, most asked first.'; return; }
     return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(text => {
-      const [, ...rows] = csvRows(text), by = {};   // columns: time, what, why, email
-      for (const [at, what, why, email] of rows) { if (!what) continue; const key = what.replace(/ \(searched in .*\)$/, '').trim().toLowerCase(); (by[key] ||= { name: what.replace(/ \(searched in .*\)$/, '').trim(), n: 0, why: [], email: [], last: '' }); const g = by[key]; g.n++; if (why) g.why.push(why); if (email) g.email.push(email); if (at > g.last) g.last = at; }
-      const top = Object.values(by).sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
-      note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different things. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> to see who asked.' : '');
-      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong> ' + g.n + (g.n === 1 ? ' request' : ' requests') + (g.why.length ? '<br><span>For: ' + g.why.slice(-3).map(esc).join('; ') + '</span>' : '') + (g.email.length ? '<br><span>Reply to: ' + [...new Set(g.email)].map(e => '<a href="mailto:' + esc(e) + '">' + esc(e) + '</a>').join(', ') + '</span>' : '') + '</li>').join('');
+      const rows = csvRows(text).slice(1).filter(r => r[1]), gs = [];   // columns: time, what, why (the published copy has no emails)
+      // the same wording rules as the public form: "VR headsets" and "vr headset" are one request
+      const stop = new Set(['a', 'an', 'the', 'some', 'of', 'for', 'and', 'or', 'to', 'with', 'please', 'pair', 'set', 'new', 'more', 'any', 'like']);
+      const keyOf = s => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !stop.has(w)).map(w => w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w).sort().join(' ');
+      const dist = (a, b) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+      for (const [at, what, why] of rows) { const name = what.replace(/ \(searched in .*\)$/, '').trim(), k = keyOf(name); if (!k) continue;
+        let g = gs.find(g => g.key === k || dist(g.key, k) <= (k.length > 8 ? 2 : 1)); if (!g) gs.push(g = { key: k, n: 0, names: {}, why: [], last: '' });
+        g.n++; g.names[name] = (g.names[name] || 0) + 1; if (why) g.why.push(why); if (at > g.last) g.last = at; }
+      for (const g of gs) { const ns = Object.entries(g.names).sort((a, b) => b[1] - a[1]).map(x => x[0]); g.name = ns[0]; g.also = ns.slice(1); }
+      const top = gs.sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
+      note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different things. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> for emails to reply to.' : '');
+      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong> ' + g.n + (g.n === 1 ? ' request' : ' requests') + (g.also.length ? '<br><span>Also written as: ' + g.also.slice(0, 4).map(esc).join(', ') + '</span>' : '') + (g.why.length ? '<br><span>For: ' + g.why.slice(-3).map(esc).join('; ') + '</span>' : '') + '</li>').join('');
     });
   }).catch(() => { note.textContent = 'Couldn’t read the requests sheet. Check it is still published to the web.'; });
 })();

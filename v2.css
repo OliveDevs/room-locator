@@ -678,3 +678,10 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .drag-chip strong{font-size:.95rem}
 .drag-chip.dragging{opacity:.45}
 .drag-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-110%);margin:0;cursor:grabbing;opacity:.95}
+
+/* requests other students already sent: tap one instead of retyping it */
+.wish-asked { display: grid; gap: 6px; }
+.wish-asked[hidden] { display: none; }
+.wish-asked p { margin: 0; font-weight: 600; font-size: 14px; }
+.wish-form .wish-asked button { justify-self: stretch; display: flex; justify-content: space-between; gap: 12px; text-align: left; font-weight: 600; padding: 9px 12px; background: var(--paper, #fff); color: var(--ink); border-radius: 8px; }
+.wish-form .wish-asked button span { font-weight: 400; color: var(--muted, #5c5c58); white-space: nowrap; }
