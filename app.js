@@ -1211,7 +1211,76 @@ function scanView(arg){
   document.getElementById('scan-go').onclick=e=>{e.target.hidden=true;cam.classList.add('on');startScan(cam,handle,status)};
   document.getElementById('scan-type').onsubmit=e=>{e.preventDefault();const i=document.getElementById('scan-code');if(i.value.trim()){handle(i.value);i.value=''}};
 }
-addEventListener('hashchange',()=>{if(!location.hash.startsWith('#scan'))stopScan()});
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#scan')&&!location.hash.startsWith('#audit'))stopScan()});
+// ---- audit mode: staff walk a unit (or the whole room) shelf by shelf, scanning what is on each one. The walk is kept on
+// this device, so it can stop and pick up again; a bar on every page says it is on. The end shows what is missing and
+// what is on the wrong shelf, with a link that opens the staff page's move tool for each one.
+const AUDIT_KEY='rl-audit';
+const auditGet=()=>{try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'null')}catch(e){return null}};
+const auditPut=a=>{try{a?localStorage.setItem(AUDIT_KEY,JSON.stringify(a)):localStorage.removeItem(AUDIT_KEY)}catch(e){}};
+const unitName=u=>u.code==='UND'?'Under the Desk':u.name;
+function auditShelves(scope){const units=ROOM.units.filter(u=>u.shelves&&K.some(k=>k.u===u.code)&&(scope==='all'||u.code===scope));
+  return units.flatMap(u=>[...new Set(K.filter(k=>k.u===u.code&&k.in).map(k=>boardFor(u,k.s)))].sort((a,b)=>a-b).map(b=>u.code+'-'+b))}
+function auditBarHtml(){const a=auditGet();if(!a||!a.shelves||!a.shelves.length)return '';const [uc,b]=a.shelves[a.at].split('-'),u=ROOM.units.find(x=>x.code===uc);
+  return '<div class="audit-bar" role="status"><span><strong>Audit mode</strong> '+esc(u?unitName(u):uc)+', shelf '+b+' · '+(a.at+1)+' of '+a.shelves.length+'</span><a href="#audit">Back to the audit</a></div>'}
+function auditView(arg){
+  document.title='Audit · IDeATe Lending';
+  if(!staffSignedIn()){app.innerHTML='<div class="scan-page"><a class="back" href="./">← Browse items</a><h1>Audit</h1><p class="intro">Audit mode is for Lending staff. Sign in on the <a href="staff.html">staff page</a> on this device first.</p></div>';return}
+  if(arg.startsWith('start=')){const scope=decodeURIComponent(arg.slice(6)),shelves=auditShelves(scope);if(shelves.length)auditPut({scope,shelves,at:0,res:{},started:new Date().toISOString()});location.replace('#audit');return}
+  const a=auditGet();
+  if(!a){app.innerHTML='<div class="scan-page"><a class="back" href="staff.html">← Staff page</a><h1>Audit</h1><p class="intro">No audit going. Start one from the staff page: pick a unit or the whole room.</p></div>';return}
+  const byKey=key=>{const [uc,b]=key.split('-');return {u:ROOM.units.find(x=>x.code===uc),b:Number(b)}};
+  const expected=key=>{const {u,b}=byKey(key);return K.filter(k=>k.u===u.code&&k.in&&boardFor(u,k.s)===b)};
+  const whereOf=k=>{const u=ROOM.units.find(x=>x.code===k.u);return u?unitName(u)+', shelf '+boardFor(u,k.s):k.w||'not on a shelf'};
+  const resOf=key=>a.res[key]||(a.res[key]={seen:{},stray:[],unknown:[]});
+  if(arg==='done'){stopScan();auditSummary(a,expected,byKey,whereOf);return}
+  app.innerHTML='<div class="scan-page audit-page"><div class="audit-top"><a class="back" href="staff.html">← Staff page</a><button type="button" class="link-button" id="aud-stop">Stop the audit</button></div><h1 id="aud-title"></h1><p class="intro" id="aud-sub"></p>'
+    +'<div id="aud-shelf"></div>'
+    +'<div class="scan-cam-wrap"><div id="scan-cam"></div><button type="button" id="scan-go">Start the camera</button></div><p id="scan-status" class="scan-status" role="status"></p>'
+    +'<form id="scan-type" class="scan-type"><label for="scan-code">Or type the code under the barcode</label><div><input id="scan-code" autocomplete="off" autocapitalize="characters" placeholder="MOUSE 72"><button type="submit">Add</button></div></form>'
+    +'<div id="scan-out" class="scan-out" aria-live="polite"></div>'
+    +'<div class="audit-nav"><button type="button" id="aud-prev" class="button-secondary">Previous shelf</button><button type="button" id="aud-next">Next shelf</button></div></div>';
+  const out=document.getElementById('scan-out'),status=document.getElementById('scan-status'),cam=document.getElementById('scan-cam');
+  const draw=()=>{const key=a.shelves[a.at],{u,b}=byKey(key),r=resOf(key),exp=expected(key),got=exp.filter(k=>r.seen[k.h]),missing=exp.filter(k=>!r.seen[k.h]);
+    document.getElementById('aud-title').textContent=unitName(u)+', shelf '+b;
+    document.getElementById('aud-sub').textContent='Shelf '+(a.at+1)+' of '+a.shelves.length+'. Scan everything on it, then go to the next shelf.';
+    document.getElementById('aud-shelf').innerHTML=shelfStackHtml(u,b,'#c41230');
+    out.innerHTML='<p class="scan-tally"><strong>'+got.length+' of '+exp.length+'</strong> scanned'+(r.stray.length?', <strong>'+r.stray.length+'</strong> from somewhere else':'')+'.</p>'
+      +(missing.length?'<h2>Not scanned yet</h2><ul class="scan-list">'+missing.map(k=>'<li><span>'+esc(k.n)+'</span><button type="button" class="link-button" data-here="'+k.h+'">It’s here</button></li>').join('')+'</ul>':exp.length?'<p><strong>Everything that lives here was scanned.</strong></p>':'')
+      +(r.stray.length?'<h2>Belongs somewhere else</h2><ul class="scan-list">'+r.stray.map(([h])=>{const k=ALL.find(x=>x.h===h);return k?'<li><span>'+esc(k.n)+'</span><span>lives on '+esc(whereOf(k))+'</span></li>':''}).join('')+'</ul>':'')
+      +(r.unknown.length?'<h2>Stickers the site doesn’t know</h2><p>'+r.unknown.map(esc).join(', ')+'</p>':'');
+    document.getElementById('aud-prev').disabled=a.at===0;
+    document.getElementById('aud-next').textContent=a.at===a.shelves.length-1?'Finish and see the results':'Next shelf';
+    auditPut(a)};
+  out.addEventListener('click',e=>{const h=e.target.closest('[data-here]');if(!h)return;resOf(a.shelves[a.at]).seen[h.dataset.here]=['by hand'];draw()});
+  const handle=async raw=>{const key=a.shelves[a.at],r=resOf(key),sh=codeToShelf(raw);
+    if(sh){const k2=sh.u.code+'-'+sh.b,i=a.shelves.indexOf(k2);if(i>=0){a.at=i;draw();status.textContent='Now on '+unitName(sh.u)+', shelf '+sh.b+'.'}else status.textContent='That shelf isn’t part of this audit.';return}
+    const map=await codesReady(),k=codeToItem(map,raw),code=String(raw).trim().toUpperCase();
+    if(!k){if(!r.unknown.includes(code))r.unknown.push(code)}
+    else if(expected(key).includes(k)){(r.seen[k.h]=r.seen[k.h]||[]);if(!r.seen[k.h].includes(code))r.seen[k.h].push(code)}
+    else if(!r.stray.some(([,c])=>c===code))r.stray.push([k.h,code]);
+    status.textContent=k?k.n:'Unknown sticker: '+code;draw()};
+  document.getElementById('aud-prev').onclick=()=>{if(a.at>0){a.at--;draw();scrollTo({top:0,behavior:'smooth'})}};
+  document.getElementById('aud-next').onclick=()=>{if(a.at<a.shelves.length-1){a.at++;draw();scrollTo({top:0,behavior:'smooth'})}else{auditPut(a);location.hash='audit-done'}};
+  document.getElementById('aud-stop').onclick=e=>{if(e.target.dataset.sure){auditPut(null);stopScan();location.href='staff.html'}else{e.target.dataset.sure='1';e.target.textContent='Tap again to throw this audit away'}};
+  document.getElementById('scan-go').onclick=e=>{e.target.hidden=true;cam.classList.add('on');startScan(cam,handle,status)};
+  document.getElementById('scan-type').onsubmit=e=>{e.preventDefault();const i=document.getElementById('scan-code');if(i.value.trim()){handle(i.value);i.value=''}};
+  draw();
+}
+function auditSummary(a,expected,byKey,whereOf){
+  const rows=a.shelves.map(key=>{const {u,b}=byKey(key),r=a.res[key]||{seen:{},stray:[],unknown:[]};return {key,u,b,r,done:!!a.res[key],missing:expected(key).filter(k=>!r.seen[k.h])}});
+  const done=rows.filter(x=>x.done),missing=done.flatMap(x=>x.missing.map(k=>[k,x])),strays=done.flatMap(x=>x.r.stray.map(([h])=>[ALL.find(k=>k.h===h),x]).filter(y=>y[0])),unknown=done.flatMap(x=>x.r.unknown),skipped=rows.filter(x=>!x.done);
+  const move=(k,x)=>'staff.html#item='+k.h+'&do=move&to='+x.u.code+'-'+x.b;
+  app.innerHTML='<div class="scan-page audit-page"><a class="back" href="#audit">← Back to the audit</a><h1>Audit results</h1>'
+    +'<p class="intro">'+done.length+' of '+rows.length+' shelves checked'+(skipped.length?' (skipped: '+skipped.map(x=>esc(unitName(x.u))+' '+x.b).join(', ')+')':'')+'.</p>'
+    +'<h2>Not found ('+missing.length+')</h2>'+(missing.length?'<ul class="scan-list">'+missing.map(([k,x])=>'<li><a href="#i'+k.h+'">'+esc(k.n)+'</a><span>should be on '+esc(unitName(x.u))+', shelf '+x.b+'</span></li>').join('')+'</ul>':'<p>Everything was where it should be.</p>')
+    +'<h2>On the wrong shelf ('+strays.length+')</h2>'+(strays.length?'<ul class="scan-list">'+strays.map(([k,x])=>'<li><span><strong>'+esc(k.n)+'</strong> was on '+esc(unitName(x.u))+', shelf '+x.b+'. The site says '+esc(whereOf(k))+'.</span><a href="'+move(k,x)+'">Move it here on the website</a></li>').join('')+'</ul>':'<p>Nothing.</p>')
+    +(unknown.length?'<h2>Stickers the site doesn’t know ('+unknown.length+')</h2><p>'+unknown.map(esc).join(', ')+'</p>':'')
+    +'<div class="audit-nav"><button type="button" id="aud-copy" class="button-secondary">Copy the results</button><button type="button" id="aud-end">End the audit</button></div></div>';
+  document.getElementById('aud-copy').onclick=e=>{const t='Audit '+new Date(a.started).toLocaleString()+'\n'+done.length+' of '+rows.length+' shelves checked\n\nNot found:\n'+(missing.map(([k,x])=>'- '+k.n+' (should be on '+unitName(x.u)+', shelf '+x.b+')').join('\n')||'none')+'\n\nOn the wrong shelf:\n'+(strays.map(([k,x])=>'- '+k.n+': found on '+unitName(x.u)+', shelf '+x.b+'; site says '+whereOf(k)).join('\n')||'none')+(unknown.length?'\n\nUnknown stickers: '+unknown.join(', '):'');
+    navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copied'}).catch(()=>{})};
+  document.getElementById('aud-end').onclick=e=>{if(e.target.dataset.sure){auditPut(null);location.href='staff.html'}else{e.target.dataset.sure='1';e.target.textContent='Tap again to end it (copy the results first)'}};
+}
 // ---- saved things: a heart on each item, kept in folders (a project, a class) in this browser. No account: a folder's
 // share link carries its items, so it opens on another phone or for a teammate.
 const SAVE_KEY='rl-saved';
@@ -1324,7 +1393,8 @@ function route(){if(!DATA)return;savedCount();document.body.classList.remove('ha
     if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='scan'||hash.startsWith('scan-'))scanView(hash.slice(5));else if(hash.startsWith('shelf-'))shelfView(hash.slice(6));else if(hash==='labels')labelsView();else if(hash==='saved'||hash.startsWith('saved-'))savedView(hash.slice(6));else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='scan'||hash.startsWith('scan-'))scanView(hash.slice(5));else if(hash==='audit'||hash.startsWith('audit-'))auditView(hash.slice(6));else if(hash.startsWith('shelf-'))shelfView(hash.slice(6));else if(hash==='labels')labelsView();else if(hash==='saved'||hash.startsWith('saved-'))savedView(hash.slice(6));else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  {const bar=auditBarHtml();if(bar&&!hash.startsWith('audit'))app.insertAdjacentHTML('afterbegin',bar)}   // audit mode is on: say so on every page
   // staff shortcuts at the top of the home, kits and room pages, on a signed-in device only
   if(!k&&staffSignedIn()){
     const kitId=hash.startsWith('kit-')?hash.slice(4):'';

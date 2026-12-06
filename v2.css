@@ -784,3 +784,26 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .folder-tile { background: var(--white, #fff); box-shadow: 0 0 0 1px var(--line); }
 .folder-peek { aspect-ratio: 3 / 1.1; }
 .kit-card strong { padding-right: 40px; display: block; }
+
+/* staff page: what to do, as big buttons up top */
+.staff-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.staff-tasks button { font: inherit; font-weight: 700; font-size: 16px; padding: 16px 14px; border: 0; border-radius: 12px; background: var(--white, #fff); color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.staff-tasks button:hover { box-shadow: 0 0 0 2px var(--ink); }
+.staff-tasks button[aria-pressed="true"] { background: var(--red, #c41230); color: #fff; box-shadow: none; }
+.staff-tasks button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.audit-panel { background: var(--white, #fff); border-radius: 14px; padding: 16px 18px; margin: 0 0 18px; box-shadow: 0 0 0 1px var(--line); }
+.audit-panel h2 { margin: 0 0 6px; }
+.audit-start { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.audit-start label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 220px; }
+.audit-start select { font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); }
+
+/* audit mode on the site */
+.audit-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; background: #fff4c2; color: #3a2f00; padding: 10px 16px; border-radius: 10px; margin: 0 0 14px; font-size: 15px; }
+.audit-bar a { color: inherit; font-weight: 700; }
+.audit-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.audit-page .shelf-stack, .audit-page #aud-shelf > * { max-width: 360px; }
+.audit-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.audit-nav button { font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 10px; border: 0; background: var(--red, #c41230); color: #fff; cursor: pointer; }
+.audit-nav .button-secondary { background: var(--soft); color: var(--ink); }
+.audit-nav button:disabled { opacity: .5; cursor: default; }
+.scan-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

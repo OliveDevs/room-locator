@@ -1757,7 +1757,10 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const want = q.get('do') === 'move' ? 'move' : 'edit';
     if (!allowed(want)) { status.textContent = 'A Lending manager has turned ' + (want === 'move' ? 'Move an item' : 'Edit an item') + ' off for student staff.'; return; }
     $('tab-' + want).click();
-    if (want === 'move') { mf.elements.thing.value = k.n; mf.elements.thing.dispatchEvent(new Event('input', { bubbles: true })); if (typeof refresh3d === 'function') refresh3d(); mf.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (want === 'move') { mf.elements.thing.value = k.n; mf.elements.thing.dispatchEvent(new Event('input', { bubbles: true }));
+      const to = /^([A-Za-z0-9]{1,4})-(\d{1,2})$/.exec(q.get('to') || '');   // from an audit's results: where it was found
+      if (to) { mf.elements.unit.value = to[1]; mf.elements.unit.dispatchEvent(new Event('change', { bubbles: true })); mf.elements.shelf.value = to[2]; mf.elements.shelf.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (typeof refresh3d === 'function') refresh3d(); mf.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     else {
       selectEditItem(k);
       if (q.get('do') === 'remove' && !$('edit-remove-box').hidden) { $('edit-remove-box').open = true; $('edit-remove-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -1994,4 +1997,33 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       fill(out); why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';
     } else why.textContent = status.textContent || 'It didn\u2019t save. Try again.';
   });
+})();
+
+// ---- the task buttons at the top: each opens just the tool for it. Audit shelves starts (or picks up) audit mode.
+(() => {
+  const panel = $('audit-panel');
+  const auditNow = () => { try { return JSON.parse(localStorage.getItem('rl-audit') || 'null'); } catch (e) { return null; } };
+  function drawAudit() {
+    const a = auditNow(), going = $('audit-going');
+    if (a && a.shelves && a.shelves.length) { going.hidden = false; going.innerHTML = '<strong>An audit is going:</strong> shelf ' + (a.at + 1) + ' of ' + a.shelves.length + '. <a href="./#audit">Pick it up</a> or start a new one below.'; }
+    else going.hidden = true;
+    const sel = $('audit-scope'); if (sel.options.length) return;
+    fetch('room.json?v=' + Date.now()).then(r => r.json()).then(room => {
+      sel.innerHTML = '<option value="all">The whole room</option>' + (room.units || []).filter(u => u.shelves).map(u => '<option value="' + esc(u.code) + '">' + esc(u.code === 'UND' ? 'Under the Desk' : u.name) + '</option>').join('');
+    }).catch(() => {});
+  }
+  $('audit-go').addEventListener('click', () => { location.href = './#audit-start=' + encodeURIComponent($('audit-scope').value); });
+  const go = (el, open) => { if (open) open(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  document.querySelector('.staff-tasks').addEventListener('click', e => {
+    const b = e.target.closest('[data-task]'); if (!b) return;
+    document.querySelectorAll('.staff-tasks [data-task]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const t = b.dataset.task;
+    panel.hidden = t !== 'audit';
+    if (t === 'audit') { drawAudit(); go(panel); return; }
+    if (t === 'settings') { const g = $('g-settings'); g.open = true; go(g); return; }
+    const tab = $('tab-' + t); if (!tab) return;
+    tab.click(); go(tab.closest('section') || tab);
+  });
+  // an audit in progress shows on the button
+  const a = auditNow(); if (a && a.shelves) document.querySelector('[data-task=audit]').textContent = 'Audit shelves (' + (a.at + 1) + ' of ' + a.shelves.length + ')';
 })();

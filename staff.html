@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=hearts-1"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=audit-1"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div id="demo-bar" class="demo-bar" role="status" hidden><p><strong>Demo mode.</strong> Changes look real on this page but nothing goes to the website or the console. Reload keeps them; turning demo off throws them away.</p><button type="button" id="demo-off" class="link-button">Turn off</button></div>
 <div class="staff-banner">
@@ -10,6 +10,19 @@
   </div>
   <img src="dog/tape.png?v=1" alt="" width="128" height="128">
 </div>
+<nav class="staff-tasks" aria-label="What to do">
+<button type="button" data-task="move">Move something</button>
+<button type="button" data-task="add">Add something</button>
+<button type="button" data-task="audit">Audit shelves</button>
+<button type="button" data-task="sync">Sync with the console</button>
+<button type="button" data-task="settings">Settings</button>
+</nav>
+<section id="audit-panel" class="audit-panel" hidden>
+<h2>Audit shelves</h2>
+<p class="tool-note">Walk a unit shelf by shelf with your phone: scan what's on each one. At the end you see what's missing and what's on the wrong shelf. You can stop and pick it up later on this device.</p>
+<p id="audit-going" hidden></p>
+<div class="audit-start"><label>What to audit<select id="audit-scope"></select></label><button type="button" id="audit-go">Start the audit</button></div>
+</section>
 <div class="staff-dashboard">
 <div class="staff-workspace">
 <div id="signed" class="signed-line" hidden><p><span id="signed-as"></span> <button type="button" id="signed-out" class="link-button">Sign out</button></p><label class="demo-switch"><input type="checkbox" id="demo-on"> Demo mode: try things out, nothing saves</label><label for="device-name">Your name in Change history (needed to save item changes)<input id="device-name" autocomplete="name" maxlength="24" required placeholder="Your initials, like DL"></label></div>
@@ -494,4 +507,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=glow-1"></script>
-<script src="staff.js?v=loans-2" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
+<script src="staff.js?v=audit-1" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
