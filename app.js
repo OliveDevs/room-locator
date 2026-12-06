@@ -1219,7 +1219,7 @@ const AUDIT_KEY='rl-audit';
 const auditGet=()=>{try{return JSON.parse(localStorage.getItem(AUDIT_KEY)||'null')}catch(e){return null}};
 const auditPut=a=>{try{a?localStorage.setItem(AUDIT_KEY,JSON.stringify(a)):localStorage.removeItem(AUDIT_KEY)}catch(e){}};
 const unitName=u=>u.code==='UND'?'Under the Desk':u.name;
-function auditShelves(scope){const units=ROOM.units.filter(u=>u.shelves&&K.some(k=>k.u===u.code)&&(scope==='all'||u.code===scope));
+function auditShelves(scope){const pick=scope==='all'?null:new Set(String(scope).split(','));const units=ROOM.units.filter(u=>u.shelves&&K.some(k=>k.u===u.code)&&(!pick||pick.has(u.code)));
   return units.flatMap(u=>[...new Set(K.filter(k=>k.u===u.code&&k.in).map(k=>boardFor(u,k.s)))].sort((a,b)=>a-b).map(b=>u.code+'-'+b))}
 function auditBarHtml(){const a=auditGet();if(!a||!a.shelves||!a.shelves.length)return '';const [uc,b]=a.shelves[a.at].split('-'),u=ROOM.units.find(x=>x.code===uc);
   return '<div class="audit-bar" role="status"><span><strong>Audit mode</strong> '+esc(u?unitName(u):uc)+', shelf '+b+' · '+(a.at+1)+' of '+a.shelves.length+'</span><a href="#audit">Back to the audit</a></div>'}

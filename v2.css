@@ -859,3 +859,35 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .audit-scan #scan-go { margin: 18px; }
 .audit-list { margin: 8px 0; }
 .audit-list summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 6px 0; }
+
+/* add/edit: catalog link and stickers */
+.edit-links { display: grid; gap: 8px; background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+.edit-links label { display: grid; gap: 4px; font-weight: 600; }
+.edit-links textarea, .edit-links input { font: inherit; font-weight: 400; }
+.edit-links button { justify-self: start; }
+.cat-check { background: var(--soft); border-radius: 12px; padding: 10px 16px; margin: 0 0 16px; }
+.cat-check summary { font-weight: 700; cursor: pointer; padding: 4px 0; }
+.cat-list { list-style: none; margin: 6px 0; padding: 0; max-height: 320px; overflow: auto; }
+.cat-list li { padding: 6px 0; }
+.cat-list li + li { border-top: 1px solid var(--line); }
+.cat-list span { color: var(--muted, #5c5c58); font-size: 14px; margin-left: 4px; }
+
+/* audit: pick units */
+.audit-units { border: 0; padding: 0; margin: 8px 0 12px; }
+.audit-units legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+.audit-all { display: flex; gap: 8px; align-items: center; font-weight: 600; margin: 0 0 8px; }
+.audit-unit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px 14px; }
+.audit-unit-list label { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+.audit-start button:disabled { opacity: .55; cursor: default; }
+
+/* console: two directions */
+.console-step { margin: 0 0 18px; }
+.console-step h3 { margin: 0 0 4px; font-size: 18px; }
+.console-step + .console-step { padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* manuals folded like the other sidebar groups */
+.staff-manuals.staff-group > .manual-card:first-of-type { margin-top: 10px; }
+.audit-units input[type=checkbox], .cat-list input[type=checkbox], .audit-all input[type=checkbox] { width: 18px; height: 18px; min-width: 0; padding: 0; margin: 0; flex: none; accent-color: var(--red, #c41230); }
+.cat-list label { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-weight: 400; }
+.audit-start #audit-go { font: inherit; font-weight: 700; padding: 11px 18px; border: 0; border-radius: 10px; background: var(--red, #c41230); color: #fff; cursor: pointer; }
+#cat-list label { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; flex-wrap: wrap; }

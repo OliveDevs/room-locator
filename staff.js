@@ -417,7 +417,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       tab.tabIndex = tool === t ? 0 : -1;
       $('tool-' + tool).hidden = tool !== t;
     }
-    if (t === 'sync' || t === 'lights') $('code-out').hidden = true; status.textContent = '';
+    if (t === 'lights') $('code-out').hidden = true; status.textContent = '';
+    if (t === 'sync') { const w = ($('home-wait').textContent || '').match(/^(\d+)/); $('sync-send-text').textContent = w ? w[1] + (w[1] === '1' ? ' change is' : ' changes are') + ' waiting. Show the console this code and type the PIN on the console.' : 'Nothing is waiting. Changes you save here show up as a code to scan at the console.'; $('sync-send-go').hidden = !w; }
     if (t === 'lights') $('lights').open = true;   // opening it loads the light board
   }));
   document.querySelector('.tool-tabs').addEventListener('keydown', event => {
@@ -733,6 +734,36 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     draw();
   })();
 
+  // ---- every count against the library catalog: lists the items whose number of copies differs, ticked, and
+  // saves the ticked ones as count changes (the same as changing the count under Edit, one at a time)
+  (() => {
+    let diffs = [];
+    $('cat-run').addEventListener('click', async e => {
+      const btn = e.target; btn.disabled = true; $('cat-status').textContent = 'Asking the catalog...'; $('cat-list').innerHTML = ''; $('cat-apply').hidden = true;
+      try {
+        const photos = demo.get('photos.json') || await fetch('photos.json?v=' + Date.now()).then(r => r.json());
+        const idOf = k => { const own = photos.lending && photos.lending[k.n] && photos.lending[k.n].page || ''; return (own.match(/docid=alma(\d+)/) || [])[1] || (photos.records || {})[k.n] || ''; };
+        const live = kinds.filter(k => !gone(k)), ids = {};
+        for (const k of live) { const id = idOf(k); if (id && RLAvailCore.isRecordId(id)) (ids[id] = ids[id] || []).push(k); }
+        const recs = await Links.lookupMany(Object.keys(ids));
+        diffs = [];
+        for (const [id, ks] of Object.entries(ids)) { const r = recs[id]; if (!r || !r.found || typeof r.total !== 'number') continue;
+          if (ks.length === 1 && ks[0].x !== r.total && r.total > 0) diffs.push({ k: ks[0], n: r.total }); }   // a record shared by two website items can't say which one has which copies
+        const checked = Object.keys(ids).length;
+        $('cat-status').textContent = 'Checked ' + checked + ' items with a catalog link. ' + (diffs.length ? diffs.length + (diffs.length === 1 ? ' count differs.' : ' counts differ.') : 'Every count matches.');
+        $('cat-list').innerHTML = diffs.map((d, i) => '<li><label><input type="checkbox" data-i="' + i + '" checked> <strong>' + esc(d.k.n) + '</strong> <span>website ' + d.k.x + ', catalog ' + d.n + '</span></label></li>').join('');
+        $('cat-apply').hidden = !diffs.length;
+      } catch (err) { $('cat-status').textContent = 'Couldn’t reach the catalog. Try again in a minute.'; }
+      btn.disabled = false;
+    });
+    $('cat-apply').addEventListener('click', e => {
+      const pick = [...$('cat-list').querySelectorAll('input:checked')].map(i => diffs[Number(i.dataset.i)]);
+      if (!pick.length) return;
+      saveChanges(pick.map(d => ({ code: 'RL:COUNT:' + d.k.h + ':' + d.n, title: 'Count of ' + d.k.n, what: 'Lending now has ' + d.n + ' (was ' + d.k.x + '), from the library catalog.' })), e.target)
+        .then(ok => { if (ok) { $('cat-status').textContent = pick.length + (pick.length === 1 ? ' count' : ' counts') + ' updated.'; $('cat-list').innerHTML = ''; $('cat-apply').hidden = true; } });
+    });
+  })();
+
   // ---- move several things: tick what leaves a shelf, pick where it goes, and each becomes a move on the list
   const yf = $('many-form');
   unitOptions(yf.elements.fromUnit, lit, 'Choose a unit'); unitOptions(yf.elements.toUnit, units, 'Choose a unit');
@@ -838,10 +869,23 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const ok = again ? await saveChanges([], button, { needKey: true, blobs: blob, message: 'Guide page for ' + name + ' (staff page)', edit: fd => { const k = fd.kinds.find(x => x.h === h); if (k) for (const key of ['d', 'need', 'start', 'tips', 'r', 'p']) if (item[key] !== undefined) k[key] = item[key]; } })
       : await saveChanges([{ code: addCode(), item, title: 'Add ' + name, what: CAT_ORDER[t[0]] + ' / ' + t[1] + ', ' + f.copies.value + (f.copies.value === '1' ? ' copy' : ' copies') + ', goes to ' + placeName(u.code, s && u.shelves ? boardBelow(u, s) : 0) + '.', extra: ADD_HOW }], button, { needKey: withGuide, blobs: blob, message: 'Add ' + name + ' (staff page, waiting for the console)' });
     if (!ok) return;
+    if (!again) await Links.save(item.h, item.n, Links.almaOf(f.catalog.value), lines(f.stickers.value)).catch(() => { status.textContent = 'The item is added, but its catalog link and stickers did not save. Add them under Edit.'; });
     if (withGuide) { addPhoto = null; f.photofile.value = ''; $('add-photo-note').textContent = ''; }
     else document.querySelector('.add-extra').open = true;
   }
   af.addEventListener('submit', e => { e.preventDefault(); addItem(e.submitter, false); });
+  af.elements.catalog.addEventListener('input', async () => {
+    const note = $('add-cat-note'), id = Links.almaOf(af.elements.catalog.value);
+    if (!af.elements.catalog.value.trim()) { note.textContent = 'Fills in the name and how many copies, and keeps the count in step with the catalog.'; return; }
+    if (!id) { note.textContent = 'That doesn’t look like a CMU catalog page. Copy the address of the item’s page in the library catalog.'; return; }
+    note.textContent = 'Looking it up...';
+    try { const r = await Links.lookup(id);
+      if (!r.found) { note.textContent = 'The catalog has no record with that link.'; return; }
+      if (!af.elements.name.value.trim() && r.title) { af.elements.name.value = r.title.slice(0, 39); af.elements.name.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (typeof r.total === 'number' && r.total > 0) af.elements.copies.value = r.total;
+      note.textContent = 'From the catalog: ' + (r.title || 'found') + (typeof r.total === 'number' ? ', ' + r.total + (r.total === 1 ? ' copy' : ' copies') + ' in Lending.' : '.');
+    } catch (e) { note.textContent = 'Couldn’t reach the catalog. The link still saves with the item.'; }
+  });
   af.elements.photofile.addEventListener('change', async () => {
     addPhoto = null; if (!af.elements.photofile.files[0]) return;
     try { addPhoto = await readPhoto(af.elements.photofile.files[0]); $('add-photo-note').textContent = 'Photo ready (' + addPhoto.kb + ' KB).'; }
@@ -1642,6 +1686,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   $('edit-todo-list').addEventListener('click', e => { const b = e.target.closest('[data-todo]'); if (!b) return; const k = kinds.find(x => x.h === b.dataset.todo); if (k) { selectEditItem(k); $('edit-todo').open = false; $('edit-fields').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   $('tab-edit').addEventListener('click', drawTodo); photosReady.then(drawTodo);   // only once the photo list is in, or every item looks photo-less
   function selectEditItem(k) {
+    setTimeout(() => dispatchEvent(new CustomEvent('rl-edit-item', { detail: k })), 0);
     selectedEditItem = k;
     editSearch.value = k.n;
     editResults.hidden = true;
@@ -2067,12 +2112,16 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const a = auditNow(), going = $('audit-going');
     if (a && a.shelves && a.shelves.length) { going.hidden = false; going.innerHTML = '<strong>An audit is going:</strong> shelf ' + (a.at + 1) + ' of ' + a.shelves.length + '. <a href="./#audit">Pick it up</a> or start a new one below.'; }
     else going.hidden = true;
-    const sel = $('audit-scope'); if (sel.options.length) return;
+    const box = $('audit-scope'); if (box.children.length) return;
     fetch('room.json?v=' + Date.now()).then(r => r.json()).then(room => {
-      sel.innerHTML = '<option value="all">The whole room</option>' + (room.units || []).filter(u => u.shelves).map(u => '<option value="' + esc(u.code) + '">' + esc(u.code === 'UND' ? 'Under the Desk' : u.name) + '</option>').join('');
+      box.innerHTML = (room.units || []).filter(u => u.shelves).map(u => '<label><input type="checkbox" value="' + esc(u.code) + '"> ' + esc(u.code === 'UND' ? 'Under the Desk' : u.name) + '</label>').join('');
     }).catch(() => {});
   }
-  $('audit-go').addEventListener('click', () => { location.href = './#audit-start=' + encodeURIComponent($('audit-scope').value); });
+  const picked = () => [...$('audit-scope').querySelectorAll('input:checked')].map(i => i.value);
+  const drawGo = () => { const n = picked().length, all = $('audit-all').checked; $('audit-go').disabled = !all && !n; $('audit-go').textContent = all ? 'Audit the whole room' : n ? 'Audit ' + n + (n === 1 ? ' unit' : ' units') : 'Pick at least one unit'; };
+  $('audit-all').addEventListener('change', e => { $('audit-scope').querySelectorAll('input').forEach(i => { i.checked = e.target.checked; }); drawGo(); });
+  $('audit-scope').addEventListener('change', () => { $('audit-all').checked = false; drawGo(); });
+  $('audit-go').addEventListener('click', () => { const all = $('audit-all').checked, p = picked(); if (!all && !p.length) return; location.href = './#audit-start=' + encodeURIComponent(all ? 'all' : p.join(',')); });
   // the buttons stand in for the old row of tabs: each opens its tool; Move has its own small switch for a shelf or several
   const card = document.querySelector('.staff-tool-card'), MOVES = ['move', 'shelf', 'many'];
   const taskOf = t => MOVES.includes(t) ? 'move' : t === 'kits' || t === 'lights' ? 'more' : t;
@@ -2117,3 +2166,59 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   field.addEventListener('change', draw);
   addEventListener('rl-key-changed', draw); setTimeout(draw, 0);
 })();
+
+// ---- an item's catalog record (photos.json records) and its sticker codes (codes.json), saved together
+const Links = (() => {
+  const almaOf = text => { const m = String(text || '').match(/alma(99\d{8,18}4436)|\b(99\d{8,18}4436)\b/); return m ? (m[1] || m[2]) : ''; };
+  const read = async f => demo.get(f) || await fetch(f + '?v=' + Date.now()).then(r => r.json());
+  async function current(h, name) {
+    const [codes, photos] = await Promise.all([read('codes.json'), read('photos.json')]);
+    const own = photos.lending && photos.lending[name] && photos.lending[name].page || '';
+    const id = (own.match(/docid=alma(\d+)/) || [])[1] || (photos.records || {})[name] || '';
+    return { id, stickers: Object.entries(codes.codes || {}).filter(([, x]) => x === h).map(([c]) => c) };
+  }
+  async function lookup(id) {
+    const xml = await fetch(RLAvailCore.sruUrl([id])).then(r => r.text());
+    return RLAvailCore.parseSru(xml, [id])[id];
+  }
+  async function lookupMany(ids) {
+    const out = {};
+    for (let i = 0; i < ids.length; i += RLAvailCore.MAX_BATCH) { const part = ids.slice(i, i + RLAvailCore.MAX_BATCH); Object.assign(out, RLAvailCore.parseSru(await fetch(RLAvailCore.sruUrl(part)).then(r => r.text()), part)); }
+    return out;
+  }
+  async function save(h, name, id, stickers) {
+    stickers = [...new Set(stickers.map(c => c.trim().toUpperCase()).filter(Boolean))];
+    const [codes, photos] = await Promise.all([read('codes.json'), read('photos.json')]);
+    const before = JSON.stringify([codes, photos]);
+    const map = codes.codes || (codes.codes = {});
+    for (const [c, x] of Object.entries(map)) if (x === h && !stickers.includes(c)) delete map[c];
+    const taken = stickers.filter(c => map[c] && map[c] !== h);
+    if (taken.length) throw Error('taken:' + taken.join(', '));
+    for (const c of stickers) map[c] = h;
+    photos.records = photos.records || {};
+    if (id) photos.records[name] = id; else delete photos.records[name];
+    if (JSON.stringify([codes, photos]) === before) return true;
+    return publish({ 'codes.json': codes, 'photos.json': photos }, 'Catalog link and stickers for ' + name + ' (staff page)');
+  }
+  return { almaOf, current, lookup, lookupMany, save };
+})();
+// Edit: the item's catalog link and stickers
+(() => {
+  let item = null;
+  addEventListener('rl-edit-item', async e => {
+    item = e.detail; $('edit-cat-note').textContent = ''; $('edit-catalog').value = ''; $('edit-stickers').value = '';
+    const now = await Links.current(item.h, item.n).catch(() => null); if (!now || !item || now === null) return;
+    $('edit-catalog').value = now.id ? RLAvailCore.catalogUrl(now.id) : ''; $('edit-stickers').value = now.stickers.join('\n');
+    if (now.id) Links.lookup(now.id).then(r => { if (r && r.found && typeof r.total === 'number') $('edit-cat-note').innerHTML = 'The catalog has ' + r.total + (r.total === 1 ? ' copy' : ' copies') + ' in Lending' + (r.total !== item.x ? ' (the website says ' + item.x + '). <button type="button" class="link-button" id="edit-use-cat">Use the catalog’s count</button>' : ', same as the website.'); }).catch(() => {});
+  });
+  document.addEventListener('click', e => { if (e.target.id !== 'edit-use-cat') return; const n = ($('edit-cat-note').textContent.match(/has (\d+)/) || [])[1]; if (n) { document.querySelector('#edit-form [name=copies]').value = n; $('edit-cat-note').textContent = 'Count set to ' + n + '. Press Save to the website.'; } });
+  $('edit-links-save').addEventListener('click', async e => {
+    if (!item) return;
+    const raw = $('edit-catalog').value.trim(), id = Links.almaOf(raw);
+    if (raw && !id) { $('edit-cat-note').textContent = 'That doesn’t look like a CMU catalog page.'; return; }
+    try { const ok = await Links.save(item.h, item.n, id, lines($('edit-stickers').value)); if (ok) $('edit-cat-note').textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Scanning works with the new stickers in about a minute.'; }
+    catch (err) { $('edit-cat-note').textContent = /^taken:/.test(err.message) ? 'Already used by another item: ' + err.message.slice(6) + '.' : 'It didn’t save. Try again.'; }
+  });
+})();
+
+$('sync-send-go').addEventListener('click', () => $('home-wait-show').click());

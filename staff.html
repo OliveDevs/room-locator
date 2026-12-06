@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=audit-2"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=catalog-3"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div id="demo-bar" class="demo-bar" role="status" hidden><p><strong>Demo mode.</strong> Changes look real on this page but nothing goes to the website or the console. Reload keeps them; turning demo off throws them away.</p><button type="button" id="demo-off" class="link-button">Turn off</button></div>
 <div class="staff-banner">
@@ -23,7 +23,8 @@
 <h2>Audit shelves</h2>
 <p class="tool-note">Walk a unit shelf by shelf with your phone: scan what's on each one. At the end you see what's missing and what's on the wrong shelf. You can stop and pick it up later on this device.</p>
 <p id="audit-going" hidden></p>
-<div class="audit-start"><label>What to audit<select id="audit-scope"></select></label><button type="button" id="audit-go">Start the audit</button></div>
+<fieldset class="audit-units"><legend>What to audit</legend><label class="audit-all"><input type="checkbox" id="audit-all"> The whole room</label><div id="audit-scope" class="audit-unit-list"></div></fieldset>
+<div class="audit-start"><button type="button" id="audit-go" disabled>Pick at least one unit</button></div>
 </section>
 <div class="staff-dashboard">
 <div class="staff-workspace">
@@ -161,6 +162,8 @@
 <label>Room unit<select name="unit" required></select></label>
 <label>Shelf<select name="shelf" required></select></label>
 <label>How many copies<input name="copies" required type="number" min="1" max="250" step="1" inputmode="numeric" value="1"></label>
+<label class="wide">Catalog link <span class="add-extra-hint">(optional)</span><input name="catalog" autocomplete="off" placeholder="Paste its page from the CMU library catalog"><small class="field-help" id="add-cat-note">Fills in the name and how many copies, and keeps the count in step with the catalog.</small></label>
+<label class="wide">Sticker codes <span class="add-extra-hint">(optional)</span><textarea name="stickers" rows="2" placeholder="One per line, like MOUSE 72"></textarea><small class="field-help">The code under each copy's barcode, so scanning it finds this item.</small></label>
 <button type="submit" class="wide save-code">Save and make the console code</button>
 
 <details class="wide add-extra">
@@ -184,6 +187,13 @@
 </section>
 
 <section id="tool-edit" class="tool" role="tabpanel" aria-labelledby="tab-edit" hidden>
+<details class="cat-check" id="cat-check"><summary>Check every count against the catalog</summary>
+<p class="tool-note">Compares how many copies the website lists with the CMU library catalog, for every item that has a catalog link.</p>
+<div class="sync-actions"><button type="button" id="cat-run" class="button-secondary">Check now</button></div>
+<p id="cat-status" class="tool-note" role="status"></p>
+<ul id="cat-list" class="cat-list"></ul>
+<div class="sync-actions"><button type="button" id="cat-apply" hidden>Use the catalog counts</button></div>
+</details>
 <form id="edit-form" class="staff-form">
 <p class="wide tool-note">Change an item's photo, description, checklists, manual link or count. To change its shelf, use Move an item.</p>
 <details class="wide edit-todo" id="edit-todo" hidden><summary id="edit-todo-title"></summary><p class="tool-note">Tap one to add a photo.</p><ul class="edit-matches" id="edit-todo-list"></ul></details>
@@ -208,6 +218,12 @@
 <label class="wide">First steps (one per line)<textarea name="start" rows="3"></textarea><small class="field-help">Leave both lists blank to keep the standard guide.</small></label>
 <label class="wide">Tips (one per line)<textarea name="tips" rows="3"></textarea></label>
 <p class="wide edit-gone" id="edit-gone" hidden>This item was taken out of Lending. Students don't see it and the console doesn't find it. To bring it back, set how many Lending has and press <strong>Put it back in Lending</strong>.</p>
+<div class="wide edit-links">
+<label>Catalog link<input id="edit-catalog" autocomplete="off" placeholder="Paste its page from the CMU library catalog"></label>
+<p class="field-help" id="edit-cat-note"></p>
+<label>Sticker codes<textarea id="edit-stickers" rows="3" placeholder="One per line, like MOUSE 72"></textarea></label>
+<button type="button" id="edit-links-save" class="button-secondary">Save catalog link and stickers</button>
+</div>
 <label>How many Lending has<input name="copies" type="number" min="1" max="250" step="1" inputmode="numeric"></label>
 <button type="button" id="edit-publish" class="wide">Save to the website</button>
 <button type="button" id="edit-back" class="wide" hidden>Put it back in Lending</button>
@@ -244,8 +260,14 @@
 
 
 <section id="tool-sync" class="tool" role="tabpanel" aria-labelledby="tab-sync" hidden>
-<div class="sync-box">
-<p class="tool-note">On the console, open <strong>Send to website</strong>. Then scan its code here.</p>
+<div class="console-step">
+<h3>From the website to the console</h3>
+<p id="sync-send-text" class="tool-note"></p>
+<div class="sync-actions"><button type="button" id="sync-send-go">Show the code for the console</button></div>
+</div>
+<div class="sync-box console-step">
+<h3>From the console to the website</h3>
+<p class="tool-note">Changes made on the console itself. On the console, open <strong>Send to website</strong>, then scan its code here.</p>
 <div class="sync-camera"><video id="sync-video" playsinline muted hidden></video><canvas id="sync-canvas" hidden></canvas></div>
 <div class="sync-actions"><button type="button" id="sync-start">Scan the console's code</button><button type="button" id="sync-stop" class="button-secondary" hidden>Stop the camera</button></div>
 <p id="sync-pages" class="sync-pages"></p>
@@ -330,8 +352,8 @@
 </section>
 </div>
 <aside class="staff-folds" aria-label="Manuals, records, and settings">
-<section class="staff-manuals" id="manuals" aria-labelledby="staff-manuals-title">
-<h2 id="staff-manuals-title">Manuals</h2>
+<details class="staff-group staff-manuals" id="manuals"><summary id="staff-manuals-title">Manuals</summary>
+
 <div class="manual-card">
   <h3>Staff manual</h3>
   <div class="manual-card-actions">
@@ -364,7 +386,7 @@
 <p class="tool-note">On a CMU campus printer (printing.andrew.cmu.edu) these are already the defaults, so upload the file and print. If the backs come out upside down on another printer, print again with flip on short edge.</p>
 <p class="tool-note"><strong>Then</strong> keep the sheets in the order they come out, fold the stack in half with the cover outside, and staple on the three small marks along the fold.</p>
 </details>
-</section>
+</details>
 <details class="staff-group" id="g-records"><summary>Records</summary>
 <details class="staff-fold" id="notfound"><summary>Not seen in the last audit</summary>
 <p class="tool-note">Things on an audited unit that nobody scanned. Most are just checked out. They keep their shelf.</p>
@@ -526,4 +548,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=glow-2"></script>
-<script src="staff.js?v=tasks-3" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
+<script src="avail-core.js?v=1"></script>
+<script src="staff.js?v=catalog-1" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
