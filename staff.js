@@ -674,6 +674,63 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     saveChanges([{ code: 'RL:MOVE:' + k.h + ':' + u + '-' + s, title: 'Move ' + k.n, what: 'From ' + placeName(k.u, k.s) + ' to ' + placeName(u, unitBy[u].shelves ? boardBelow(unitBy[u], s) : 0) + '.' }], e.submitter).then(ok => { if (ok) mf.elements.thing.dispatchEvent(new Event('input', { bubbles: true })); });
   });
 
+  // ---- scan to move: a shelf label sets where things go, then each sticker scanned goes there. A sticker first waits
+  // for its shelf. The order does not matter, and nothing saves until Save, as one batch of moves
+  (() => {
+    let target = null, waiting = null, moves = [], codes = null, scanner = null;
+    const codesReady = () => codes || (codes = fetch('codes.json?v=' + Date.now()).then(r => r.ok ? r.json() : { codes: {} }).then(j => j.codes || {}).catch(() => ({})));
+    const st = $('sm-status');
+    const unitName = u => u.code === 'UND' ? 'Under the Desk' : u.name;
+    const toShelf = raw => { const m = String(raw || '').trim().match(/(?:#shelf-|^LOC:)([A-Za-z0-9]+)-(\d+)\s*$/i); if (!m) return null; const u = unitBy[m[1].toUpperCase()]; return u ? { u, b: Number(m[2]) } : null; };
+    const toItem = async raw => {
+      const t = String(raw || '').trim(), page = t.match(/[?&]i=([0-9a-f]{6})|#i([0-9a-f]{6})\b/i);
+      if (page) return kinds.find(k => k.h === (page[1] || page[2]).toLowerCase()) || null;
+      const map = await codesReady(); let c = t.toUpperCase(), h = map[c];
+      if (!h) { const m = c.match(/^[A-D](\d{8,})[A-D]$/); if (m) h = map[m[1]]; }
+      return h ? kinds.find(k => k.h === h && !gone(k)) || null : null;
+    };
+    function add(k, to) {
+      const u = to.u, b = to.b;
+      if (k.u === u.code && boardBelow(u, k.s) === boardBelow(u, b)) { st.textContent = k.n + ' is already on ' + unitName(u) + ', shelf ' + b + '.'; return; }
+      moves = moves.filter(m => m.k.h !== k.h); moves.unshift({ k, u, b }); st.textContent = k.n + ' goes to ' + unitName(u) + ', shelf ' + b + '.'; draw();
+    }
+    function setTarget(sh) { target = sh; if (waiting) { const k = waiting; waiting = null; add(k, sh); } draw(); }
+    function draw() {
+      $('sm-target').innerHTML = waiting ? '<strong>' + esc(waiting.n) + '</strong>: now scan or click the shelf it goes on.'
+        : target ? 'Putting things on <strong>' + esc(unitName(target.u)) + ', shelf ' + target.b + '</strong>. Scan what goes here, or scan another shelf label.'
+        : 'Scan a shelf label or a sticker to start.';
+      $('sm-list').innerHTML = moves.map((m, i) => '<li><span><strong>' + esc(m.k.n) + '</strong> ' + esc(placeName(m.k.u, m.k.s)) + ' → ' + esc(unitName(m.u)) + ', shelf ' + m.b + '</span><button type="button" class="link-button" data-i="' + i + '">Undo</button></li>').join('');
+      $('sm-save').hidden = $('sm-clear').hidden = !moves.length;
+      $('sm-save').textContent = 'Save ' + moves.length + (moves.length === 1 ? ' move' : ' moves');
+      if (target && view3d && activeTab === 'move') view3d.mark(moves.map(m => ({ unit: m.k.u, shelf: boardBelow(unitBy[m.k.u] || target.u, m.k.s), kind: 'now' })).concat([{ unit: target.u.code, shelf: target.b, kind: 'pick' }]));
+    }
+    async function handle(raw) {
+      const sh = toShelf(raw); if (sh) { setTarget(sh); st.textContent = 'Shelf set: ' + unitName(sh.u) + ', shelf ' + sh.b + '.'; return; }
+      const k = await toItem(raw);
+      if (!k) { st.textContent = String(raw).trim() + ' isn’t a sticker or shelf label the site knows.'; return; }
+      if (target) add(k, target); else { waiting = k; draw(); }
+    }
+    addEventListener('rl-shelf-pick', e => { if (!$('scanmove').open) return; const u = unitBy[e.detail.u]; if (u) setTarget({ u, b: boardBelow(u, e.detail.n) || e.detail.n }); });
+    $('sm-list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; moves.splice(Number(b.dataset.i), 1); st.textContent = ''; draw(); });
+    $('sm-clear').addEventListener('click', () => { moves = []; waiting = null; draw(); st.textContent = ''; });
+    $('sm-type').addEventListener('submit', e => { e.preventDefault(); const i = $('sm-code'); if (i.value.trim()) { handle(i.value); i.value = ''; } });
+    $('sm-go').addEventListener('click', async e => {
+      e.target.hidden = true; st.textContent = 'Starting the camera...';
+      try {
+        if (!window.Html5Qrcode) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+        const F = Html5QrcodeSupportedFormats; scanner = new Html5Qrcode('sm-cam', { formatsToSupport: [F.QR_CODE, F.CODE_128, F.CODE_39, F.CODABAR, F.EAN_13, F.UPC_A, F.ITF], verbose: false });
+        let last = '', at = 0;
+        await scanner.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.min(w * .85, 340), height: Math.min(h * .5, 180) }) }, text => { const now = Date.now(); if (text === last && now - at < 2500) return; last = text; at = now; navigator.vibrate && navigator.vibrate(40); handle(text); }, () => {});
+        $('sm-cam').classList.add('on'); st.textContent = 'Point the camera at a shelf label or a sticker.';
+      } catch (err) { e.target.hidden = false; st.textContent = /Permission|NotAllowed/i.test(String(err)) ? 'The camera is blocked. Allow it for this site, or type the codes below.' : 'The camera didn’t start. Type the codes below instead.'; }
+    });
+    $('sm-save').addEventListener('click', e => {
+      const list = moves.slice().reverse().map(m => ({ code: 'RL:MOVE:' + m.k.h + ':' + m.u.code + '-' + m.b, title: 'Move ' + m.k.n, what: 'From ' + placeName(m.k.u, m.k.s) + ' to ' + placeName(m.u.code, m.u.shelves ? boardBelow(m.u, m.b) : 0) + '.' }));
+      saveChanges(list, e.target).then(ok => { if (ok) { moves = []; waiting = null; draw(); st.textContent = 'Saved.'; } });
+    });
+    draw();
+  })();
+
   // ---- move several things: tick what leaves a shelf, pick where it goes, and each becomes a move on the list
   const yf = $('many-form');
   unitOptions(yf.elements.fromUnit, lit, 'Choose a unit'); unitOptions(yf.elements.toUnit, units, 'Choose a unit');
@@ -1267,7 +1324,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const fire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
   const setPlace = (unitSel, shelfSel, u, n) => { unitSel.value = u; fire(unitSel); shelfSel.value = String(n); fire(shelfSel); };
   const view3d = window.Room3D && Room3D.init($('room3d'), Room3D.measure(room, LAYOUT), (u, n) => onShelf(u, boardBelow(unitBy[u], n)).length, (u, n) => {
-    if (activeTab === 'move') setPlace(mf.elements.unit, mf.elements.shelf, u, n);
+    if (activeTab === 'move') { setPlace(mf.elements.unit, mf.elements.shelf, u, n); dispatchEvent(new CustomEvent('rl-shelf-pick', { detail: { u, n } })); }
     else if (activeTab === 'add') setPlace(af.elements.unit, af.elements.shelf, u, n);
     else if (activeTab === 'shelf') {
       if (shelfStep === 'from') { setPlace(sf.elements.fromUnit, sf.elements.fromShelf, u, n); shelfStep = 'to'; }

@@ -807,3 +807,15 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .audit-nav .button-secondary { background: var(--soft); color: var(--ink); }
 .audit-nav button:disabled { opacity: .5; cursor: default; }
 .scan-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* scan to move */
+.scanmove { background: var(--soft); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; }
+.scanmove summary { font-weight: 700; font-size: 17px; cursor: pointer; padding: 4px 0; }
+.scanmove #sm-cam { width: 100%; max-width: 420px; }
+.sm-target { font-size: 16px; margin: 10px 0 4px; }
+.sm-list { list-style: none; margin: 6px 0; padding: 0; }
+.sm-list li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 8px 0; font-size: 15px; }
+.sm-list li + li { border-top: 1px solid var(--line); }
+.move-one-head { margin: 4px 0 8px; font-size: 16px; }
+#sm-go { font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 10px; background: var(--red, #c41230); color: #fff; margin: 30px; cursor: pointer; }
+.scanmove .scan-cam-wrap { background: var(--white, #fff); }
