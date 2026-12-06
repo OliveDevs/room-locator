@@ -1094,6 +1094,8 @@ function kitsView(id){
 // ---- scanning stickers with a phone camera (#scan). Find a thing: scan its sticker, see its shelf.
 // Check a shelf (staff): pick a shelf, scan everything on it, see what's missing and what belongs somewhere else.
 let CODES=null;const codesReady=()=>CODES||(CODES=fetch('codes.json?v='+Date.now()).then(r=>r.ok?r.json():{codes:{}}).then(j=>j.codes||{}).catch(()=>({})));
+// a shelf label holds the site's address for that shelf (…#shelf-CMP-4), so any phone camera opens it; LOC:CMP-4 works too
+function codeToShelf(raw){const m=String(raw||'').trim().match(/(?:#shelf-|^LOC:)([A-Za-z0-9]+)-(\d+)\s*$/i);if(!m)return null;const u=ROOM.units.find(x=>x.code===m[1].toUpperCase());return u?{u,b:Number(m[2])}:null}
 function codeToItem(map,raw){let c=String(raw||'').trim().toUpperCase();if(!c)return null;
   let h=map[c];if(!h){const m=c.match(/^[A-D](\d{8,})[A-D]$/);if(m)h=map[m[1]]}   // library barcodes sometimes come back with Codabar's start and stop letters
   return h?ALL.find(k=>k.h===h)||null:null}
@@ -1107,6 +1109,20 @@ async function startScan(box,onCode,status){
     await s.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.85,340),height:Math.min(h*.5,180)})},text=>{const now=Date.now();if(text===last&&now-at<2500)return;last=text;at=now;navigator.vibrate&&navigator.vibrate(40);onCode(text)},()=>{});
     scanner=s;status.textContent='Point the camera at a barcode or QR sticker.';
   }catch(e){status.textContent=/Permission|NotAllowed/i.test(String(e))?'The camera is blocked. Allow it for this site in your browser settings, or type the code below.':'The camera didn’t start. Type the code under the barcode below instead.'}}
+// One shelf, from its label: what lives on it, with pictures, and where it is in the room.
+function shelfView(arg){const sh=codeToShelf('#shelf-'+arg);if(!sh){listing();return}const {u,b}=sh,name=u.code==='UND'?'Under the Desk':u.name;
+  const items=K.filter(k=>k.u===u.code&&k.in&&boardFor(u,k.s)===b);document.title=name+', shelf '+b+' · IDeATe Lending';
+  app.innerHTML='<div class="shelf-page"><a class="back" href="#room">← Room map</a><h1>'+esc(name)+', shelf '+b+'</h1><p class="intro">'+(b===1?'The bottom shelf. ':'Shelf '+b+', counting from the bottom. ')+items.length+(items.length===1?' thing lives here.':' things live here.')+'</p>'
+    +(items.length?'<div class="item-grid">'+items.map(itemCardHtml).join('')+'</div>':'<p>Nothing is listed on this shelf.</p>')+'<p><a class="source-link" href="#room">See it in the room</a> · <a class="source-link" href="#scan">Scan a sticker</a></p></div>';
+  if(liveAvail())RLAvail.watch(app)}
+// Printable labels, one per shelf: its QR code (the shelf's address on the site), the unit's colour, its name and number.
+function labelsView(){document.title='Shelf labels · IDeATe Lending';
+  const base=location.href.split('#')[0].split('?')[0],units=ROOM.units.filter(u=>u.shelves&&K.some(k=>k.u===u.code));
+  const shelves=units.flatMap(u=>[...new Set(K.filter(k=>k.u===u.code).map(k=>boardFor(u,k.s)))].sort((a,b)=>a-b).map(b=>({u,b})));
+  app.innerHTML='<div class="labels-page"><div class="labels-head"><a class="back" href="./">← Browse items</a><h1>Shelf labels</h1><p class="intro">'+shelves.length+' labels, one for each shelf with things on it. Print on sticker paper and put each on the front edge of its shelf. Scanning one with any phone opens that shelf; in Check a shelf it picks the shelf for you.</p><button type="button" id="labels-print">Print</button></div><div class="labels-grid" id="labels-grid">Making the codes…</div></div>';
+  document.getElementById('labels-print').onclick=()=>print();
+  loadQR().then(()=>{document.getElementById('labels-grid').innerHTML=shelves.map(({u,b})=>{const q=qrcode(0,'M');q.addData(base+'#shelf-'+u.code+'-'+b);q.make();
+    return '<div class="shelf-label" style="--u:#'+((UNIT_COLORS[u.code]||0xc9c3b6).toString(16).padStart(6,'0'))+'">'+q.createSvgTag({cellSize:3,margin:1,scalable:true})+'<div><strong>'+esc(u.code==='UND'?'Under the Desk':u.name)+'</strong><span>Shelf '+b+'</span></div></div>'}).join('')})}
 function scanView(arg){
   document.title='Scan a sticker · IDeATe Lending';
   const staff=staffSignedIn(),check=staff&&arg.startsWith('check');
@@ -1121,7 +1137,7 @@ function scanView(arg){
   const out=document.getElementById('scan-out'),status=document.getElementById('scan-status'),cam=document.getElementById('scan-cam');
   const whereOf=k=>{const u=ROOM.units.find(x=>x.code===k.u);return u?(u.code==='UND'?'Under the Desk':u.name)+', shelf '+boardFor(u,k.s):k.w||'not on a shelf'};
   let handle;
-  if(!check){handle=async raw=>{const k=codeToItem(await codesReady(),raw);
+  if(!check){handle=async raw=>{const sh=codeToShelf(raw);if(sh){location.hash='shelf-'+sh.u.code+'-'+sh.b;return}const k=codeToItem(await codesReady(),raw);
     out.insertAdjacentHTML('afterbegin',k?'<a class="scan-hit" href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong><b>'+esc(whereOf(k))+'</b><small>Open its page</small></span></a>'
       :'<p class="scan-miss"><strong>'+esc(raw)+'</strong> isn’t a sticker the site knows. It may be newer than the list: ask at the desk.</p>');
     while(out.children.length>5)out.lastElementChild.remove()}}
@@ -1139,7 +1155,8 @@ function scanView(arg){
         +'<div class="scan-actions"><button type="button" id="scan-copy" class="button-secondary">Copy this list</button><button type="button" id="scan-reset" class="button-secondary">Start this shelf again</button></div>';
       document.getElementById('scan-reset').onclick=()=>{seen=new Map();stray=[];unknown=[];draw()};
       document.getElementById('scan-copy').onclick=e=>{const u=units.find(x=>x.code===us.value);const t='Shelf check: '+u.name+', shelf '+ss.value+' ('+new Date().toLocaleString()+')\nNot scanned: '+(missing.map(k=>k.n).join('; ')||'none')+'\nBelongs elsewhere: '+(stray.map(([k])=>k.n+' (lives on '+whereOf(k)+')').join('; ')||'none')+(unknown.length?'\nUnknown stickers: '+unknown.join(', '):'');navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Copied'})}};
-    handle=async raw=>{const map=await codesReady(),k=codeToItem(map,raw),code=String(raw).trim().toUpperCase();
+    handle=async raw=>{const sh=codeToShelf(raw);if(sh&&units.includes(sh.u)){us.value=sh.u.code;fillShelves();ss.value=String(sh.b);seen=new Map();stray=[];unknown=[];draw();status.textContent=(sh.u.code==='UND'?'Under the Desk':sh.u.name)+', shelf '+sh.b+'. Now scan what is on it.';return}
+      const map=await codesReady(),k=codeToItem(map,raw),code=String(raw).trim().toUpperCase();
       if(!k){if(!unknown.includes(code))unknown.push(code)}
       else if(expected().includes(k)){if(!seen.has(k.h))seen.set(k.h,new Set());seen.get(k.h).add(code)}
       else if(!stray.some(([x,c])=>c===code))stray.push([k,code]);
@@ -1223,7 +1240,7 @@ function route(){if(!DATA)return;savedCount();document.body.classList.remove('ha
     if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='scan'||hash.startsWith('scan-'))scanView(hash.slice(5));else if(hash==='saved'||hash.startsWith('saved-'))savedView(hash.slice(6));else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='scan'||hash.startsWith('scan-'))scanView(hash.slice(5));else if(hash.startsWith('shelf-'))shelfView(hash.slice(6));else if(hash==='labels')labelsView();else if(hash==='saved'||hash.startsWith('saved-'))savedView(hash.slice(6));else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
   // staff shortcuts at the top of the home, kits and room pages, on a signed-in device only
   if(!k&&staffSignedIn()){
     const kitId=hash.startsWith('kit-')?hash.slice(4):'';

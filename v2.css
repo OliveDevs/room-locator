@@ -640,3 +640,19 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .install-bar svg { vertical-align: -2px; }
 .install-go { font: inherit; font-weight: 700; padding: 8px 14px; border: 0; border-radius: 9px; background: var(--ink); color: var(--paper, #fff); cursor: pointer; }
 .install-off { font: inherit; background: none; border: 0; color: var(--muted, #5c5c58); font-size: 18px; padding: 6px; cursor: pointer; }
+
+/* one shelf, and the printable shelf labels */
+.shelf-page h1 { margin: 8px 0 6px; }
+.labels-page h1 { margin: 8px 0 6px; }
+.labels-head button { font: inherit; font-weight: 700; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper, #fff); cursor: pointer; margin-bottom: 18px; }
+.labels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.6in, 1fr)); gap: 0.12in; }
+.shelf-label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; color: #111; border-left: 10px solid var(--u); border-radius: 6px; break-inside: avoid; box-shadow: 0 0 0 1px #ddd; }
+.shelf-label svg { width: 0.9in; height: 0.9in; flex: none; }
+.shelf-label strong { display: block; font-size: 15px; line-height: 1.15; }
+.shelf-label span { display: block; font-size: 22px; font-weight: 800; }
+@media print {
+  .site-header, .site-footer, .labels-head, .staff-strip, .install-bar { display: none !important; }
+  body, main { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  .labels-grid { grid-template-columns: repeat(3, 1fr); gap: 0.1in; }
+  .shelf-label { box-shadow: 0 0 0 0.5pt #bbb; }
+}
