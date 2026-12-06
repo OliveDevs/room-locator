@@ -848,3 +848,14 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 #this-device label { display: grid; gap: 4px; margin: 0 0 12px; font-weight: 600; }
 #this-device .demo-switch { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 .signed-line p { margin: 0; }
+
+/* audit page: shelf name and a jump menu, the room to click, the scanner, then what's left */
+.audit-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; margin: 6px 0 10px; }
+.audit-head h1 { margin: 0; }
+.audit-jump { display: grid; gap: 2px; font-size: 14px; color: var(--muted, #5c5c58); flex: 0 1 260px; }
+.audit-jump select { font: inherit; color: var(--ink); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--white, #fff); width: 100%; }
+.audit-room { margin: 0 0 14px; border-radius: 12px; overflow: hidden; }
+.audit-scan .scan-cam-wrap { min-height: 90px; }
+.audit-scan #scan-go { margin: 18px; }
+.audit-list { margin: 8px 0; }
+.audit-list summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 6px 0; }

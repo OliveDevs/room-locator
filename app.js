@@ -433,7 +433,7 @@ function load3d(){
   room3dPromise ||= (async () => {
     if (!window.THREE) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
-    if (!window.Room3D) await loadScript('room3d.js?v=glow-1');
+    if (!window.Room3D) await loadScript('room3d.js?v=glow-2');
   })().catch(error => { room3dPromise = undefined; throw error; });
   return room3dPromise;
 }
@@ -1234,34 +1234,46 @@ function auditView(arg){
   const whereOf=k=>{const u=ROOM.units.find(x=>x.code===k.u);return u?unitName(u)+', shelf '+boardFor(u,k.s):k.w||'not on a shelf'};
   const resOf=key=>a.res[key]||(a.res[key]={seen:{},stray:[],unknown:[]});
   if(arg==='done'){stopScan();auditSummary(a,expected,byKey,whereOf);return}
-  app.innerHTML='<div class="scan-page audit-page"><div class="audit-top"><a class="back" href="staff.html">← Staff page</a><button type="button" class="link-button" id="aud-stop">Stop the audit</button></div><h1 id="aud-title"></h1><p class="intro" id="aud-sub"></p>'
-    +'<div id="aud-shelf"></div>'
-    +'<div class="scan-cam-wrap"><div id="scan-cam"></div><button type="button" id="scan-go">Start the camera</button></div><p id="scan-status" class="scan-status" role="status"></p>'
-    +'<form id="scan-type" class="scan-type"><label for="scan-code">Or type the code under the barcode</label><div><input id="scan-code" autocomplete="off" autocapitalize="characters" placeholder="MOUSE 72"><button type="submit">Add</button></div></form>'
+  app.innerHTML='<div class="scan-page audit-page"><div class="audit-top"><a class="back" href="staff.html">← Staff page</a><button type="button" class="link-button" id="aud-stop">Stop the audit</button></div>'
+    +'<div class="audit-head"><h1 id="aud-title"></h1><label class="audit-jump"><span id="aud-count"></span><select id="aud-pick" aria-label="Go to a shelf"></select></label></div>'
+    +'<div id="aud-room" class="room3d audit-room"></div>'
+    +'<div class="audit-scan"><div class="scan-cam-wrap"><div id="scan-cam"></div><button type="button" id="scan-go">Scan stickers</button></div><p id="scan-status" class="scan-status" role="status"></p>'
+    +'<form id="scan-type" class="scan-type"><label for="scan-code">Or type a sticker code</label><div><input id="scan-code" autocomplete="off" autocapitalize="characters" placeholder="MOUSE 72"><button type="submit">Add</button></div></form></div>'
     +'<div id="scan-out" class="scan-out" aria-live="polite"></div>'
     +'<div class="audit-nav"><button type="button" id="aud-prev" class="button-secondary">Previous shelf</button><button type="button" id="aud-next">Next shelf</button></div></div>';
-  const out=document.getElementById('scan-out'),status=document.getElementById('scan-status'),cam=document.getElementById('scan-cam');
+  const out=document.getElementById('scan-out'),status=document.getElementById('scan-status'),cam=document.getElementById('scan-cam'),pick=document.getElementById('aud-pick');
+  let view=null;
+  const go=i=>{if(i<0||i>=a.shelves.length)return;a.at=i;status.textContent='';draw()};
   const draw=()=>{const key=a.shelves[a.at],{u,b}=byKey(key),r=resOf(key),exp=expected(key),got=exp.filter(k=>r.seen[k.h]),missing=exp.filter(k=>!r.seen[k.h]);
     document.getElementById('aud-title').textContent=unitName(u)+', shelf '+b;
-    document.getElementById('aud-sub').textContent='Shelf '+(a.at+1)+' of '+a.shelves.length+'. Scan everything on it, then go to the next shelf.';
-    document.getElementById('aud-shelf').innerHTML=shelfStackHtml(u,b,'#c41230');
-    out.innerHTML='<p class="scan-tally"><strong>'+got.length+' of '+exp.length+'</strong> scanned'+(r.stray.length?', <strong>'+r.stray.length+'</strong> from somewhere else':'')+'.</p>'
-      +(missing.length?'<h2>Not scanned yet</h2><ul class="scan-list">'+missing.map(k=>'<li><span>'+esc(k.n)+'</span><button type="button" class="link-button" data-here="'+k.h+'">It’s here</button></li>').join('')+'</ul>':exp.length?'<p><strong>Everything that lives here was scanned.</strong></p>':'')
-      +(r.stray.length?'<h2>Belongs somewhere else</h2><ul class="scan-list">'+r.stray.map(([h])=>{const k=ALL.find(x=>x.h===h);return k?'<li><span>'+esc(k.n)+'</span><span>lives on '+esc(whereOf(k))+'</span></li>':''}).join('')+'</ul>':'')
-      +(r.unknown.length?'<h2>Stickers the site doesn’t know</h2><p>'+r.unknown.map(esc).join(', ')+'</p>':'');
+    document.getElementById('aud-count').textContent=(a.at+1)+' of '+a.shelves.length;
+    pick.innerHTML=a.shelves.map((k,i)=>{const x=byKey(k);return '<option value="'+i+'">'+(a.res[k]?'✓ ':'')+esc(unitName(x.u))+', shelf '+x.b+'</option>'}).join('');pick.value=String(a.at);
+    if(view)view.mark([{unit:u.code,shelf:b,kind:'pick'}]);
+    const list=(title,rows,open)=>rows.length?'<details class="audit-list"'+(open?' open':'')+'><summary>'+title+' ('+rows.length+')</summary><ul class="scan-list">'+rows.join('')+'</ul></details>':'';
+    out.innerHTML='<p class="scan-tally"><strong>'+got.length+' of '+exp.length+'</strong> found'+(r.stray.length?', <strong>'+r.stray.length+'</strong> from somewhere else':'')+'.</p>'
+      +(exp.length&&!missing.length?'<p><strong>Everything that lives here was found.</strong></p>':'')
+      +list('Not found yet',missing.map(k=>'<li><span>'+esc(k.n)+'</span><button type="button" class="link-button" data-here="'+k.h+'">It’s here</button></li>'),missing.length<=8)
+      +list('Belongs somewhere else',r.stray.map(([h])=>{const k=ALL.find(x=>x.h===h);return k?'<li><span>'+esc(k.n)+'</span><span>lives on '+esc(whereOf(k))+'</span></li>':''}),true)
+      +(r.unknown.length?list('Stickers the site doesn’t know',r.unknown.map(c=>'<li><span>'+esc(c)+'</span></li>'),true):'')
+      +(got.length?list('Found',got.map(k=>'<li><span>'+esc(k.n)+'</span></li>'),false):'');
     document.getElementById('aud-prev').disabled=a.at===0;
     document.getElementById('aud-next').textContent=a.at===a.shelves.length-1?'Finish and see the results':'Next shelf';
     auditPut(a)};
+  pick.onchange=()=>go(Number(pick.value));
+  // the room: click any shelf in the audit to go to it
+  load3d().then(()=>{const box=document.getElementById('aud-room');if(!box)return;
+    view=Room3D.init(box,ROOM,(code,shelf)=>K.filter(k=>k.u===code&&k.in&&boardFor((ROOM.units.find(x=>x.code===code)||{}),k.s)===shelf).length,(code,n)=>{const u=ROOM.units.find(x=>x.code===code);if(!u)return;const i=a.shelves.indexOf(code+'-'+boardFor(u,n));if(i>=0)go(i);else status.textContent='That shelf isn’t part of this audit.'},{maxH:280,idleTip:'Click a shelf to check it.'});
+    if(view){const {u,b}=byKey(a.shelves[a.at]);view.mark([{unit:u.code,shelf:b,kind:'pick'}])}else box.hidden=true}).catch(()=>{const box=document.getElementById('aud-room');if(box)box.hidden=true});
   out.addEventListener('click',e=>{const h=e.target.closest('[data-here]');if(!h)return;resOf(a.shelves[a.at]).seen[h.dataset.here]=['by hand'];draw()});
   const handle=async raw=>{const key=a.shelves[a.at],r=resOf(key),sh=codeToShelf(raw);
-    if(sh){const k2=sh.u.code+'-'+sh.b,i=a.shelves.indexOf(k2);if(i>=0){a.at=i;draw();status.textContent='Now on '+unitName(sh.u)+', shelf '+sh.b+'.'}else status.textContent='That shelf isn’t part of this audit.';return}
+    if(sh){const i=a.shelves.indexOf(sh.u.code+'-'+sh.b);if(i>=0){go(i);status.textContent='Now on '+unitName(sh.u)+', shelf '+sh.b+'.'}else status.textContent='That shelf isn’t part of this audit.';return}
     const map=await codesReady(),k=codeToItem(map,raw),code=String(raw).trim().toUpperCase();
     if(!k){if(!r.unknown.includes(code))r.unknown.push(code)}
     else if(expected(key).includes(k)){(r.seen[k.h]=r.seen[k.h]||[]);if(!r.seen[k.h].includes(code))r.seen[k.h].push(code)}
     else if(!r.stray.some(([,c])=>c===code))r.stray.push([k.h,code]);
     status.textContent=k?k.n:'Unknown sticker: '+code;draw()};
-  document.getElementById('aud-prev').onclick=()=>{if(a.at>0){a.at--;draw();scrollTo({top:0,behavior:'smooth'})}};
-  document.getElementById('aud-next').onclick=()=>{if(a.at<a.shelves.length-1){a.at++;draw();scrollTo({top:0,behavior:'smooth'})}else{auditPut(a);location.hash='audit-done'}};
+  document.getElementById('aud-prev').onclick=()=>{if(a.at>0){go(a.at-1);scrollTo({top:0,behavior:'smooth'})}};
+  document.getElementById('aud-next').onclick=()=>{if(a.at<a.shelves.length-1){go(a.at+1);scrollTo({top:0,behavior:'smooth'})}else{auditPut(a);location.hash='audit-done'}};
   document.getElementById('aud-stop').onclick=e=>{if(e.target.dataset.sure){auditPut(null);stopScan();location.href='staff.html'}else{e.target.dataset.sure='1';e.target.textContent='Tap again to throw this audit away'}};
   document.getElementById('scan-go').onclick=e=>{e.target.hidden=true;cam.classList.add('on');startScan(cam,handle,status)};
   document.getElementById('scan-type').onsubmit=e=>{e.preventDefault();const i=document.getElementById('scan-code');if(i.value.trim()){handle(i.value);i.value=''}};
