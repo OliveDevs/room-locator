@@ -1807,12 +1807,13 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n') { row.push(f); out.push(row); row = []; f = ''; } else if (ch !== '\r') f += ch; }
     if (f || row.length) { row.push(f); out.push(row); } return out; };
   fetch('requests.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(cfg => {
+    if (!cfg.sheetCsv && cfg.formUrl && cfg.sheetUrl) { note.innerHTML = 'Requests go to Lending’s Google Form. <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the responses sheet</a>.'; return; }
     if (!cfg.sheetCsv) { note.textContent = 'Not connected yet, so requests come to help@ideate.cmu.edu as emails for now. Once Lending’s Google Form is set up, they collect here instead, most asked first.'; return; }
     return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(text => {
       const [, ...rows] = csvRows(text), by = {};   // columns: time, what, why, email
       for (const [at, what, why, email] of rows) { if (!what) continue; const key = what.replace(/ \(searched in .*\)$/, '').trim().toLowerCase(); (by[key] ||= { name: what.replace(/ \(searched in .*\)$/, '').trim(), n: 0, why: [], email: [], last: '' }); const g = by[key]; g.n++; if (why) g.why.push(why); if (email) g.email.push(email); if (at > g.last) g.last = at; }
       const top = Object.values(by).sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
-      note.textContent = rows.length + (rows.length === 1 ? ' request' : ' requests') + ', ' + top.length + ' different things. Most asked first.';
+      note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different things. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> to see who asked.' : '');
       list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong> ' + g.n + (g.n === 1 ? ' request' : ' requests') + (g.why.length ? '<br><span>For: ' + g.why.slice(-3).map(esc).join('; ') + '</span>' : '') + (g.email.length ? '<br><span>Reply to: ' + [...new Set(g.email)].map(e => '<a href="mailto:' + esc(e) + '">' + esc(e) + '</a>').join(', ') + '</span>' : '') + '</li>').join('');
     });
   }).catch(() => { note.textContent = 'Couldn’t read the requests sheet. Check it is still published to the web.'; });

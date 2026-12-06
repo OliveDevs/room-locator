@@ -1,8 +1,9 @@
 {
-  "note": "Gear requests from the website (the form under a search that finds nothing). With formUrl set they go quietly to Lending's Google Form and show on the staff page; without it, sending opens an email to Lending instead. formUrl: the form's formResponse address. what/why/email: each question's entry ID. sheetCsv: the responses sheet, published to the web as CSV.",
-  "formUrl": "",
-  "what": "",
-  "why": "",
-  "email": "",
-  "sheetCsv": ""
+  "note": "Gear requests from the website (the form under a search that finds nothing). With formUrl set they go quietly to Lending's Google Form and show on the staff page; without it, sending opens an email to Lending instead. formUrl: the form's formResponse address. what/why/email: each question's entry ID. sheetCsv: only the 'For the website' tab of the responses sheet (time, what, why; no emails), published to the web as CSV. sheetUrl: the full responses sheet with emails, private to Lending.",
+  "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSehXG35sUbLqCNzRs2AsA6D4v4paA2QORv6pDxfD8UmC4ny2Q/formResponse",
+  "what": "entry.1030323828",
+  "why": "entry.439564419",
+  "email": "entry.775517301",
+  "sheetCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTLjWnSQQq2ZbXOWIdb5punidhHUTLUHdvZYjc_VF-ctqeveRFIYDbJvLOzDSdFUg9KgeyZBMTHK6_3/pub?gid=1733211694&single=true&output=csv",
+  "sheetUrl": "https://docs.google.com/spreadsheets/d/1PRfhui_2NeSpQPuHfpz6kKles0nBCuWHvfKKt7GyyfU/edit"
 }
