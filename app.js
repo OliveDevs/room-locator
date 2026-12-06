@@ -474,7 +474,7 @@ function calendarPup(status){if(!document.querySelector('.pup-made'))status.inse
 function goneView(k){   // its sticker or an old link still lands somewhere that makes sense
   document.title=k.n+' \u00b7 IDeATe Lending';
   const same=K.filter(x=>x.t===k.t).slice(0,6);
-  app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="lost-link">'+pup('surprised')+'<h1>'+esc(k.n)+'</h1><p><strong>Lending doesn\u2019t have this any more.</strong> Staff took it off the list. Ask at the desk in Hunt A29 if you need something like it.</p></div>'+(same.length?'<h2>Other '+esc(k.t.toLowerCase())+'</h2><div class="item-grid">'+same.map(x=>'<a class="item-card" style="'+catStyle(x.c)+'" href="#i'+x.h+'"><span class="card-photo">'+thumbHtml(x)+'</span><div><strong>'+esc(x.n)+'</strong><small>'+esc(x.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(x.in?x.w:'Ask at the desk')+'</span></div></a>').join('')+'</div>':'');
+  app.innerHTML='<a class="back" href="./">\u2190 All items</a><div class="lost-link">'+pup('surprised')+'<h1>'+esc(k.n)+'</h1><p><strong>Lending doesn\u2019t have this any more.</strong> Staff took it off the list. Ask at the desk in Hunt A29 if you need something like it.</p></div>'+(same.length?'<h2>Other '+esc(lowerKind(k.t))+'</h2><div class="item-grid">'+same.map(x=>'<a class="item-card" style="'+catStyle(x.c)+'" href="#i'+x.h+'"><span class="card-photo">'+thumbHtml(x)+'</span><div><strong>'+esc(x.n)+'</strong><small>'+esc(x.t)+'</small><span class="card-where"><i class="led" aria-hidden="true"></i>'+esc(x.in?x.w:'Ask at the desk')+'</span></div></a>').join('')+'</div>':'');
 }
 // Live availability under the shelf block. When every copy is out, the same kind of thing and the items the smart
 // search finds closest are checked too, and the ones in right now are listed.
@@ -649,6 +649,7 @@ function rulesView(){
     termsHtml()+'<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
+const lowerKind=t=>String(t).split(' ').map(w=>/^[A-Z0-9]{2,}s?$|[A-Z].*[A-Z]/.test(w)?w:w.toLowerCase()).join(' ');   // "SD Card Readers" -> "SD card readers"
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
 // Asking Lending to get something, right where the search came up empty. With Lending's Google Form set up (requests.json)
 // it sends quietly and shows on the staff page; until then it opens an email to Lending with everything filled in.
@@ -700,7 +701,7 @@ function didYouMean(q){const V=vocab(),out=[];let changed=false;
   for(const w of q.toLowerCase().split(/\s+/).filter(Boolean)){const s=w.replace(/s$/,'');
     if(w.length<3||V.has(w)||V.has(s)||V.has(w+'s')||/\d/.test(w)){out.push(w);continue}
     const max=w.length<=5?1:2;let best='',bd=max+1,bc=0;
-    for(const [v,c] of V){if(Math.abs(v.length-w.length)>max||v[0]!==w[0]&&max<2)continue;const d=editDist(w,v,max);if(d<bd||d===bd&&c>bc){best=v;bd=d;bc=c}}
+    for(const [v,c] of V){if(Math.abs(v.length-w.length)>max||v[0]!==w[0]&&max<2)continue;const d=editDist(w,v,max);if(d>max)continue;if(d<bd||d===bd&&c>bc){best=v;bd=d;bc=c}}
     if(best){out.push(best);changed=true}else out.push(w)}
   return changed?out.join(' '):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;const q=document.getElementById('query');if(!q)return;q.value=b.dataset.fix;q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()});

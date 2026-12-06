@@ -696,3 +696,8 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .rules-dates tr.past { color: var(--muted, #5c5c58); }
 .rules-dates tr.past td:first-child { font-weight: 400; }
 .rules-loan { margin-top: 6px; color: var(--muted, #5c5c58); font-size: 14px; }
+
+/* an item Lending took off the list: name on its own line above the note, so long names never break letter by letter */
+.lost-link { display: grid; grid-template-columns: 64px 1fr; column-gap: 18px; row-gap: 6px; align-items: center; }
+.lost-link .pup { grid-row: span 2; }
+.lost-link h1 { margin: 0; font-size: clamp(22px, 5vw, 32px); line-height: 1.15; overflow-wrap: break-word; word-break: normal; }
