@@ -578,3 +578,34 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .scan-mode a[aria-pressed="true"] { background: var(--ink); color: var(--paper, #fff); }
 .scan-actions button { font: inherit; font-weight: 700; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--soft); color: var(--ink); cursor: pointer; }
 .search-mode.scan-mode { display: flex !important; flex-direction: row !important; width: auto; } .scan-mode a { flex: 0 0 auto; }
+
+/* saved things */
+.heart-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 12px; }
+.heart { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 0; background: var(--soft); color: var(--ink); cursor: pointer; }
+.heart[aria-pressed="true"] { color: var(--red, #c41230); }
+.heart:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.heart-folders { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; }
+.heart-folders[hidden] { display: none; }
+.heart-folders label { display: inline-flex; gap: 5px; align-items: center; }
+.new-folder { display: inline-flex; gap: 6px; }
+.new-folder input, .saved-rename-form input { font: inherit; font-size: 14px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); min-width: 0; }
+.new-folder button, .saved-tools button, .saved-keep, .saved-rename-form button { font: inherit; font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 8px; border: 0; background: var(--soft); color: var(--ink); cursor: pointer; }
+.saved-page { max-width: 760px; }
+.saved-keep { background: var(--ink); color: var(--paper, #fff); margin-bottom: 14px; }
+.saved-folder { margin: 22px 0; }
+.saved-head { display: flex; align-items: baseline; gap: 12px; }
+.saved-head h2 { margin: 0; }
+.saved-head span { color: var(--muted, #5c5c58); }
+.saved-items { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.saved-items li { display: flex; align-items: center; gap: 8px; }
+.saved-items a { flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; background: var(--soft); color: var(--ink); text-decoration: none; min-width: 0; }
+.saved-items .card-photo { flex: 0 0 56px; height: 56px; display: grid; place-items: center; background: #fff; border-radius: 8px; overflow: hidden; }
+.saved-items .card-photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.saved-items strong, .saved-items small { display: block; }
+.saved-items small { color: var(--muted, #5c5c58); }
+.saved-drop { font: inherit; font-size: 13px; background: none; border: 0; color: var(--muted, #5c5c58); text-decoration: underline; cursor: pointer; }
+.saved-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-code { margin-top: 12px; max-width: 320px; }
+.saved-new { margin-top: 10px; }
+.heart-folders input[type="checkbox"] { width: 18px; height: 18px; flex: none; margin: 0; }
+.heart-folders label { white-space: nowrap; }
