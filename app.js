@@ -634,8 +634,28 @@ function rulesView(){
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
+// Asking Lending to get something, right where the search came up empty. With Lending's Google Form set up (requests.json)
+// it sends quietly and shows on the staff page; until then it opens an email to Lending with everything filled in.
+let REQ={};fetch('requests.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{REQ=j||{}}).catch(()=>{});
+const wishSent=new Set();
+function wishForm(q,c){
+  if(wishSent.has(q.toLowerCase()))return '<div class="wish-form wish-done"><p><strong>Sent to Lending. Thanks!</strong></p></div>';
+  return '<form class="wish-form" data-cat="'+esc(c||'')+'"><h3>Want Lending to get it?</h3>'
+    +'<label><b>What should Lending get</b><input name="what" required maxlength="120" value="'+esc(q)+'"></label>'
+    +'<label><b>What would you use it for <span>(optional)</span></b><input name="why" maxlength="300" autocomplete="off"></label>'
+    +'<label><b>Your email, if you want a reply <span>(optional)</span></b><input name="email" type="email" maxlength="80" autocomplete="email"></label>'
+    +'<button type="submit">Send to Lending</button><p class="wish-status" role="status"></p></form>'}
+document.addEventListener('submit',e=>{const f=e.target.closest('.wish-form');if(!f)return;e.preventDefault();
+  const v=n=>(f.elements[n].value||'').trim(),what=v('what'),why=v('why'),email=v('email'),st=f.querySelector('.wish-status');if(!what){st.textContent='Say what Lending should get.';return}
+  const cat=f.dataset.cat?' (searched in '+categoryName(f.dataset.cat)+')':'';
+  if(REQ.formUrl&&REQ.what){const body=new URLSearchParams({[REQ.what]:what+cat});if(REQ.why&&why)body.set(REQ.why,why);if(REQ.email&&email)body.set(REQ.email,email);
+    f.querySelector('button').disabled=true;st.textContent='Sending...';
+    fetch(REQ.formUrl,{method:'POST',mode:'no-cors',body}).then(()=>{wishSent.add(what.toLowerCase());f.outerHTML='<div class="wish-form wish-done"><p><strong>Sent to Lending. Thanks!</strong> Staff see every request'+(email?', and can write back to you':'')+'.</p></div>'})
+      .catch(()=>{f.querySelector('button').disabled=false;st.textContent='It didn\u2019t send. Check your connection and try again.'});return}
+  location.href='mailto:help@ideate.cmu.edu?subject='+encodeURIComponent('Gear request: '+what)+'&body='+encodeURIComponent('Hi IDeATe Lending,\n\nCould Lending get: '+what+cat+'\n'+(why?'\nI would use it for: '+why+'\n':'')+(email?'\nYou can reach me at '+email+'\n':'')+'\nThanks!');
+  st.textContent='Your email app opened with it filled in. Press send there.'});
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
-  return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p><p>Think Lending should have it? <a href="'+wishMail(q.trim())+'">Suggest it to Lending</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
+  return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>'+wishForm(q.trim(),c):'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
 function itemCardHtml(k){
   const shelf=k.in?'<span class="card-where">Shelf: '+esc(k.w)+'</span>':'';
   return '<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+shelf+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>';

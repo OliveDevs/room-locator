@@ -1773,6 +1773,25 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   draw();
 })();
 
+// ---- gear requests: what students asked Lending to get (the Google Form's responses sheet, published as CSV)
+(() => {
+  const list = $('req-list'), note = $('req-note'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const csvRows = text => { const out = []; let row = [], f = '', q = false; for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (ch === '"') q = false; else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n') { row.push(f); out.push(row); row = []; f = ''; } else if (ch !== '\r') f += ch; }
+    if (f || row.length) { row.push(f); out.push(row); } return out; };
+  fetch('requests.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(cfg => {
+    if (!cfg.sheetCsv) { note.textContent = 'Not connected yet, so requests come to help@ideate.cmu.edu as emails for now. Once Lending’s Google Form is set up, they collect here instead, most asked first.'; return; }
+    return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(text => {
+      const [, ...rows] = csvRows(text), by = {};   // columns: time, what, why, email
+      for (const [at, what, why, email] of rows) { if (!what) continue; const key = what.replace(/ \(searched in .*\)$/, '').trim().toLowerCase(); (by[key] ||= { name: what.replace(/ \(searched in .*\)$/, '').trim(), n: 0, why: [], email: [], last: '' }); const g = by[key]; g.n++; if (why) g.why.push(why); if (email) g.email.push(email); if (at > g.last) g.last = at; }
+      const top = Object.values(by).sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
+      note.textContent = rows.length + (rows.length === 1 ? ' request' : ' requests') + ', ' + top.length + ' different things. Most asked first.';
+      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong> ' + g.n + (g.n === 1 ? ' request' : ' requests') + (g.why.length ? '<br><span>For: ' + g.why.slice(-3).map(esc).join('; ') + '</span>' : '') + (g.email.length ? '<br><span>Reply to: ' + [...new Set(g.email)].map(e => '<a href="mailto:' + esc(e) + '">' + esc(e) + '</a>').join(', ') + '</span>' : '') + '</li>').join('');
+    });
+  }).catch(() => { note.textContent = 'Couldn’t read the requests sheet. Check it is still published to the web.'; });
+})();
+
 // ---- stand-ins: groups of things that can take each other's place (substitutes.json). An out-of-stock item suggests the rest of its group.
 (() => {
   const box = $('subs-text'), why = $('subs-why');

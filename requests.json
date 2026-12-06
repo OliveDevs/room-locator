@@ -1,0 +1,8 @@
+{
+  "note": "Gear requests from the website (the form under a search that finds nothing). With formUrl set they go quietly to Lending's Google Form and show on the staff page; without it, sending opens an email to Lending instead. formUrl: the form's formResponse address. what/why/email: each question's entry ID. sheetCsv: the responses sheet, published to the web as CSV.",
+  "formUrl": "",
+  "what": "",
+  "why": "",
+  "email": "",
+  "sheetCsv": ""
+}

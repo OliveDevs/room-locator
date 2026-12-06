@@ -523,3 +523,17 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 /* Wade's name sits beside his dot, so it never runs under a shelf unit */
 .room-mannequin span { left: 100%; top: 50%; transform: translateY(-50%); margin: 0 0 0 5px; }
 @media (max-width: 380px) { .header-nav { gap: 4px 10px !important; } }
+
+/* asking Lending for something the search didn't find */
+.wish-form { margin: 18px auto 0; padding: 18px 20px; background: var(--soft); border-radius: 14px; display: grid; gap: 10px; max-width: 520px; text-align: left; }
+.wish-form h3 { margin: 0; font-size: 18px; }
+.wish-form label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.wish-form label span { font-weight: 400; color: var(--muted, #5c5c58); }
+.wish-form input { font: inherit; font-weight: 400; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); }
+.wish-form b { font-weight: 600; }
+.wish-form button { justify-self: start; font: inherit; font-weight: 700; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--red, #c41230); color: #fff; cursor: pointer; }
+.wish-form button:disabled { opacity: .6; }
+.wish-form button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.wish-status { margin: 0; font-size: 14px; }
+.wish-done p { margin: 0; }
+.req-list { padding-left: 18px; } .req-list li { margin: 8px 0; } .req-list span { font-size: 14px; color: var(--muted, #5c5c58); }
