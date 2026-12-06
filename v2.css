@@ -629,3 +629,5 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .folder-pick[aria-pressed="true"]::before { content: "\2713"; position: absolute; left: 11px; font-weight: 700; color: var(--red, #c41230); }
 .folder-menu .new-folder { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; }
 .folder-menu .new-folder input { flex: 1; }
+.did-you-mean { font-size: 18px; }
+.did-you-mean .link-button, #count [data-fix] { font-weight: 700; }

@@ -381,7 +381,7 @@ function miniRoomHtml(marks,colour){
   const lit=new Map(marks.map(m=>[m.u,m]));
   const pos=r=>'left:'+(r[0]/2)+'%;top:'+(r[1]/1.5)+'%;width:'+Math.max(2.5,(r[2]-r[0])/2)+'%;height:'+Math.max(2.5,(r[3]-r[1])/1.5)+'%';
   return '<div class="mini-room" role="img" aria-label="Map of the Lending room with '+esc(marks.map(m=>(ROOM.units.find(u=>u.code===m.u)||{}).name).filter(Boolean).join(', '))+' lit">'+
-    DESK_RECTS.map(r=>'<span class="mini-desk" style="'+pos(r)+'"></span>').join('')+'<span class="mini-desk-label">Desk</span>'+
+    (ROOM.desk||DESK_RECTS).map(r=>'<span class="mini-desk" style="'+pos(r)+'"></span>').join('')+'<span class="mini-desk-label"'+(ROOM.desk?' style="left:'+((ROOM.desk[0][0]+ROOM.desk[0][2])/4)+'%;top:'+((ROOM.desk[0][1]+ROOM.desk[0][3])/3)+'%;transform:translate(-50%,-50%)"':'')+'>Desk</span>'+
     ROOM.units.filter(u=>u.rect).map(u=>{const m=lit.get(u.code);return '<span class="mini-unit'+(m?' lit':'')+'" style="'+pos(u.rect)+(m?';--glow:'+(m.c||colour):'')+'">'+(m&&m.chips?'<b>'+m.chips.map(c=>'<i style="background:'+c[1]+';color:'+(c[1]==='#1f5bff'?'#fff':'#000')+'">'+c[0]+'</i>').join('')+'</b>':m&&m.n?'<b>'+esc(m.n)+'</b>':'')+'</span>'}).join('')+'</div>';
 }
 function shelfStackHtml(unit,shelf,colour){
@@ -654,8 +654,24 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.wish-form');if
       .catch(()=>{f.querySelector('button').disabled=false;st.textContent='It didn\u2019t send. Check your connection and try again.'});return}
   location.href='mailto:help@ideate.cmu.edu?subject='+encodeURIComponent('Gear request: '+what)+'&body='+encodeURIComponent('Hi IDeATe Lending,\n\nCould Lending get: '+what+cat+'\n'+(why?'\nI would use it for: '+why+'\n':'')+(email?'\nYou can reach me at '+email+'\n':'')+'\nThanks!');
   st.textContent='Your email app opened with it filled in. Press send there.'});
+// "Did you mean": each word that isn't in any item's name or kind is swapped for the closest word that is
+// (one letter off for short words, two for longer ones), preferring words many items share. '' when nothing changes.
+let VOCAB=null;
+function vocab(){if(VOCAB)return VOCAB;VOCAB=new Map();for(const k of ALL){for(const w of (k.n+' '+k.t+' '+k.c).toLowerCase().match(/[a-z][a-z0-9]+/g)||[])if(w.length>2)VOCAB.set(w,(VOCAB.get(w)||0)+1)}return VOCAB}
+function editDist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const cur=[i];let low=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],pp[j-2]+1);low=Math.min(low,cur[j])}if(low>max)return max+1;pp=prev;prev=cur}return prev[b.length]}
+function didYouMean(q){const V=vocab(),out=[];let changed=false;
+  for(const w of q.toLowerCase().split(/\s+/).filter(Boolean)){const s=w.replace(/s$/,'');
+    if(w.length<3||V.has(w)||V.has(s)||V.has(w+'s')||/\d/.test(w)){out.push(w);continue}
+    const max=w.length<=5?1:2;let best='',bd=max+1,bc=0;
+    for(const [v,c] of V){if(Math.abs(v.length-w.length)>max||v[0]!==w[0]&&max<2)continue;const d=editDist(w,v,max);if(d<bd||d===bd&&c>bc){best=v;bd=d;bc=c}}
+    if(best){out.push(best);changed=true}else out.push(w)}
+  return changed?out.join(' '):''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;const q=document.getElementById('query');if(!q)return;q.value=b.dataset.fix;q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()});
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
-  return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>'+wishForm(q.trim(),c):'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
+  const fix=q.trim()?didYouMean(q.trim()):'';
+  return '<div class="empty-state">'+pup('tilt')+(fix?'<p class="did-you-mean">Did you mean <button type="button" class="link-button" data-fix="'+esc(fix)+'">'+esc(fix)+'</button>?</p>':'')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>'+wishForm(q.trim(),c):'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
 function itemCardHtml(k){
   const shelf=k.in?'<span class="card-where">Shelf: '+esc(k.w)+'</span>':'';
   return '<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+shelf+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>';
@@ -914,7 +930,7 @@ function listing(category='',type=''){
     const kits=projects.length?projectKits.slice(0,2):smartKits.length?smartKits:words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];
     document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A project bundle for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
     if(said&&mode==='use'&&words.length&&!sem&&Meaning.state==='loading')said+=' · smart search is loading';
-    if(said)document.getElementById('count').textContent=said;
+    if(said){const fix=mode!=='use'&&/^Nothing spelled exactly/.test(said)?didYouMean(q.value.trim()):'';if(fix)document.getElementById('count').innerHTML='Did you mean <button type="button" class="link-button" data-fix="'+esc(fix)+'">'+esc(fix)+'</button>? '+(rows.length===1?'1 close match':rows.length+' close matches')+' below.';else document.getElementById('count').textContent=said}
     else if(words.length&&mode==='use'&&!rows.length)document.getElementById('count').textContent=kits.length?'':'Nothing matched. Try other words for what you want to do.';
   }
   for (const button of modeButtons) button.addEventListener('click', () => { mode = button.dataset.mode; if (mode === 'use') Meaning.load(); showSearchMode(); q.focus(); draw(); });
