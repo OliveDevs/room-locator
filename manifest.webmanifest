@@ -1,0 +1,20 @@
+{
+  "name": "IDeATe Lending",
+  "short_name": "Lending",
+  "description": "Find equipment in IDeATe Lending, see which shelf it lives on, and how to use it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f2",
+  "theme_color": "#c41230",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan a sticker", "url": "./#scan" },
+    { "name": "Room map", "url": "./#room" },
+    { "name": "Saved things", "url": "./#saved" }
+  ]
+}

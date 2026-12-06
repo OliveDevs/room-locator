@@ -631,3 +631,12 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .folder-menu .new-folder input { flex: 1; }
 .did-you-mean { font-size: 18px; }
 .did-you-mean .link-button, #count [data-fix] { font-weight: 700; }
+
+/* asking phones to add the site to the home screen (once; the X keeps it away) */
+.install-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--soft); margin-bottom: 14px; }
+.install-bar img { border-radius: 10px; background: #fff; flex: none; }
+.install-bar p { margin: 0; flex: 1; font-size: 14px; line-height: 1.35; }
+.install-bar strong, .install-bar span { display: block; }
+.install-bar svg { vertical-align: -2px; }
+.install-go { font: inherit; font-weight: 700; padding: 8px 14px; border: 0; border-radius: 9px; background: var(--ink); color: var(--paper, #fff); cursor: pointer; }
+.install-off { font: inherit; background: none; border: 0; color: var(--muted, #5c5c58); font-size: 18px; padding: 6px; cursor: pointer; }

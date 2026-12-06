@@ -916,7 +916,7 @@ function listing(category='',type=''){
     }
     // the home page opens on the categories; a search, a category or "Show every item" brings the list
     if(isHome&&!q.value.trim()&&!c.value&&!homeSearch.all){
-      matches=[];document.getElementById('results').innerHTML=categoryCards()+featuredCards();more.hidden=true;clear.hidden=true;
+      matches=[];document.getElementById('results').innerHTML=installHtml()+categoryCards()+featuredCards();more.hidden=true;clear.hidden=true;
       document.getElementById('count').innerHTML=K.length+' items in '+categories.length+' categories · <button type="button" class="link-button" id="show-all">Show every item</button>';
       document.getElementById('show-all').addEventListener('click',()=>{homeSearch.all=true;draw()});
       if(liveAvail())RLAvail.watch(document.getElementById('results'));
@@ -1204,6 +1204,16 @@ function savedView(arg){
   const keepBtn=app.querySelector('.saved-keep');if(keepBtn)keepBtn.onclick=()=>{const v=savedGet();v.lists.push({id:Date.now().toString(36),name:shared.name,items:shared.items});savedPut(v);savedCount();location.hash='saved'};
   if(liveAvail()&&window.RLAvail&&RLAvail.watch)RLAvail.watch(app);
 }
+// ---- the site as an app on a phone's home screen (manifest.webmanifest + sw.js)
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let installAsk=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installAsk=e;if(!location.hash)route()});
+function installHtml(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let off=false;try{off=localStorage.getItem('rl-install-off')==='1'}catch(e){}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),phone=matchMedia('(max-width: 780px)').matches;
+  if(standalone||off||!phone||(!ios&&!installAsk))return '';
+  return '<div class="install-bar"><img src="icon-192.png" alt="" width="44" height="44"><p><strong>Put Lending on your home screen</strong>'+(ios?'<span>Tap the Share button <svg viewBox="0 0 24 24" width="15" height="15" aria-label="Share"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>, then Add to Home Screen.</span>':'<span>It opens like an app, even on slow wifi.</span>')+'</p>'+(ios?'':'<button type="button" class="install-go">Add</button>')+'<button type="button" class="install-off" aria-label="No thanks">✕</button></div>'}
+document.addEventListener('click',e=>{if(e.target.closest('.install-off')){try{localStorage.setItem('rl-install-off','1')}catch(x){}e.target.closest('.install-bar').remove()}
+  if(e.target.closest('.install-go')&&installAsk){installAsk.prompt();installAsk.userChoice.finally(()=>{installAsk=null;document.querySelector('.install-bar')?.remove()})}});
 function route(){if(!DATA)return;savedCount();document.body.classList.remove('has-pdp-bar');app.style.removeProperty('--cat');app.style.removeProperty('--cat-ink');document.body.classList.remove('in-cat');document.body.style.removeProperty('--cat');document.body.style.removeProperty('--cat-ink');let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}const query=new URLSearchParams(location.search).get('i');let k;
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
   else if(/^k\d+$/.test(hash))k=K[Number(hash.slice(1))];             // (old links by position still open)
