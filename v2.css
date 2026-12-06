@@ -523,3 +523,7 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 /* Wade's name sits beside his dot, so it never runs under a shelf unit */
 .room-mannequin span { left: 100%; top: 50%; transform: translateY(-50%); margin: 0 0 0 5px; }
 @media (max-width: 380px) { .header-nav { gap: 4px 10px !important; } }
+.case-desc { flex-basis: 100%; margin: 0 0 4px; font-size: 13px; color: var(--muted, #5c5c58); }
+.sd-rows { display: grid; gap: 8px; margin: 10px 0; }
+.sd-rows input { width: 100%; box-sizing: border-box; }
+.missed-list li { margin: 4px 0; }

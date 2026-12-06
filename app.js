@@ -484,6 +484,8 @@ function attachAvail(k,loc){
   const box=document.getElementById('avail');if(!box)return;
   RLAvail.get([id]).then(m=>{if(!box.isConnected)return;const r=m[id];RLAvail.fill(box,r,link);if(RLAvail.level(r)==='none')alternativesFor(k,box)});
 }
+// a line about each shelf (shelves.json), shown on the room map
+let SHELF_DESC={};fetch('shelves.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{SHELF_DESC=j.units||{};if(location.hash.startsWith('#room'))route()}).catch(()=>{});
 const altMixed=t=>/accessor|adapter|parts|misc|peripheral|^other$|^stands$|^cables$/i.test(t);
 const ALT_SKIP=new Set('and for the ext pin mic male female long short new old cable cables adapter usb with type camera microphone light stand small large mini audio video pro kit set tool tools power wireless digital card cricut dpa canon sony zoom rode dewalt oculus logitech akai novation shure epson manfrotto janome brother apple dell microsoft htc vive'.split(' '));
 const altWords=n=>new Set((n.toLowerCase().match(/[a-z0-9]*[a-z][a-z0-9]*/g)||[]).filter(w=>w.length>=3&&!ALT_SKIP.has(w)));
@@ -634,7 +636,14 @@ function rulesView(){
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
 const pup=(pose,cls)=>'<img class="pup '+(cls||'')+'" src="dog/'+pose+'.png?v=3" alt="" aria-hidden="true" loading="lazy">';   // drawings of Loki, Diana's dog, as decoration
+// A search that finds nothing goes to Lending's Google Form (searchlog.json) once it has sat there a couple of seconds:
+// just the words and the category, nothing about who searched. Off until the form is set up. Never in demo or staff browsers.
+let MISS={},missTimer=0;const missSent=new Set();fetch('searchlog.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{MISS=j||{}}).catch(()=>{});
+function logMiss(q,c){if(!MISS.formUrl||!MISS.entry||!q||q.length<2)return;try{if(localStorage.getItem('rl-key'))return}catch(e){}
+  clearTimeout(missTimer);missTimer=setTimeout(()=>{const now=((document.getElementById('query')||{}).value||'').trim().toLowerCase();if(now!==q||missSent.has(q))return;missSent.add(q);
+    const body=new URLSearchParams({[MISS.entry]:q+(c?' (in '+c+')':'')});fetch(MISS.formUrl,{method:'POST',mode:'no-cors',body}).catch(()=>{})},2500)}
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
+  logMiss(q.trim().toLowerCase(),c);
   return '<div class="empty-state">'+pup('tilt')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p><p>Think Lending should have it? <a href="'+wishMail(q.trim())+'">Suggest it to Lending</a></p>':'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
 function itemCardHtml(k){
   const shelf=k.in?'<span class="card-where">Shelf: '+esc(k.w)+'</span>':'';
@@ -923,7 +932,7 @@ function roomView(){
   // Tapping a shelf lights it in the 3D room.
   const caseHtml=(unit,title,pick)=>{const sh=shelvesOf(unit),col=unitHex(unit);
     return (title?'<h3 class="room-sub">'+esc(title)+'</h3>':'')+'<div class="unit-case" style="--case:'+col+'">'+sh.map(([b,items])=>
-      '<div class="case-row'+(b===pick?' picked':'')+(items.length?'':' empty')+'" data-unit="'+esc(unit.code)+'" data-shelf="'+b+'"><button type="button" class="case-n" aria-label="Light shelf '+b+' in the room">'+b+'</button><div class="case-items">'+
+      '<div class="case-row'+(b===pick?' picked':'')+(items.length?'':' empty')+'" data-unit="'+esc(unit.code)+'" data-shelf="'+b+'"><button type="button" class="case-n" aria-label="Light shelf '+b+' in the room">'+b+'</button><div class="case-items">'+((SHELF_DESC[unit.code]||{})[b]?'<p class="case-desc">'+esc(SHELF_DESC[unit.code][b])+'</p>':'')+
       (items.length?items.map(k=>'<a href="#i'+k.h+'"><i style="background:'+catColor(k.c)+'"></i>'+esc(k.n)+'</a>').join(''):'<span>Empty</span>')+'</div></div>').join('')+'</div>'};
   const together=code=>code==='UND'||code==='DOO'?[code,code==='UND'?'DOO':'UND']:[code];   // Doodads stands on Under the Desk
   // one shelf up close: a picture of each thing on it

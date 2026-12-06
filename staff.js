@@ -439,7 +439,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['loans', 'Loan rules'], ['subs', 'Stand-ins'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['loans', 'Loan rules'], ['subs', 'Stand-ins'], ['shelfnotes', 'Shelf descriptions'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
   const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
@@ -1771,6 +1771,45 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   if (demo.on()) new MutationObserver(() => { const t = status.textContent; if (/^(Saved|Deleted|Moved|Added|Taken|Done|Updated)\b/.test(t)) status.textContent = 'Demo mode: that would have saved. Nothing went to the website.'; }).observe(status, { childList: true, characterData: true, subtree: true });
   document.getElementById('demo-off').addEventListener('click', () => { box.checked = false; box.dispatchEvent(new Event('change')); });
   draw();
+})();
+
+// ---- shelf descriptions (shelves.json): one line per shelf, shown on the room map
+(() => {
+  const pick = $('sd-unit'), rows = $('sd-rows'), why = $('sd-why');
+  let cur = { units: {} }, units = [];
+  const draw = () => {
+    const u = units.find(x => x.code === pick.value); if (!u) return;
+    const n = typeof u.shelves === 'number' ? u.shelves : (u.shelves || []).length, d = cur.units[u.code] || {};
+    rows.innerHTML = Array.from({ length: n }, (_, i) => n - i).map(b => '<label>Shelf ' + b + (b === 1 ? ' (bottom)' : b === n ? ' (top)' : '') + '<input data-b="' + b + '" maxlength="90" autocomplete="off"></label>').join('');
+    for (const el of rows.querySelectorAll('input')) el.value = d[el.dataset.b] || '';
+  };
+  Promise.all([fetch('shelves.json?v=' + Date.now()).then(r => r.ok ? r.json() : { units: {} }).catch(() => ({ units: {} })), fetch('room.json?v=' + Date.now()).then(r => r.json()).catch(() => ({ units: [] }))])
+    .then(([s, r]) => { cur = demo.get('shelves.json') || s; cur.units ||= {}; units = (r.units || []).filter(u => u.shelves); pick.innerHTML = units.map(u => '<option value="' + u.code + '">' + (u.name || u.code) + '</option>').join(''); draw(); });
+  pick.addEventListener('change', draw);
+  const gate = () => { const may = typeof allowed !== 'function' || allowed('shelfnotes'), signed = !!keep.get('rl-key'); $('sd-save').disabled = !(signed && may); why.textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned this off for student staff.'; };
+  setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
+  $('sd-save').addEventListener('click', async e => {
+    const d = {}; for (const el of rows.querySelectorAll('input')) if (el.value.trim()) d[el.dataset.b] = el.value.trim();
+    const out = { ...cur, units: { ...cur.units, [pick.value]: d } };
+    why.textContent = 'Saving...';
+    if (await publish({ 'shelves.json': out }, 'Shelf descriptions: ' + pick.options[pick.selectedIndex].text + ' (staff page)', e.target)) { cur = out; why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. The room map shows it in about a minute.'; }
+    else why.textContent = status.textContent || 'It didn’t save. Try again.';
+  });
+})();
+
+// ---- searches that found nothing: read the Google Form's responses (published as CSV) and count them
+(() => {
+  const list = $('missed-list'), note = $('missed-note');
+  fetch('searchlog.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(cfg => {
+    if (!cfg.sheetCsv) { note.textContent = 'Not set up yet. Once Lending has a Google Form for it, searches that find nothing show up here, most asked first.'; return; }
+    return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(csv => {
+      const rows = csv.split(/\r?\n/).slice(1).map(l => (l.split(',').slice(1).join(',') || '').replace(/^"|"$/g, '').replace(/ \(in .*\)$/, '').trim().toLowerCase()).filter(Boolean);
+      const n = {}; for (const q of rows) n[q] = (n[q] || 0) + 1;
+      const top = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 30);
+      note.textContent = rows.length + ' searches that found nothing, ' + top.length + ' different. Most asked first.';
+      list.innerHTML = top.map(([q, c]) => '<li><strong>' + q.replace(/[<>&]/g, '') + '</strong> ' + c + (c === 1 ? ' time' : ' times') + '</li>').join('');
+    });
+  }).catch(() => { note.textContent = 'Couldn’t read the responses sheet. Check it is still published to the web.'; });
 })();
 
 // ---- stand-ins: groups of things that can take each other's place (substitutes.json). An out-of-stock item suggests the rest of its group.

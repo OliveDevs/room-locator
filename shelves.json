@@ -1,0 +1,86 @@
+{
+ "note": "One line per shelf, shown on the room map under the shelf number. Shelf 1 is the bottom. Drafted from photos on Dec 5; staff change these on the staff page, under Settings, Shelf descriptions.",
+ "units": {
+  "SHOP": {
+   "1": "Extension cords and bench power supplies",
+   "2": "Screwdrivers, hammer and socket set",
+   "3": "Calipers, tape measures, levels, pliers and wrenches, safety glasses",
+   "4": "Heat guns and glue guns",
+   "5": "Impact drivers, bits and rotary tools",
+   "6": "Drills and drill bits"
+  },
+  "ST2": {
+   "1": "Sewing machines",
+   "2": "Cricut Explore (Air)",
+   "3": "Cricut Explore (Air 2)",
+   "4": "Cricut Maker 3",
+   "5": "Cricut Maker",
+   "6": "Cricut mats"
+  },
+  "ST1": {
+   "1": "Sewing machines",
+   "2": "Thread, presser feet, bobbins and Cricut pens and blades",
+   "3": "Irons and steamers",
+   "4": "Ironing boards and sewing kits",
+   "5": "Pressing mats and sewing kits"
+  },
+  "VR": {
+   "2": "Intel RealSense",
+   "3": "Xbox controllers",
+   "4": "Stream Deck, Leap controllers and Kinects",
+   "5": "Quest headsets",
+   "6": "Vive and other VR kits"
+  },
+  "CMP": {
+   "1": "Dell 27 in. monitors",
+   "2": "Webcams and the Dragonframe keypad",
+   "3": "Wacom tablets and keyboards",
+   "4": "DVD and Blu-ray drives, mice and power cords"
+  },
+  "AUD": {
+   "1": "PA speakers and Fostex speakers",
+   "3": "Headphones and USB speakers",
+   "4": "Speaker power cables",
+   "5": "Sound blanket and cassette player"
+  },
+  "AUDW": {
+   "1": "Electric cello and sustain pedal",
+   "2": "Mixers, field recorders and the OP-1",
+   "3": "Audio interfaces and MIDI controllers",
+   "4": "Studio, shotgun and lavalier mics",
+   "5": "Handheld mics, DPA mics and pop filters"
+  },
+  "LP": {
+   "1": "LED and DMX light kits",
+   "2": "Projectors and light kits in bags",
+   "3": "Elmo, mini projectors and small cases",
+   "4": "Soft bags"
+  },
+  "PV": {
+   "1": "Gimbal and camera slider",
+   "2": "Camcorders, Canon 6D and R6 II",
+   "3": "Canon Rebels and the R50",
+   "4": "Sony A7 III and A7 IV",
+   "5": "Panasonic camcorder, 360 cameras, GoPro and phone gimbal"
+  },
+  "CBL": {
+   "1": "Camera bags (FX3 and others)",
+   "2": "USB and Thunderbolt cables, studio wireless mics",
+   "3": "Short HDMI, USB extensions, mount adapters and lenses",
+   "4": "Long HDMI, XLR, ethernet and 1/4 in. cables"
+  },
+  "UND": {
+   "1": "Camera cooling fans",
+   "2": "USB-B cables, phone mounts and mini tripods"
+  },
+  "DOO": {
+   "1": "Audio adapters and cables (1/8 in., 1/4 in., RCA, XLR)",
+   "2": "SD cards, video adapters, USB-C dongles, thumb drives and laser pointers",
+   "3": "USB hubs, DMX to USB and power bricks"
+  },
+  "TRI": {
+   "1": "Tripod plates, tripod bags and magic arms",
+   "2": "GorillaPods and multi-purpose stands"
+  }
+ }
+}

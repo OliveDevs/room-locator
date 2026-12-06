@@ -1,0 +1,6 @@
+{
+  "note": "Searches that find nothing are sent to a Google Form so staff can see what people look for. formUrl is the form's formResponse address, entry the question's entry ID, sheetCsv the responses sheet published as CSV. Leave formUrl empty to turn it off.",
+  "formUrl": "",
+  "entry": "",
+  "sheetCsv": ""
+}
