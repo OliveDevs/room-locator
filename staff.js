@@ -1473,7 +1473,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     $('home-wait-show').hidden = !wait; $('home-wait').parentElement.hidden = !$('home-wait').textContent;
     const inNow = !!keep.get('rl-key');
     $('home-key').textContent = ''; $('home-key-set').hidden = true;
-    $('signed').hidden = !inNow; $('signed-as').textContent = /^owner:/.test(keep.get('rl-slot')) ? 'Signed in as the owner.' : isManager() ? 'Signed in as a manager.' : 'Signed in as staff.';
+    $('signed').hidden = !inNow; $('signed-as').textContent = /^owner:/.test(keep.get('rl-slot')) ? 'Owner' : isManager() ? 'Manager' : 'Staff'; $('signed-name').textContent = keep.get('rl-name') || '';
     if (inNow) $('connect').hidden = true; else drawSignIn();
     $('device').hidden = !keep.get('rl-key');
   };
@@ -2158,7 +2158,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
 // ---- the first time a device signs in it asks for a name or initials once (for Change history); after that it lives in Settings
 (() => {
   const ask = document.getElementById('name-ask'), input = document.getElementById('name-ask-in'), field = document.getElementById('device-name');
-  const draw = () => { ask.hidden = !keep.get('rl-key') || !!keep.get('rl-name'); };
+  const draw = () => { ask.hidden = !keep.get('rl-key') || !!keep.get('rl-name'); const n = document.getElementById('signed-name'); if (n) n.textContent = keep.get('rl-name') || ''; };
   ask.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) { input.focus(); return; }
     keep.set('rl-name', v.slice(0, 24)); field.value = v.slice(0, 24); field.classList.remove('need-name'); input.classList.remove('need-name'); draw();
     const line = document.getElementById('staff-status'); if (line) line.textContent = 'Thanks, ' + v.slice(0, 24) + '. Change history will show your name.'; });
@@ -2259,3 +2259,6 @@ $('sync-send-go').addEventListener('click', () => $('home-wait-show').click());
   new MutationObserver(draw).observe(wait, { childList: true, characterData: true, subtree: true }); draw();
   badge.addEventListener('click', () => { $('home-wait-show').click(); });
 })();
+
+// ---- closing a group closes what is inside it, so it opens tidy next time
+document.querySelectorAll('.staff-sidefolds > details').forEach(g => g.addEventListener('toggle', () => { if (!g.open) g.querySelectorAll('details[open]').forEach(d => { d.open = false; }); }));

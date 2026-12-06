@@ -925,14 +925,11 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 
 /* staff page: the tool and the room map side by side; manuals, records, settings and help along the bottom */
 body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr) minmax(340px, 460px); gap: 24px; }
-.staff-dashboard:has(.staff-mapside > #room3d-card[hidden]) { grid-template-columns: minmax(0, 1fr); }
-.staff-mapside { position: sticky; top: 16px; align-self: start; min-width: 0; }
-.staff-mapside:has(> #room3d-card[hidden]) { display: none; }
+.staff-mapside { align-self: start; min-width: 0; }
 @media (max-width: 840px) {
   body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr); }
   .staff-mapside { position: static; }
 }
-.staff-bottom { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
 /* side map: no box, quieter type so it doesn't crowd the column */
 .staff-page .staff-main .staff-mapside .room3d-card { margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
 .staff-page .staff-main .staff-mapside .room3d-card > summary { font: 700 18px/1.3 var(--display); padding: 6px 0 4px; }
@@ -946,8 +943,44 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .header-nav .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; color: inherit; text-decoration: none !important; }
 .header-nav .nav-icon:hover, .header-nav .nav-icon:focus-visible { background: rgba(255,255,255,.16); }
 .header-nav .nav-icon svg { display: block; }
-.header-nav .nav-drop + .nav-icon { margin-left: -10px; }
 /* scan page sits centred on wide screens */
 .scan-page:not(.audit-page) { max-width: 640px; margin-inline: auto; }
 .header-nav .nav-icon svg { width: 22px !important; height: 22px !important; min-width: 22px; }
 .scan-page:not(.audit-page) .intro { margin-bottom: 20px; }
+.header-nav .nav-icon { position: relative; }
+.header-nav .nav-icon + .nav-icon { margin-left: -8px; }
+.header-nav .nav-icon[data-count]::before { content: attr(data-count); position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #fff; color: #a6192e; font: 700 11px/16px var(--body, system-ui); text-align: center; }
+.header-nav .nav-icon::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #1f1f1f; color: #fff; font: 600 13px/1 var(--body, system-ui); padding: 7px 9px; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 50; }
+.header-nav .nav-icon:hover::after, .header-nav .nav-icon:focus-visible::after { opacity: 1; }
+@media (hover: none) { .header-nav .nav-icon::after { display: none; } }
+/* banner: who is signed in sits beside the title, next to Loki */
+.staff-page .staff-banner { align-items: center; }
+.staff-banner .banner-side { display: flex; align-items: center; gap: 16px; justify-content: flex-end; }
+.staff-banner .banner-side #signed.signed-line { margin: 0; text-align: right; display: grid; justify-items: end; gap: 2px; }
+.staff-banner .signed-line[hidden] { display: none !important; }
+.staff-banner .signed-who { display: grid; gap: 0; margin: 0; }
+.staff-banner .signed-who strong { font: 700 17px/1.2 var(--display); color: var(--ink); }
+.staff-banner .signed-who strong:empty { display: none; }
+.staff-banner .signed-who span { font-size: 14px; color: var(--muted, #5c5c58); }
+.staff-banner #signed-out { font-size: 14px; }
+.staff-banner .banner-side .name-ask { text-align: left; max-width: 260px; }
+/* manuals, records, settings and help sit under the map */
+.staff-sidefolds { display: grid; gap: 10px; margin-top: 22px; }
+.staff-mapside > .staff-sidefolds:first-child, .staff-mapside > #room3d-card[hidden] + .staff-sidefolds { margin-top: 0; }
+.staff-sidefolds > details { margin: 0; }
+@media (max-width: 840px) {
+  .staff-page .staff-banner { grid-template-columns: minmax(0, 1fr); }
+  .staff-banner .banner-side { justify-content: flex-start; }
+  .staff-banner .banner-side img { display: none; }
+  .staff-banner .banner-side #signed.signed-line { text-align: left; justify-items: start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .staff-banner .signed-who { display: flex; gap: 8px; align-items: baseline; }
+  .staff-sidefolds { margin-top: 28px; }
+}
+/* phone header: the light/dark button sits in the row as an icon, so it never covers Map */
+@media (max-width: 640px) {
+  .site-header .header-nav .theme-toggle { position: static; margin-left: auto; padding: 6px; border-color: transparent; }
+  .site-header .header-nav .theme-toggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .site-header .header-nav { gap: 4px 14px; flex-wrap: nowrap; align-items: center; }
+  .header-nav .nav-icon { width: 32px; height: 32px; }
+  .header-nav .nav-icon + .nav-icon { margin-left: -10px; }
+}

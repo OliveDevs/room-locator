@@ -1341,7 +1341,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.folder-menu:not([hidden])').forEach(m=>{m.hidden=true;const o=m.closest('.heart-row').querySelector('.folder-open');if(o){o.setAttribute('aria-expanded','false');o.focus()}})});
 document.addEventListener('submit',e=>{const f=e.target.closest('.new-folder');if(!f)return;e.preventDefault();const name=f.elements.name.value.trim();if(!name)return;const v=savedGet(),row=f.closest('.heart-row'),h=row&&row.querySelector('.heart').dataset.h;
   v.lists.push({id:Date.now().toString(36),name,items:h?[h]:[]});savedPut(v);if(row)redrawHeart(row,h);else{savedCount();route()}});
-function savedCount(){const v=savedGet(),n=new Set(v.lists.flatMap(l=>l.items)).size+v.kits.length;document.querySelectorAll('a.nav-extra[href="#saved"]').forEach(a=>{a.textContent='Your saved items'+(n?' ('+n+')':'')})}
+function savedCount(){const v=savedGet(),n=new Set(v.lists.flatMap(l=>l.items)).size+v.kits.length;document.querySelectorAll('a.nav-icon[href$="#saved"]').forEach(a=>{if(n)a.dataset.count=n;else delete a.dataset.count;a.setAttribute('aria-label','Saved items'+(n?' ('+n+')':''));a.dataset.tip='Saved items'+(n?' ('+n+')':'')})}
 function savedView(arg){
   document.title='Saved items · IDeATe Lending';
   let shared=null;if(arg.startsWith('share=')){const [name,list]=decodeURIComponent(arg.slice(6)).split('|');shared={name:name||'Shared folder',items:(list||'').split(',').filter(h=>ALL.some(k=>k.h===h))}}
