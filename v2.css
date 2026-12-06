@@ -618,3 +618,14 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
   .header-nav > a, .header-nav .nav-drop-btn { font-size: 15px !important; }
   .header-nav { gap: 4px 12px !important; padding-right: 44px; box-sizing: border-box; }
 }
+
+/* save: one heart; folders only if you want them */
+.heart-row { position: relative; }
+.folder-open { font: inherit; font-size: 14px; background: none; border: 0; padding: 4px 2px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.folder-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 240px; max-width: min(320px, 90vw); padding: 8px; border-radius: 12px; background: var(--paper, #fff); box-shadow: 0 8px 28px rgba(0,0,0,.18); display: grid; gap: 4px; }
+.folder-menu[hidden] { display: none; }
+.folder-pick { font: inherit; font-size: 15px; text-align: left; padding: 9px 10px 9px 32px; border: 0; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; position: relative; }
+.folder-pick:hover, .folder-pick:focus-visible { background: var(--soft); }
+.folder-pick[aria-pressed="true"]::before { content: "\2713"; position: absolute; left: 11px; font-weight: 700; color: var(--red, #c41230); }
+.folder-menu .new-folder { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; }
+.folder-menu .new-folder input { flex: 1; }

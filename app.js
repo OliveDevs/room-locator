@@ -1140,19 +1140,28 @@ const SAVE_KEY='rl-saved';
 function savedGet(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&Array.isArray(v.lists)&&v.lists.length)return v}catch(e){}return {lists:[{id:'s',name:'Saved',items:[]}]}}
 function savedPut(v){try{localStorage.setItem(SAVE_KEY,JSON.stringify(v))}catch(e){}}
 const savedIn=h=>savedGet().lists.filter(l=>l.items.includes(h));
-function heartHtml(k){const on=savedIn(k.h).length>0;
+function heartHtml(k){const on=savedIn(k.h).length>0,folders=savedIn(k.h).filter(l=>l.id!=='s');
   return '<div class="heart-row"><button type="button" class="heart" data-h="'+k.h+'" aria-pressed="'+on+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>'+(on?'Saved':'Save')+'</span></button>'
-    +'<div class="heart-folders"'+(on?'':' hidden')+'>'+folderPicks(k.h)+'</div></div>'}
-function folderPicks(h){const v=savedGet();
-  return '<span>In</span>'+v.lists.map(l=>'<label><input type="checkbox" data-list="'+l.id+'"'+(l.items.includes(h)?' checked':'')+'>'+esc(l.name)+'</label>').join('')
-    +'<form class="new-folder"><input name="name" maxlength="40" placeholder="New folder, like Thesis film" aria-label="New folder name"><button type="submit">Add</button></form><a href="#saved">See saved things</a>'}
-document.addEventListener('click',e=>{const b=e.target.closest('.heart');if(!b)return;const h=b.dataset.h,v=savedGet(),on=v.lists.some(l=>l.items.includes(h));
-  if(on)v.lists.forEach(l=>{l.items=l.items.filter(x=>x!==h)});else v.lists[0].items.unshift(h);savedPut(v);
-  const row=b.closest('.heart-row');row.outerHTML=heartHtml(ALL.find(k=>k.h===h));savedCount()});
-document.addEventListener('change',e=>{const c=e.target.closest('.heart-folders input[type=checkbox]');if(!c)return;const h=c.closest('.heart-row').querySelector('.heart').dataset.h,v=savedGet(),l=v.lists.find(x=>x.id===c.dataset.list);if(!l)return;
-  l.items=c.checked?[h,...l.items.filter(x=>x!==h)]:l.items.filter(x=>x!==h);savedPut(v);const row=c.closest('.heart-row');row.outerHTML=heartHtml(ALL.find(k=>k.h===h));savedCount()});
+    +(on?'<button type="button" class="folder-open" aria-expanded="false">'+(folders.length?'In '+esc(folders.map(l=>l.name).join(', ')):'Add to a folder')+'</button>':'')
+    +'<div class="folder-menu" hidden></div></div>'}
+function folderMenu(h){const v=savedGet();
+  return v.lists.filter(l=>l.id!=='s').map(l=>'<button type="button" class="folder-pick" data-list="'+l.id+'" aria-pressed="'+l.items.includes(h)+'">'+esc(l.name)+'</button>').join('')
+    +'<form class="new-folder"><input name="name" maxlength="40" placeholder="New folder name" aria-label="New folder name"><button type="submit">Add</button></form>'}
+const redrawHeart=(row,h)=>{row.outerHTML=heartHtml(ALL.find(k=>k.h===h));savedCount()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.heart');
+  if(b){const h=b.dataset.h,v=savedGet(),on=v.lists.some(l=>l.items.includes(h));
+    if(on)v.lists.forEach(l=>{l.items=l.items.filter(x=>x!==h)});else v.lists[0].items.unshift(h);savedPut(v);redrawHeart(b.closest('.heart-row'),h);return}
+  const o=e.target.closest('.folder-open');
+  if(o){const row=o.closest('.heart-row'),m=row.querySelector('.folder-menu'),h=row.querySelector('.heart').dataset.h,open=m.hidden;m.hidden=!open;o.setAttribute('aria-expanded',String(open));if(open){m.innerHTML=folderMenu(h);(m.querySelector('.folder-pick')||m.querySelector('input')).focus()}return}
+  const f=e.target.closest('.folder-pick');
+  if(f){const row=f.closest('.heart-row'),h=row.querySelector('.heart').dataset.h,v=savedGet(),l=v.lists.find(x=>x.id===f.dataset.list);if(!l)return;
+    l.items=l.items.includes(h)?l.items.filter(x=>x!==h):[h,...l.items];savedPut(v);redrawHeart(row,h);return}
+  document.querySelectorAll('.folder-menu:not([hidden])').forEach(m=>{if(!m.closest('.heart-row').contains(e.target)){m.hidden=true;m.closest('.heart-row').querySelector('.folder-open')?.setAttribute('aria-expanded','false')}});
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.folder-menu:not([hidden])').forEach(m=>{m.hidden=true;const o=m.closest('.heart-row').querySelector('.folder-open');if(o){o.setAttribute('aria-expanded','false');o.focus()}})});
 document.addEventListener('submit',e=>{const f=e.target.closest('.new-folder');if(!f)return;e.preventDefault();const name=f.elements.name.value.trim();if(!name)return;const v=savedGet(),row=f.closest('.heart-row'),h=row&&row.querySelector('.heart').dataset.h;
-  v.lists.push({id:Date.now().toString(36),name,items:h?[h]:[]});savedPut(v);if(row)row.outerHTML=heartHtml(ALL.find(k=>k.h===h));else route();savedCount()});
+  v.lists.push({id:Date.now().toString(36),name,items:h?[h]:[]});savedPut(v);if(row)redrawHeart(row,h);else{savedCount();route()}});
 function savedCount(){const n=new Set(savedGet().lists.flatMap(l=>l.items)).size;document.querySelectorAll('a.nav-extra[href="#saved"]').forEach(a=>{a.textContent='Your saved things'+(n?' ('+n+')':'')})}
 function savedView(arg){
   document.title='Saved things · IDeATe Lending';
