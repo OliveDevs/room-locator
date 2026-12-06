@@ -157,7 +157,7 @@ window.Room3D = {
     // a narrow view (a phone held upright) stands further back so the whole room fits, until someone turns it themselves
     const baseOff = camera.position.clone().sub(controls.target).multiplyScalar(opts.far || 1); let touched = false;   // opts.far: stand further back
     renderer.domElement.addEventListener('pointerdown', () => { touched = true; fly = null; });
-    const size = () => { const w = holder.clientWidth, h = opts.fill ? window.innerHeight : Math.round(Math.min(460, Math.max(260, w * 0.5))); if (!w) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const size = () => { const w = holder.clientWidth, h = opts.fill ? window.innerHeight : Math.round(Math.min(opts.maxH || 460, Math.max(240, w * 0.5))); if (!w) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
       if (!touched) camera.position.copy(controls.target).add(baseOff.clone().multiplyScalar(camera.aspect < 1.8 ? 1 + (1.8 - camera.aspect) * 0.9 : 1)); };
     size(); window.addEventListener('resize', size);
     const homeT = controls.target.clone(), homeC = camera.position.clone();

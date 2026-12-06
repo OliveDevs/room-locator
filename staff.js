@@ -69,8 +69,10 @@ const isManager = () => keep.get('rl-role') === 'manager';
 // saving waits for a name, so Change history always says who made each change
 function needName() {
   const field = document.getElementById('device-name'), line = document.getElementById('staff-status');
-  if (line) line.textContent = 'Type your name or initials in \u201cYour name in Change history\u201d at the top first. Then press save again.';
-  if (field) { field.classList.add('need-name'); field.scrollIntoView({ behavior: 'smooth', block: 'center' }); field.focus({ preventScroll: true }); }
+  const ask = document.getElementById('name-ask'), input = document.getElementById('name-ask-in');
+  if (line) line.textContent = 'Type your name or initials at the top first, so Change history shows who did it. Then press save again.';
+  if (ask) { ask.hidden = false; input.classList.add('need-name'); input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus({ preventScroll: true }); }
+  else if (field) { field.classList.add('need-name'); field.focus(); }
 }
 // the folds at the bottom sit in three groups (Records, Settings, Manuals and help): opening one opens its group too
 const openFold = el => { for (let d = el; d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; };
@@ -1336,7 +1338,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       else { setPlace(yf.elements.toUnit, yf.elements.toShelf, u, n); shelfStep = 'from'; }
     }
     refresh3d(); showShelf(u, n);
-  }, {});
+  }, { maxH: 340 });
   // drag the item's photo onto a shelf in the room (same as clicking the shelf)
   const chip = $('drag-chip');
   const photoOf = k => { try { if (k.p && k.p.none) return ''; if (k.p && k.p.url) return k.p.url; const own = photos && photos.lending && photos.lending[k.n]; if (own && own.url) return own.url; const im = photos && photos.images && photos.items && photos.images[photos.items[k.n]]; return im && im.url || ''; } catch (e) { return ''; } };
@@ -1393,7 +1395,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (activeTab === 'move') {
       const k = pickedItem(); if (k && unitBy[k.u] && unitBy[k.u].shelves) marks.push({ unit: k.u, shelf: boardBelow(unitBy[k.u], k.s), kind: 'now' });
       marks.push({ unit: mf.elements.unit.value, shelf: Number(mf.elements.shelf.value), kind: 'pick' });
-      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Save and make the console code below.' : 'Click any shelf to see what is on it and move something from there. Or scan its sticker above.';
+      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Save and make the console code below.' : 'Click any shelf to see what is on it and move something from there. Or scan its sticker below.';
     } else if (activeTab === 'shelf') {
       marks.push({ unit: sf.elements.fromUnit.value, shelf: Number(sf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: sf.elements.toUnit.value, shelf: Number(sf.elements.toShelf.value), kind: 'pick' });
@@ -2103,4 +2105,15 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   setTimeout(() => { const cur = document.querySelector('.tool-tabs [aria-selected=true]'); mark(cur ? taskOf(cur.id.slice(4)) : 'move'); }, 0);
   // an audit in progress shows on the button
   const a = auditNow(); if (a && a.shelves) document.querySelector('[data-task=audit]').textContent = 'Audit shelves (' + (a.at + 1) + ' of ' + a.shelves.length + ')';
+})();
+
+// ---- the first time a device signs in it asks for a name or initials once (for Change history); after that it lives in Settings
+(() => {
+  const ask = document.getElementById('name-ask'), input = document.getElementById('name-ask-in'), field = document.getElementById('device-name');
+  const draw = () => { ask.hidden = !keep.get('rl-key') || !!keep.get('rl-name'); };
+  ask.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) { input.focus(); return; }
+    keep.set('rl-name', v.slice(0, 24)); field.value = v.slice(0, 24); field.classList.remove('need-name'); input.classList.remove('need-name'); draw();
+    const line = document.getElementById('staff-status'); if (line) line.textContent = 'Thanks, ' + v.slice(0, 24) + '. Change history will show your name.'; });
+  field.addEventListener('change', draw);
+  addEventListener('rl-key-changed', draw); setTimeout(draw, 0);
 })();
