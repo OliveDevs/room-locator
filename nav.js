@@ -154,9 +154,12 @@
         if (motion.matches) { x = 2; left = false; resting = true; elapsed = 0; draw(6); }
         else if (!document.hidden) raf = requestAnimationFrame(tick);
       }
+      var taps = [];
       sprite.addEventListener('click', function (event) {
         event.preventDefault(); event.stopPropagation();
         if (motion.matches) { draw(11); sprite.setAttribute('data-reaction', 'wave'); return; }
+        taps = taps.filter(function (t) { return Date.now() - t < 1600; }); taps.push(Date.now());
+        if (taps.length >= 3 && typeof window.playLoki === 'function') { taps = []; window.playLoki(); }   // three quick taps: play fetch
         if (reaction >= 0) return;
         reaction = 0; last = 0; draw(6); sprite.setAttribute('data-reaction', 'greeting');
         if (!raf && !document.hidden) raf = requestAnimationFrame(tick);

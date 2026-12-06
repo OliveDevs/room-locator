@@ -1231,6 +1231,10 @@ function installHtml(){
   return '<div class="install-bar"><img src="icon-192.png" alt="" width="44" height="44"><p><strong>Put Lending on your home screen</strong>'+(ios?'<span>Tap the Share button <svg viewBox="0 0 24 24" width="15" height="15" aria-label="Share"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>, then Add to Home Screen.</span>':'<span>It opens like an app, even on slow wifi.</span>')+'</p>'+(ios?'':'<button type="button" class="install-go">Add</button>')+'<button type="button" class="install-off" aria-label="No thanks">✕</button></div>'}
 document.addEventListener('click',e=>{if(e.target.closest('.install-off')){try{localStorage.setItem('rl-install-off','1')}catch(x){}e.target.closest('.install-bar').remove()}
   if(e.target.closest('.install-go')&&installAsk){installAsk.prompt();installAsk.userChoice.finally(()=>{installAsk=null;document.querySelector('.install-bar')?.remove()})}});
+window.lendingItems=()=>K||[];
+function playLoki(){(window.LokiGame?Promise.resolve():loadScript('loki-game.js?v=1')).then(()=>LokiGame.open()).catch(()=>{})}
+document.addEventListener('click',e=>{if(e.target.closest('.play-loki')){e.preventDefault();playLoki()}});
+window.playLoki=playLoki;
 function route(){if(!DATA)return;savedCount();document.body.classList.remove('has-pdp-bar');app.style.removeProperty('--cat');app.style.removeProperty('--cat-ink');document.body.classList.remove('in-cat');document.body.style.removeProperty('--cat');document.body.style.removeProperty('--cat-ink');let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}const query=new URLSearchParams(location.search).get('i');let k;
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
   else if(/^k\d+$/.test(hash))k=K[Number(hash.slice(1))];             // (old links by position still open)

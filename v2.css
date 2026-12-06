@@ -656,3 +656,16 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
   .labels-grid { grid-template-columns: repeat(3, 1fr); gap: 0.1in; }
   .shelf-label { box-shadow: 0 0 0 0.5pt #bbb; }
 }
+
+/* Fetch, Loki! */
+.loki-game { border: 0; padding: 0; border-radius: 18px; width: min(680px, 96vw); background: var(--paper, #fff); color: var(--ink); overflow: hidden; }
+.loki-game::backdrop { background: rgba(0,0,0,.55); }
+.lg-top { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+.lg-top h2 { margin: 0; font-size: 20px; }
+.lg-stats { margin: 0 0 0 auto; display: flex; gap: 14px; font-weight: 700; }
+.lg-close { font: inherit; font-size: 18px; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 4px 6px; }
+.loki-game canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.lg-start { position: absolute; left: 0; right: 0; bottom: 0; top: 52px; display: grid; place-content: center; gap: 12px; text-align: center; padding: 24px; background: rgba(245,245,242,.92); }
+.lg-start[hidden] { display: none; }
+.lg-start p { margin: 0; max-width: 360px; color: #1d1d1b; }
+.lg-go { justify-self: center; font: inherit; font-weight: 700; padding: 11px 24px; border: 0; border-radius: 10px; background: var(--red, #c41230); color: #fff; cursor: pointer; }
