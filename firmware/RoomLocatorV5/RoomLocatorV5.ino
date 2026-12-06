@@ -202,7 +202,7 @@
 #include <Fonts/FreeSansBold18pt7b.h>
 
 // ============================== Settings and pins ==============================
-const char VERSION[] PROGMEM = "5.53";
+const char VERSION[] PROGMEM = "5.54";
 const int LED_PIN = A13;                       // data wire of the light chain (through the 330 ohm resistor)
 const int NUM_LEDS = 81;
 const byte LED_BRIGHTNESS = 50;                // out of 255. Keeps the power supply cool
@@ -232,6 +232,7 @@ const char STAFF_URL[] PROGMEM = "https://olivedevs.github.io/room-locator/staff
 const uint16_t BG = RGB(0, 0, 0), PANEL = RGB(40, 40, 42), PICKED = RGB(74, 74, 78), WHITE = 0xFFFF,
                DIM = RGB(176, 177, 180), ACCENT = RGB(253, 181, 21), BLACK = 0x0000, GREEN = RGB(0, 150, 71),
                CMU_RED = RGB(196, 18, 48);
+// v5.54: project kits are called bundles on the screen, the same word the website uses. Nothing else changed.
 // v5.53: the wake-up lights can be drawn on the website (the light board) and sent over with one code: RL:LIGHTS.
 // v5.52: the dog pictures moved past the first 64 KB of memory (see dog.h). 5.51 had grown past that line, and on a real Mega
 // the screen stayed blank. Nothing else changed.
