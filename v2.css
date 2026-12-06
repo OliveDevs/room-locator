@@ -821,3 +821,20 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .scanmove .scan-cam-wrap { background: var(--white, #fff); }
 #sm-cam:not(.on) { display: none; }
 #sm-cam video { width: 100% !important; display: block; }
+
+/* staff page: the task buttons are the only tool menu */
+.tool-tabs, #staff-workspace-title { display: none !important; }
+.staff-tasks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 700px) { .staff-tasks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.staff-tasks button { text-align: center; padding: 14px 8px; }
+.move-kinds, .task-more, .move-how { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.move-kinds[hidden], .task-more[hidden] { display: none; }
+.move-kinds button, .task-more button, .move-how button { font: inherit; font-size: 15px; font-weight: 600; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--soft); color: var(--ink); cursor: pointer; text-decoration: none; }
+.move-kinds button[aria-pressed="true"], .task-more button[aria-pressed="true"], .move-how button[aria-pressed="true"] { background: var(--ink); color: var(--paper, #fff); }
+.task-more { margin-top: -6px; }
+.scanmove { padding-top: 6px; }
+.scanmove > summary { display: none; }
+.scanmove[hidden] { display: none; }
+/* changes list: plain words instead of coloured tags */
+.saved-tag, .saved-tag.sent { background: none; color: var(--muted, #5c5c58); padding: 0; font-weight: 400; font-size: 13px; border-radius: 0; }
+.saved-tag::before { content: "· "; }

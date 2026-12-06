@@ -415,7 +415,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       tab.tabIndex = tool === t ? 0 : -1;
       $('tool-' + tool).hidden = tool !== t;
     }
-    $('code-out').hidden = !made.length || t === 'sync' || t === 'lights'; status.textContent = '';
+    if (t === 'sync' || t === 'lights') $('code-out').hidden = true; status.textContent = '';
     if (t === 'lights') $('lights').open = true;   // opening it loads the light board
   }));
   document.querySelector('.tool-tabs').addEventListener('keydown', event => {
@@ -529,7 +529,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     $('code-done').textContent = all.length > 1 && madeAt < all.length - 1 ? 'The console took it: next code' : 'The console took it';
     $('code-done').hidden = !!playTimer;
     drawAll(all);
-    $('code-out').hidden = false;
+    $('code-out').hidden = !window.rlCodeAsked;   // folded until someone asks for it or has just saved a change
   }
   $('code-done').addEventListener('click', async e => {
     const all = steps(), s = all[madeAt]; if (!s) return;
@@ -1143,6 +1143,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (typeof drawEmpty === 'function') drawEmpty();
   }
   async function saveChanges(list, button, opts = {}) {
+    window.rlCodeAsked = true;
     if (!keep.get('rl-key')) {
       if (opts.needKey) { afterKey = () => button && button.click(); askForKey('Saving to the website needs the staff passcode on this device, once.'); return false; }
       list.forEach((c, i) => showCode(c.code, c.title, c.what, c.extra, i === list.length - 1));
@@ -1392,7 +1393,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (activeTab === 'move') {
       const k = pickedItem(); if (k && unitBy[k.u] && unitBy[k.u].shelves) marks.push({ unit: k.u, shelf: boardBelow(unitBy[k.u], k.s), kind: 'now' });
       marks.push({ unit: mf.elements.unit.value, shelf: Number(mf.elements.shelf.value), kind: 'pick' });
-      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Save and make the console code below.' : 'Click any shelf to see what is on it and move something from there. Or type the item in Find an item below.';
+      help.textContent = k ? 'Orange is where ' + k.n + ' is now. Click the shelf it is moving to (it turns green), then press Save and make the console code below.' : 'Click any shelf to see what is on it and move something from there. Or scan its sticker above.';
     } else if (activeTab === 'shelf') {
       marks.push({ unit: sf.elements.fromUnit.value, shelf: Number(sf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: sf.elements.toUnit.value, shelf: Number(sf.elements.toShelf.value), kind: 'pick' });
@@ -1790,8 +1791,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     $('inventory-why').textContent = rows.length + (rows.length === 1 ? ' item, ' : ' items, ') + head.length + ' columns.' + (waiting ? ' It includes ' + waiting + (waiting === 1 ? ' change' : ' changes') + ' saved on the website that the console doesn’t have yet.' : '');
   });
   $('log-show').addEventListener('click', () => $('home-wait-show').click());
-  $('home-wait-show').addEventListener('click', () => { if (!made.length) return; madeAt = 0; drawCode(); $('code-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  syncMade(); drawLog(); drawHomeStatus(); if (made.length) { madeAt = 0; drawCode(); }
+  $('home-wait-show').addEventListener('click', () => { window.rlCodeAsked = true; if (!made.length) return; madeAt = 0; drawCode(); $('code-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  syncMade(); drawLog(); drawHomeStatus(); if (made.length) { madeAt = 0; drawCode(); $('code-out').hidden = true; }   // folded until asked for: the line at the top says how many are waiting
   window.__rlSync = { readPage, apply: async lines => { await apply(lines); return { data: outData, room: outRoom }; } };   // (for testing)
   // from an item page's staff box: staff.html#item=<hash>&do=move|edit|remove opens that tool with the item already chosen
   const fromItemPage = () => {
@@ -2070,17 +2071,36 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     }).catch(() => {});
   }
   $('audit-go').addEventListener('click', () => { location.href = './#audit-start=' + encodeURIComponent($('audit-scope').value); });
-  const go = (el, open) => { if (open) open(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  // the buttons stand in for the old row of tabs: each opens its tool; Move has its own small switch for a shelf or several
+  const card = document.querySelector('.staff-tool-card'), MOVES = ['move', 'shelf', 'many'];
+  const taskOf = t => MOVES.includes(t) ? 'move' : t === 'kits' || t === 'lights' ? 'more' : t;
+  function mark(task) {
+    document.querySelectorAll('.staff-tasks [data-task]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.task === task)));
+    const tab = document.querySelector('.tool-tabs [aria-selected=true]'), now = tab ? tab.id.slice(4) : '';
+    $('move-kinds').hidden = task !== 'move';
+    document.querySelectorAll('#move-kinds [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now)));
+    $('task-more').hidden = task !== 'more';
+    document.querySelectorAll('#task-more [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now)));
+    panel.hidden = task !== 'audit'; if (card) card.hidden = task === 'audit';
+  }
+  const openTab = t => { const tab = $('tab-' + t); if (tab) tab.click(); };
+  document.querySelector('.tool-tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) mark(taskOf(t.id.slice(4))); });
   document.querySelector('.staff-tasks').addEventListener('click', e => {
     const b = e.target.closest('[data-task]'); if (!b) return;
-    document.querySelectorAll('.staff-tasks [data-task]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     const t = b.dataset.task;
-    panel.hidden = t !== 'audit';
-    if (t === 'audit') { drawAudit(); go(panel); return; }
-    if (t === 'settings') { const g = $('g-settings'); g.open = true; go(g); return; }
-    const tab = $('tab-' + t); if (!tab) return;
-    tab.click(); go(tab.closest('section') || tab);
+    if (t === 'audit') { drawAudit(); mark('audit'); panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    if (t === 'more') { const cur = document.querySelector('.tool-tabs [aria-selected=true]'); if (!cur || taskOf(cur.id.slice(4)) !== 'more') openTab('kits'); mark('more'); return; }
+    openTab(t); mark(t);
   });
+  [$('move-kinds'), $('task-more')].forEach(g => g.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); }));
+  // Move one thing: scan stickers, or type its name
+  document.querySelector('.move-how').addEventListener('click', e => {
+    const b = e.target.closest('[data-how]'); if (!b) return;
+    document.querySelectorAll('.move-how [data-how]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('scanmove').hidden = b.dataset.how !== 'scan'; $('move-form').hidden = b.dataset.how !== 'name';
+  });
+  if (document.querySelector('#move-form [name=thing]').value) document.querySelector('.move-how [data-how=name]').click(); else $('move-form').hidden = true;   // opened from an item page or an audit: the item is already picked
+  setTimeout(() => { const cur = document.querySelector('.tool-tabs [aria-selected=true]'); mark(cur ? taskOf(cur.id.slice(4)) : 'move'); }, 0);
   // an audit in progress shows on the button
   const a = auditNow(); if (a && a.shelves) document.querySelector('[data-task=audit]').textContent = 'Audit shelves (' + (a.at + 1) + ' of ' + a.shelves.length + ')';
 })();

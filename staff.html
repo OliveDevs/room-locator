@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=scanmove-2"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=tasks-2"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div id="demo-bar" class="demo-bar" role="status" hidden><p><strong>Demo mode.</strong> Changes look real on this page but nothing goes to the website or the console. Reload keeps them; turning demo off throws them away.</p><button type="button" id="demo-off" class="link-button">Turn off</button></div>
 <div class="staff-banner">
@@ -11,12 +11,14 @@
   <img src="dog/tape.png?v=1" alt="" width="128" height="128">
 </div>
 <nav class="staff-tasks" aria-label="What to do">
-<button type="button" data-task="move">Move something</button>
-<button type="button" data-task="add">Add something</button>
-<button type="button" data-task="audit">Audit shelves</button>
-<button type="button" data-task="sync">Sync with the console</button>
-<button type="button" data-task="settings">Settings</button>
+<button type="button" data-task="move">Move</button>
+<button type="button" data-task="add">Add</button>
+<button type="button" data-task="edit">Edit</button>
+<button type="button" data-task="audit">Audit</button>
+<button type="button" data-task="sync">Console</button>
+<button type="button" data-task="more">More</button>
 </nav>
+<div id="task-more" class="task-more" hidden><button type="button" class="link-button" data-tab="kits">Project bundles</button><button type="button" class="link-button" data-tab="lights">Wake-up lights</button><button type="button" class="link-button" data-tab="shelf">Move a whole shelf</button></div>
 <section id="audit-panel" class="audit-panel" hidden>
 <h2>Audit shelves</h2>
 <p class="tool-note">Walk a unit shelf by shelf with your phone: scan what's on each one. At the end you see what's missing and what's on the wrong shelf. You can stop and pick it up later on this device.</p>
@@ -69,6 +71,7 @@
 <button type="button" role="tab" id="tab-sync" aria-controls="tool-sync" aria-selected="false" tabindex="-1">Sync website</button>
 <button type="button" role="tab" id="tab-lights" aria-controls="tool-lights" aria-selected="false" tabindex="-1">Wake-up lights</button>
 </div>
+<div id="move-kinds" class="move-kinds" role="group" aria-label="What is moving"><button type="button" data-tab="move">One thing</button><button type="button" data-tab="shelf">A whole shelf</button><button type="button" data-tab="many">Several from one shelf</button></div>
 
 <p id="access-note" class="tool-note" hidden></p>
 <section class="home-status">
@@ -87,17 +90,10 @@
 
 
 
-<details id="room3d-card" class="room3d-card" hidden>
-<summary>Choose a shelf on the room map</summary>
-<p class="tool-note" id="room3d-help"></p>
-<div id="drag-chip" class="drag-chip" hidden></div>
-<div id="room3d" class="room3d"></div>
-<p class="room3d-key"><span class="key key-now"></span>where it is now<span class="key key-pick"></span>where it goes</p>
-<details class="empty-fold"><summary id="empty-sum">Empty shelves</summary><ul id="empty-shelves" class="empty-list"></ul></details>
-<div id="shelf-contents" class="shelf-contents" hidden></div>
-</details>
+
 
 <section id="tool-move" class="tool" role="tabpanel" aria-labelledby="tab-move">
+<div class="move-how" role="group" aria-label="How"><button type="button" data-how="scan" aria-pressed="true">Scan stickers</button><button type="button" data-how="name" aria-pressed="false">Type a name</button></div>
 <details id="scanmove" class="scanmove" open><summary>Scan to move</summary>
 <p class="tool-note">Scan a shelf label, then everything going on that shelf. Or scan a thing first, then its shelf. You can also click the shelf on the room map. Nothing is saved until you press Save.</p>
 <div class="scan-cam-wrap"><div id="sm-cam"></div><button type="button" id="sm-go">Start the camera</button></div>
@@ -107,7 +103,6 @@
 <ul id="sm-list" class="sm-list"></ul>
 <div class="sync-actions"><button type="button" id="sm-save" hidden>Save these moves</button><button type="button" id="sm-clear" class="button-secondary" hidden>Clear</button></div>
 </details>
-<h3 class="move-one-head">Or move one thing by name</h3>
 <form id="move-form" class="staff-form">
 <label class="wide">Find an item<input name="thing" type="search" required placeholder="Type part of the item name" autocomplete="off" aria-describedby="move-search-status"></label>
 <div class="wide" id="move-search-results" hidden>
@@ -238,6 +233,15 @@
 </form>
 </section>
 
+<details id="room3d-card" class="room3d-card" hidden>
+<summary>Choose a shelf on the room map</summary>
+<p class="tool-note" id="room3d-help"></p>
+<div id="drag-chip" class="drag-chip" hidden></div>
+<div id="room3d" class="room3d"></div>
+<p class="room3d-key"><span class="key key-now"></span>where it is now<span class="key key-pick"></span>where it goes</p>
+<details class="empty-fold"><summary id="empty-sum">Empty shelves</summary><ul id="empty-shelves" class="empty-list"></ul></details>
+<div id="shelf-contents" class="shelf-contents" hidden></div>
+</details>
 <section id="tool-sync" class="tool" role="tabpanel" aria-labelledby="tab-sync" hidden>
 <div class="sync-box">
 <p class="tool-note">On the console, open <strong>Send to website</strong>. Then scan its code here.</p>
@@ -517,4 +521,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=glow-1"></script>
-<script src="staff.js?v=scanmove-1" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
+<script src="staff.js?v=tasks-2" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
