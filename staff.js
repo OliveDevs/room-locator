@@ -1382,7 +1382,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       else { setPlace(yf.elements.toUnit, yf.elements.toShelf, u, n); shelfStep = 'from'; }
     }
     refresh3d(); showShelf(u, n);
-  }, { maxH: 340 });
+  }, { maxH: 420 });
   // drag the item's photo onto a shelf in the room (same as clicking the shelf)
   const chip = $('drag-chip');
   const photoOf = k => { try { if (k.p && k.p.none) return ''; if (k.p && k.p.url) return k.p.url; const own = photos && photos.lending && photos.lending[k.n]; if (own && own.url) return own.url; const im = photos && photos.images && photos.items && photos.images[photos.items[k.n]]; return im && im.url || ''; } catch (e) { return ''; } };
@@ -1456,7 +1456,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   }
   if (view3d) {
     card.hidden = false;
-    card.open = false;                                        // the map stays closed until someone wants it
+    const wide = window.matchMedia('(min-width: 841px)');
+    card.open = wide.matches;                                 // on a wide screen the map sits beside the tool, open; on a phone it waits until asked
     card.addEventListener('toggle', () => { if (card.open && !card.hidden) { view3d.resize(); refresh3d(); } });
     tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'add'].includes(t); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
     [mf, sf, yf, af].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });

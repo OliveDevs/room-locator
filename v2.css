@@ -922,3 +922,16 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .step-cam video { width: 100% !important; display: block; }
 .staff-banner #signed.signed-line { border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; display: block; }
 .staff-banner .name-ask div { max-width: 360px; }
+
+/* staff page: the tool and the room map side by side; manuals, records, settings and help along the bottom */
+body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr) minmax(340px, 460px); gap: 24px; }
+.staff-dashboard:has(.staff-mapside > #room3d-card[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.staff-mapside { position: sticky; top: 16px; align-self: start; min-width: 0; }
+.staff-mapside:has(> #room3d-card[hidden]) { display: none; }
+.staff-mapside .room3d-card { margin: 0; background: var(--white, #fff); border-radius: 14px; padding: 12px 14px; box-shadow: 0 0 0 1px var(--line); }
+.staff-mapside .room3d-card > summary { font-size: 17px; }
+@media (max-width: 840px) {
+  body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr); }
+  .staff-mapside { position: static; }
+}
+.staff-bottom { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
