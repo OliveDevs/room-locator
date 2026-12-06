@@ -1279,6 +1279,32 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     }
     refresh3d(); showShelf(u, n);
   }, {});
+  // drag the item's photo onto a shelf in the room (same as clicking the shelf)
+  const chip = $('drag-chip');
+  const photoOf = k => { try { if (k.p && k.p.none) return ''; if (k.p && k.p.url) return k.p.url; const own = photos && photos.lending && photos.lending[k.n]; if (own && own.url) return own.url; const im = photos && photos.images && photos.items && photos.images[photos.items[k.n]]; return im && im.url || ''; } catch (e) { return ''; } };
+  function drawChip() {
+    const k = activeTab === 'move' && view3d ? pickedItem() : null;
+    chip.hidden = !k; if (!k) { chip.innerHTML = ''; return; }
+    const url = photoOf(k);
+    chip.innerHTML = (url ? '<img src="' + esc(url) + '" alt="" referrerpolicy="no-referrer" draggable="false">' : '') + '<span><strong>' + esc(k.n) + '</strong>Drag onto a shelf</span>';
+  }
+  let ghost = null;
+  chip.addEventListener('pointerdown', e => {
+    if (chip.hidden || !view3d) return; e.preventDefault();
+    chip.setPointerCapture(e.pointerId);
+    ghost = chip.cloneNode(true); ghost.removeAttribute('id'); ghost.className = 'drag-chip drag-ghost'; document.body.appendChild(ghost);
+    const at = ev => { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
+    at(e); chip.classList.add('dragging');
+    const move = ev => { at(ev); view3d.hoverAt(ev.clientX, ev.clientY, true); };
+    const end = ev => {
+      chip.removeEventListener('pointermove', move); chip.removeEventListener('pointerup', end); chip.removeEventListener('pointercancel', end);
+      if (ghost) ghost.remove(); ghost = null; chip.classList.remove('dragging');
+      const s = ev.type === 'pointerup' ? view3d.shelfAt(ev.clientX, ev.clientY) : null;
+      view3d.hoverAt(null);
+      if (s) { setPlace(mf.elements.unit, mf.elements.shelf, s.unit, s.shelf); refresh3d(); showShelf(s.unit, s.shelf); }
+    };
+    chip.addEventListener('pointermove', move); chip.addEventListener('pointerup', end); chip.addEventListener('pointercancel', end);
+  });
   // what is on the shelf that was clicked, with a button to start moving any of it
   const contents = $('shelf-contents');
   function showShelf(u, n) {
@@ -1322,7 +1348,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       marks.push({ unit: af.elements.unit.value, shelf: Number(af.elements.shelf.value), kind: 'pick' });
       help.textContent = 'Click the shelf the new item will live on.';
     }
-    view3d.mark(marks);
+    view3d.mark(marks); drawChip();
   }
   if (view3d) {
     card.hidden = false;
