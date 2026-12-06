@@ -11,12 +11,17 @@ function applyTerm(){
   if(!Array.isArray(POLICY.terms)||!POLICY.terms.length)return;
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=iso(new Date());
   const t=POLICY.terms.find(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
-  if(!t){POLICY={...POLICY,semesterEnd:'',semesterName:'semester',cutoffWhy:'',cutoffs:[]};return}
+  const nice=s=>new Date(s+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),after=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+1);return iso(d)};
+  if(!t){const next=POLICY.terms.filter(x=>x.start>today).sort((a,b)=>a.start<b.start?-1:1)[0];
+    const now=POLICY.between==='loans'?null:{kind:'closed',text:'Nothing goes out between semesters'+(next?'. Borrowing starts again '+nice(next.start)+'.':'.')};
+    POLICY={...POLICY,semesterEnd:'',semesterName:'semester',cutoffWhy:'',cutoffs:[],now};return}
+  const brk=(t.breaks||[]).find(b=>b.start&&b.start<=today&&today<=(b.end||b.start));
+  const now=brk?{kind:'break',text:'It\u2019s '+brk.name+': nothing goes out until '+nice(after(brk.end||brk.start))+'.'}:t.mode==='request'?{kind:'request',text:'Over the summer, borrowing is by request only, for classes and departments. Email help@ideate.cmu.edu two business days before you need it.'}:null;
   // every return-by day left this semester: the day before each break, and the semester's last return day
   const dayBefore=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-1);return iso(d)};
   const cutoffs=(t.breaks||[]).filter(b=>b.start&&b.name).map(b=>({date:dayBefore(b.start),why:'the day before '+b.name})).concat([{date:t.end,why:'the end of the '+(t.name||'semester')}])
     .filter(c=>c.date>=today).sort((a,b)=>a.date<b.date?-1:1);
-  POLICY={...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:cutoffs[0].date,semesterName:t.name||'semester',cutoffWhy:cutoffs[0].why,cutoffs};
+  POLICY={...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:cutoffs[0].date,semesterName:t.name||'semester',cutoffWhy:cutoffs[0].why,cutoffs,now,hours:t.hours||''};
 }
 // how many loan days are really left: the usual loan, or fewer when the semester ends first
 function loanDaysLeft(){const end=semesterEndDate(),days=Number(POLICY.loanDays)||3;if(!end||end<new Date())return days;const a=new Date();a.setHours(0,0,0,0);const b=new Date(end);b.setHours(0,0,0,0);return Math.min(days,Math.max(0,Math.round((b-a)/864e5)))}
@@ -631,21 +636,22 @@ function termsHtml(){
   const day=s=>new Date(s+'T12:00'),short=s=>day(s).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
   const away=s=>{const n=Math.round((day(s)-day(today))/864e5);return n<0?'passed':n===0?'today':n===1?'tomorrow':'in '+n+' days'};
   const before=s=>{const d=day(s);d.setDate(d.getDate()-1);return iso(d)};
-  const title=t=>{const n=String(t.name||'Semester').replace(/ semester$/i,'');return n.charAt(0).toUpperCase()+n.slice(1)+' '+(t.start||t.end||'').slice(0,4)};
+  const title=t=>{const n=String(t.season||t.name||'Semester').replace(/ semester$/i,'');return n.charAt(0).toUpperCase()+n.slice(1)+' '+(t.year||(t.start||t.end||'').slice(0,4))};
   const terms=POLICY.terms.filter(t=>t.start&&t.end&&t.end>=today).sort((a,b)=>a.start<b.start?-1:1);if(!terms.length)return '';
   return '<section class="rules-terms"><h2>Dates</h2>'+terms.map(t=>{
     const now=t.start<=today;
     const rows=[[t.start,'Semester starts',now?'':away(t.start)]]
-      .concat((t.breaks||[]).filter(b=>b.start&&b.name).map(b=>[before(b.start),'Everything back before '+b.name,away(before(b.start))]))
+      .concat((t.breaks||[]).filter(b=>b.start&&b.name).map(b=>[before(b.start),'Everything back before '+b.name+(b.end&&b.end!==b.start?' ('+short(b.start).replace(/^\w+, /,'')+' to '+short(b.end).replace(/^\w+, /,'')+')':''),away(before(b.start))]))
       .concat([[t.end,'Everything back, end of the semester',away(t.end)]]).sort((a,b)=>a[0]<b[0]?-1:1);
     return '<h3>'+esc(title(t))+(now?' <span>now</span>':'')+'</h3><table class="rules-dates"><tbody>'+rows.map(r=>'<tr class="'+(r[2]==='passed'?'past':'')+'"><td>'+esc(short(r[0]))+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</tbody></table>'+
-      '<p class="rules-loan">Loans are '+(Number(t.loanDays||POLICY.loanDays)||3)+' days, due at '+timeWords(t.dueTime||POLICY.dueTime).replace(/\.$/,'')+'.</p>'}).join('')+'</section>'}
+      '<p class="rules-loan">'+(t.mode==='request'?'By request only, for classes and departments.':'Loans are '+(Number(t.loanDays||POLICY.loanDays)||3)+' days, due at '+timeWords(t.dueTime||POLICY.dueTime).replace(/\.$/,'')+'.')+(t.hours?' Hours: '+esc(t.hours)+'.':'')+'</p>'}).join('')
+    +(POLICY.between==='loans'?'':'<p class="rules-loan">Nothing goes out between semesters or over winter break.</p>')+'</section>'}
 function rulesView(){
   document.title='Borrowing rules · IDeATe Lending';
   app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
     '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the current hours before you go.</p></section>'+
-    '<section><h2>How long you can keep it</h2><p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, '+esc(POLICY.cutoffWhy||'the end of the '+(POLICY.semesterName||'semester'))+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+((POLICY.cutoffs||[]).length>1?'<p>Later return-by days this '+esc(POLICY.semesterName||'semester')+': '+POLICY.cutoffs.slice(1).map(c=>dayWords(new Date(c.date+'T12:00')).replace(/,? at .*$/,'')+' ('+esc(c.why)+')').join('; ')+'.</p>':'')+'<p>Nothing goes out over winter break. Borrowing over a mid-semester break needs Lending\u2019s OK: email help@ideate.cmu.edu at least two weeks before.</p>'+'</section>'+
+    '<section><h2>How long you can keep it</h2>'+(POLICY.now?'<p class="rules-now"><strong>'+esc(POLICY.now.text)+'</strong></p>':'')+'<p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, '+esc(POLICY.cutoffWhy||'the end of the '+(POLICY.semesterName||'semester'))+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+((POLICY.cutoffs||[]).length>1?'<p>Later return-by days this '+esc(POLICY.semesterName||'semester')+': '+POLICY.cutoffs.slice(1).map(c=>dayWords(new Date(c.date+'T12:00')).replace(/,? at .*$/,'')+' ('+esc(c.why)+')').join('; ')+'.</p>':'')+'<p>Borrowing over a mid-semester break needs Lending\u2019s OK: email help@ideate.cmu.edu at least two weeks before.</p>'+'</section>'+
     termsHtml()+'<section><h2>Returns and late fees</h2><p>Loans cannot be renewed. Hand the item to staff in A29: drop boxes and other libraries do not count. Late fees run from $1 to $25 a day depending on what the item costs, and borrowing is blocked once fines reach $25. For illness or an emergency, email help@ideate.cmu.edu before it is due.</p></section>'+
     '<section><h2>Official pages</h2>'+external('IDeATe Lending rules','https://ideate.cmu.edu/resources/lending/index.html')+external('Full circulation policy','https://ideate.cmu.edu/resources/lending/ideate-circulation-policy.html')+'</section></div>';
 }
@@ -708,9 +714,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(
 function emptyHtml(){const q=(document.getElementById('query')||{}).value||'';const c=(document.getElementById('category')||{}).value||'';
   const fix=q.trim()?didYouMean(q.trim()):'';
   return '<div class="empty-state">'+pup('tilt')+(fix?'<p class="did-you-mean">Did you mean <button type="button" class="link-button" data-fix="'+esc(fix)+'">'+esc(fix)+'</button>?</p>':'')+(q.trim()?'<p><strong>Lending does not list anything called “'+esc(q.trim())+'”'+(c?' in '+esc(categoryName(c)):'')+'.</strong></p><p>'+(c?'Tap the colour tile again to search every category. ':'')+'Try a shorter or more general word (tripod, mic, cable), or switch to <em>What it is good for</em> and say what you want to do. Staff at the desk in Hunt A29 can also tell you if something similar is kept under another name.</p><p><a class="source-link" href="https://cmu.primo.exlibrisgroup.com/discovery/search?query=any,contains,'+encodeURIComponent(q.trim())+'&vid=01CMU_INST:01CMU" target="_blank" rel="noopener">Search the whole CMU library catalog for it</a></p>'+wishForm(q.trim(),c):'<p>Nothing here, even after a good look around. Try a shorter name or another category.</p>')+'</div>'}
+// a heart in the corner of every item card: tap to save without opening the item, then pick a folder if you like
+function cardHeartHtml(h,name,kind){const on=kind==='kit'?savedGet().kits.includes(h):savedIn(h).length>0;
+  return '<button type="button" class="card-heart" data-h="'+esc(h)+'"'+(kind?' data-kind="'+kind+'"':'')+' aria-pressed="'+on+'" aria-label="'+(on?'Saved: ':'Save ')+esc(name)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>'}
 function itemCardHtml(k){
   const shelf=k.in?'<span class="card-where">Shelf: '+esc(k.w)+'</span>':'';
-  return '<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+shelf+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>';
+  return '<a class="item-card" style="'+catStyle(k.c)+'" href="#i'+k.h+'"><span class="card-photo">'+(k.h==='61bb28'?'<img class="card-thumb" src="quarter-inch-audio-cable-cutout.png" alt="" loading="lazy" decoding="async">':thumbHtml(k))+cardHeartHtml(k.h,k.n)+'</span><div><strong>'+esc(k.n)+'</strong><small>'+esc(k.t)+'</small>'+shelf+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</div></a>';
 }
 function renderCards(rows, offset = 0){const target=document.getElementById('results');if(!target)return;const cards=rows.length?rows.map(itemCardHtml).join(''):emptyHtml(); if(offset)target.insertAdjacentHTML('beforeend',cards);else target.innerHTML=cards;if(liveAvail())RLAvail.watch(target);}
 const homeSearch = { query: '', category: '', mode: 'name', all: false };
@@ -1110,9 +1119,9 @@ function kitsView(id){
   const MERGED={stream:'interview',band:'music',press:'sew',projection:'present'};   // kits folded into another one
   const kit=KITS.find(x=>x.id===(MERGED[id]||id)), find=n=>K.find(k=>k.n===n);
   if(!kit){document.title='Project bundles \u00b7 IDeATe Lending';
-    app.innerHTML='<div class="hero-row"><div><h1>Project bundles</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
+    app.innerHTML='<div class="hero-row"><div><h1>Project bundles</h1><p class="intro">Pick what you are trying to do and get the full list to ask for, with the shelf for each piece.</p></div>'+pup('wave','pup-wave')+'</div><div class="item-grid kit-directory">'+KITS.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'">'+cardHeartHtml(x.id,x.name,'kit')+'<div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>';return}
   document.title=kit.name+' \u00b7 IDeATe Lending';
-  app.innerHTML='<a class="back" href="#kits">\u2190 All project bundles</a><div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+
+  app.innerHTML='<a class="back" href="#kits">\u2190 All project bundles</a><div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><div class="kit-save">'+cardHeartHtml(kit.id,kit.name,'kit')+'<span>Save this bundle</span></div><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+
     '<div class="kit-light"><h2>Light the shelves in Lending</h2><p><button type="button" id="kit-code-go" class="kit-code-go">Show the code for the console</button></p><div id="kit-code" aria-live="polite"></div></div>'+reminderHtml(true,kit.name+' project bundle')+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
     const pu=first.in&&placeOf(first),pc=KIT_RGB[kc[pi]!==undefined?kc[pi]:0];
     return '<div class="kit-row"><p class="kit-role">'+(pu?'<span class="kit-num" style="--kc:'+pc+(pc==='#1f5bff'?';color:#fff':'')+'">'+(pi+1)+'</span>':'')+esc(p.role)+'</p><div class="kit-piece"><a class="item-card" href="#i'+first.h+'">'+thumbHtml(first)+'<div><strong>'+esc(first.n)+'</strong><span class="card-where">'+esc(first.in?first.w:'Ask at the desk')+'</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>'+(pu?shelfStackHtml(pu,boardFor(pu,first.s),pc):'')+'</div>'+(items.length>1?'<p class="kit-or">or '+items.slice(1).map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a> ('+esc(k.in?k.w:'ask at the desk')+')').join(', or ')+'</p>':'')+'</div>'}).join('')+'</div><div class="guide-section kit-tip"><h2>Before you go</h2><p>'+esc(kit.tip)+'</p><p class="note">Each piece is checked out separately and may already be on loan. The desk has what is in today.</p></div></div></div>';
@@ -1206,7 +1215,7 @@ addEventListener('hashchange',()=>{if(!location.hash.startsWith('#scan'))stopSca
 // ---- saved things: a heart on each item, kept in folders (a project, a class) in this browser. No account: a folder's
 // share link carries its items, so it opens on another phone or for a teammate.
 const SAVE_KEY='rl-saved';
-function savedGet(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&Array.isArray(v.lists)&&v.lists.length)return v}catch(e){}return {lists:[{id:'s',name:'Saved',items:[]}]}}
+function savedGet(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&Array.isArray(v.lists)&&v.lists.length){if(!Array.isArray(v.kits))v.kits=[];return v}}catch(e){}return {lists:[{id:'s',name:'Saved',items:[]}],kits:[]}}
 function savedPut(v){try{localStorage.setItem(SAVE_KEY,JSON.stringify(v))}catch(e){}}
 const savedIn=h=>savedGet().lists.filter(l=>l.items.includes(h));
 function heartHtml(k){const on=savedIn(k.h).length>0,folders=savedIn(k.h).filter(l=>l.id!=='s');
@@ -1216,6 +1225,27 @@ function heartHtml(k){const on=savedIn(k.h).length>0,folders=savedIn(k.h).filter
 function folderMenu(h){const v=savedGet();
   return v.lists.filter(l=>l.id!=='s').map(l=>'<button type="button" class="folder-pick" data-list="'+l.id+'" aria-pressed="'+l.items.includes(h)+'">'+esc(l.name)+'</button>').join('')
     +'<form class="new-folder"><input name="name" maxlength="40" placeholder="New folder name" aria-label="New folder name"><button type="submit">Add</button></form>'}
+function cardPopHtml(h){const v=savedGet(),folders=v.lists.filter(l=>l.id!=='s');
+  return '<span class="card-pop" role="group" aria-label="Add to a folder"><b>Saved</b>'+folders.map(l=>'<button type="button" class="card-pick" data-list="'+l.id+'" aria-pressed="'+l.items.includes(h)+'">'+esc(l.name)+'</button>').join('')+'<button type="button" class="card-newfolder">New folder</button></span>'}
+const closePops=except=>document.querySelectorAll('.card-pop').forEach(p=>{if(p!==except)p.remove()});
+document.addEventListener('click',e=>{
+  const hb=e.target.closest('.card-heart'),pop=e.target.closest('.card-pop');
+  if(!hb&&!pop){closePops();return}
+  e.preventDefault();e.stopPropagation();
+  if(hb){const h=hb.dataset.h,v=savedGet();
+    if(hb.dataset.kind==='kit'){const on=v.kits.includes(h);v.kits=on?v.kits.filter(x=>x!==h):[h,...v.kits];savedPut(v);hb.outerHTML=cardHeartHtml(h,hb.getAttribute('aria-label').replace(/^(Saved: |Save )/,''),'kit');savedCount();return}
+    const on=v.lists.some(l=>l.items.includes(h));
+    if(on)v.lists.forEach(l=>{l.items=l.items.filter(x=>x!==h)});else v.lists[0].items.unshift(h);savedPut(v);savedCount();
+    const photo=hb.parentElement,name=hb.getAttribute('aria-label').replace(/^(Saved: |Save )/,'');hb.outerHTML=cardHeartHtml(h,name);closePops();
+    if(!on){photo.insertAdjacentHTML('beforeend',cardPopHtml(h));}
+    return}
+  const h=pop.parentElement.querySelector('.card-heart').dataset.h,pick=e.target.closest('.card-pick');
+  if(pick){const v=savedGet(),l=v.lists.find(x=>x.id===pick.dataset.list);if(l){l.items=l.items.includes(h)?l.items.filter(x=>x!==h):[h,...l.items];savedPut(v);pick.setAttribute('aria-pressed',String(l.items.includes(h)))}return}
+  if(e.target.closest('.card-newfolder')){e.target.closest('.card-newfolder').outerHTML='<span class="card-new"><input maxlength="40" placeholder="Folder name" aria-label="New folder name"><button type="button" class="card-new-go">Add</button></span>';pop.querySelector('.card-new input').focus();return}
+  if(e.target.closest('.card-new-go'))cardNewFolder(pop,h);
+},true);
+function cardNewFolder(pop,h){const name=pop.querySelector('.card-new input').value.trim();if(!name)return;const v=savedGet();v.lists.push({id:Date.now().toString(36),name,items:[h]});savedPut(v);pop.outerHTML=cardPopHtml(h)}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('.card-new'))return;e.preventDefault();const pop=e.target.closest('.card-pop');cardNewFolder(pop,pop.parentElement.querySelector('.card-heart').dataset.h)},true);
 const redrawHeart=(row,h)=>{row.outerHTML=heartHtml(ALL.find(k=>k.h===h));savedCount()};
 document.addEventListener('click',e=>{
   const b=e.target.closest('.heart');
@@ -1231,21 +1261,23 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('.folder-menu:not([hidden])').forEach(m=>{m.hidden=true;const o=m.closest('.heart-row').querySelector('.folder-open');if(o){o.setAttribute('aria-expanded','false');o.focus()}})});
 document.addEventListener('submit',e=>{const f=e.target.closest('.new-folder');if(!f)return;e.preventDefault();const name=f.elements.name.value.trim();if(!name)return;const v=savedGet(),row=f.closest('.heart-row'),h=row&&row.querySelector('.heart').dataset.h;
   v.lists.push({id:Date.now().toString(36),name,items:h?[h]:[]});savedPut(v);if(row)redrawHeart(row,h);else{savedCount();route()}});
-function savedCount(){const n=new Set(savedGet().lists.flatMap(l=>l.items)).size;document.querySelectorAll('a.nav-extra[href="#saved"]').forEach(a=>{a.textContent='Your saved things'+(n?' ('+n+')':'')})}
+function savedCount(){const v=savedGet(),n=new Set(v.lists.flatMap(l=>l.items)).size+v.kits.length;document.querySelectorAll('a.nav-extra[href="#saved"]').forEach(a=>{a.textContent='Your saved things'+(n?' ('+n+')':'')})}
 function savedView(arg){
   document.title='Saved things · IDeATe Lending';
   let shared=null;if(arg.startsWith('share=')){const [name,list]=decodeURIComponent(arg.slice(6)).split('|');shared={name:name||'Shared folder',items:(list||'').split(',').filter(h=>ALL.some(k=>k.h===h))}}
-  const v=savedGet(),lists=shared?[{id:'shared',name:shared.name,items:shared.items}]:v.lists;
+  const v=savedGet(),folderId=arg.startsWith('f=')?decodeURIComponent(arg.slice(2)):'';
+  if(!shared&&!(folderId&&v.lists.some(l=>l.id===folderId))){savedHomeView(v);return}
+  const lists=shared?[{id:'shared',name:shared.name,items:shared.items}]:v.lists.filter(l=>l.id===folderId);
   const total=new Set(lists.flatMap(l=>l.items)).size;
   const whereOf=k=>{const u=ROOM.units.find(x=>x.code===k.u);return u?(u.code==='UND'?'Under the Desk':u.name)+', shelf '+boardFor(u,k.s):k.w||'Ask at the desk'};
-  app.innerHTML='<div class="saved-page"><a class="back" href="./">← Browse items</a><h1>'+(shared?esc(shared.name):'Saved things')+'</h1>'
-    +'<p class="intro">'+(shared?'Someone shared this folder with you. Save it to keep it on this device.':total?'Kept in this browser. Share a folder to open it on another phone or send it to a teammate.':'Tap Save on any item to keep it here. Make folders for a project or a class.')+'</p>'
+  app.innerHTML='<div class="saved-page saved-one"><a class="back" href="'+(shared?'./':'#saved')+'">← '+(shared?'Browse items':'Saved things')+'</a>'
+    +(shared?'<h1>'+esc(shared.name)+'</h1><p class="intro">Someone shared this folder with you. Save it to keep it on this device.</p>':'')
     +(shared?'<button type="button" class="saved-keep">Save this folder</button>':'')
     +lists.map(l=>{const items=l.items.map(h=>ALL.find(k=>k.h===h)).filter(Boolean);
       return '<section class="saved-folder" data-list="'+l.id+'"><div class="saved-head"><h2>'+esc(l.name)+'</h2><span>'+items.length+(items.length===1?' thing':' things')+'</span></div>'
         +(items.length?'<ul class="saved-items">'+items.map(k=>'<li><a href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong><small>'+(k.x===0?'No longer in Lending':esc(whereOf(k)))+'</small>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</span></a>'+(shared?'':'<button type="button" class="saved-drop" data-h="'+k.h+'" aria-label="Remove '+esc(k.n)+'">Remove</button>')+'</li>').join('')+'</ul>':'<p class="saved-empty">Nothing in this folder yet.</p>')
         +(items.length?'<div class="saved-tools">'+(shared?'':'<button type="button" class="saved-share">Copy share link</button>')+'<button type="button" class="saved-light">Light their shelves at the console</button>'+(shared||l.id==='s'?'':'<button type="button" class="saved-rename">Rename</button><button type="button" class="saved-delete">Delete folder</button>')+'</div><div class="saved-code" hidden></div>':(shared||l.id==='s'?'':'<div class="saved-tools"><button type="button" class="saved-delete">Delete folder</button></div>'))+'</section>'}).join('')
-    +(shared?'':'<form class="new-folder saved-new"><input name="name" maxlength="40" placeholder="New folder, like Thesis film" aria-label="New folder name"><button type="submit">Add folder</button></form>')+'</div>';
+    +'</div>';
   const listOf=el=>lists.find(l=>l.id===el.closest('.saved-folder').dataset.list);
   app.querySelectorAll('.saved-drop').forEach(b=>b.onclick=()=>{const v=savedGet(),l=v.lists.find(x=>x.id===b.closest('.saved-folder').dataset.list);l.items=l.items.filter(h=>h!==b.dataset.h);savedPut(v);savedCount();route()});
   app.querySelectorAll('.saved-share').forEach(b=>b.onclick=()=>{const l=listOf(b),url=location.href.split('#')[0]+'#saved-share='+encodeURIComponent(l.name+'|'+l.items.join(','));(navigator.share?navigator.share({title:l.name,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied'}))});
@@ -1253,9 +1285,21 @@ function savedView(arg){
     const hs=l.items.filter(h=>{const k=ALL.find(x=>x.h===h);return k&&k.in}).slice(0,8);loadQR().then(()=>{const q=qrcode(0,'M');q.addData('RL:KIT:'+hs.join(','));q.make();box.innerHTML='<div class="kit-qr">'+q.createSvgTag({cellSize:5,margin:4,scalable:true})+'</div><p>Hold this up to the scanner on the console in Lending and the shelf of each thing lights up'+(l.items.length>8?' (the first 8)':'')+'.</p>'})});
   app.querySelectorAll('.saved-rename').forEach(b=>b.onclick=()=>{const sec=b.closest('.saved-folder'),h2=sec.querySelector('h2');h2.innerHTML='<form class="saved-rename-form"><input name="name" maxlength="40" value="'+esc(listOf(b).name)+'" aria-label="Folder name"><button type="submit">Save</button></form>';const f=h2.querySelector('form');f.elements.name.focus();
     f.onsubmit=e=>{e.preventDefault();const v=savedGet(),l=v.lists.find(x=>x.id===sec.dataset.list);if(f.elements.name.value.trim())l.name=f.elements.name.value.trim();savedPut(v);route()}});
-  app.querySelectorAll('.saved-delete').forEach(b=>b.onclick=()=>{if(b.dataset.sure){const v=savedGet();v.lists=v.lists.filter(x=>x.id!==b.closest('.saved-folder').dataset.list);savedPut(v);savedCount();route()}else{b.dataset.sure='1';b.textContent='Tap again to delete'}});
+  app.querySelectorAll('.saved-delete').forEach(b=>b.onclick=()=>{if(b.dataset.sure){const v=savedGet();v.lists=v.lists.filter(x=>x.id!==b.closest('.saved-folder').dataset.list);savedPut(v);savedCount();location.hash='saved'}else{b.dataset.sure='1';b.textContent='Tap again to delete'}});
   const keepBtn=app.querySelector('.saved-keep');if(keepBtn)keepBtn.onclick=()=>{const v=savedGet();v.lists.push({id:Date.now().toString(36),name:shared.name,items:shared.items});savedPut(v);savedCount();location.hash='saved'};
   if(liveAvail()&&window.RLAvail&&RLAvail.watch)RLAvail.watch(app);
+}
+// the saved page: each folder as a tile with a peek at what's in it (tap to open it), then saved bundles, then a new folder
+function savedHomeView(v){
+  const tile=l=>{const items=l.items.map(h=>ALL.find(k=>k.h===h)).filter(Boolean);
+    return '<a class="folder-tile" href="#saved-f='+encodeURIComponent(l.id)+'"><span class="folder-peek">'+(items.length?items.slice(0,3).map(k=>'<span class="peek">'+thumbHtml(k)+'</span>').join(''):'<span class="folder-empty">Empty</span>')+'</span><strong>'+esc(l.name)+'</strong><small>'+items.length+(items.length===1?' thing':' things')+'</small></a>'};
+  const kits=v.kits.map(id=>KITS.find(x=>x.id===id)).filter(Boolean);
+  app.innerHTML='<div class="saved-page"><a class="back" href="./">← Browse items</a><h1>Saved things</h1>'
+    +'<p class="intro">Kept in this browser. Tap the heart on any item or bundle to save it, and open a folder to see what\u2019s inside.</p>'
+    +'<div class="folder-tiles">'+v.lists.map(tile).join('')+'</div>'
+    +'<form class="new-folder saved-new"><input name="name" maxlength="40" placeholder="New folder, like Thesis film" aria-label="New folder name"><button type="submit">Add folder</button></form>'
+    +(kits.length?'<h2 class="saved-kits-head">Bundles</h2><div class="item-grid kit-directory">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'">'+cardHeartHtml(x.id,x.name,'kit')+'<div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'')
+    +'</div>';
 }
 // ---- the site as an app on a phone's home screen (manifest.webmanifest + sw.js)
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

@@ -1,39 +1,61 @@
 {
   "note": "Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.",
+  "between": "closed",
   "loanDays": 3,
   "dueTime": "18:00",
-  "semesterEnd": "2026-12-15",
-  "semesterName": "fall semester",
   "terms": [
     {
+      "season": "fall",
+      "year": 2026,
       "name": "fall semester",
       "start": "2026-08-24",
       "end": "2026-12-15",
+      "mode": "loans",
       "loanDays": 3,
       "dueTime": "18:00",
+      "hours": "",
       "breaks": [
         {
           "name": "fall break",
-          "start": "2026-10-12"
+          "start": "2026-10-12",
+          "end": "2026-10-16"
         },
         {
           "name": "Thanksgiving break",
-          "start": "2026-11-23"
+          "start": "2026-11-25",
+          "end": "2026-11-27"
         }
       ]
     },
     {
+      "season": "spring",
+      "year": 2027,
       "name": "spring semester",
       "start": "2027-01-19",
-      "end": "2027-05-10",
+      "end": "2027-05-11",
+      "mode": "loans",
       "loanDays": 3,
       "dueTime": "18:00",
+      "hours": "",
       "breaks": [
         {
           "name": "spring break",
-          "start": "2027-03-08"
+          "start": "2027-03-08",
+          "end": "2027-03-12"
         }
       ]
+    },
+    {
+      "season": "summer",
+      "year": 2027,
+      "name": "summer semester",
+      "start": "2027-05-17",
+      "end": "2027-08-06",
+      "mode": "request",
+      "loanDays": 3,
+      "dueTime": "18:00",
+      "hours": "",
+      "breaks": []
     }
   ]
 }

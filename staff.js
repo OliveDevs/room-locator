@@ -1821,81 +1821,176 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       for (const g of gs) { const ns = Object.entries(g.names).sort((a, b) => b[1] - a[1]).map(x => x[0]); g.name = ns[0]; g.also = ns.slice(1); }
       const top = gs.sort((a, b) => b.n - a.n || (b.last > a.last ? 1 : -1));
       note.innerHTML = esc(rows.length + (rows.length === 1 ? ' request' : ' requests') + (top.length > 1 ? ', ' + top.length + ' different things. Most asked first.' : '.')) + (cfg.sheetUrl ? ' <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> for emails to reply to.' : '');
-      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong> ' + g.n + (g.n === 1 ? ' request' : ' requests') + (g.also.length ? '<br><span>Also written as: ' + g.also.slice(0, 4).map(esc).join(', ') + '</span>' : '') + (g.why.length ? '<br><span>For: ' + g.why.slice(-3).map(esc).join('; ') + '</span>' : '') + '</li>').join('');
+      list.innerHTML = top.slice(0, 50).map(g => '<li><strong>' + esc(g.name) + '</strong><b class="req-n">' + g.n + (g.n === 1 ? ' request' : ' requests') + '</b>' + (g.why.length ? '<span>For ' + g.why.slice(-3).map(w => esc(w.replace(/^for\s+/i, ''))).join('; ') + '</span>' : '') + (g.also.length ? '<span>Also written as ' + g.also.slice(0, 4).map(esc).join(', ') + '</span>' : '') + '</li>').join('');
     });
   }).catch(() => { note.textContent = 'Couldn’t read the requests sheet. Check it is still published to the web.'; });
 })();
 
 // ---- stand-ins: groups of things that can take each other's place (substitutes.json). An out-of-stock item suggests the rest of its group.
+// Staff look an item up and see just its group: remove a name, add one, or start a group. Every group is folded away below.
 (() => {
-  const box = $('subs-text'), why = $('subs-why');
-  let names = new Set(), cur = { groups: [] };
+  const why = $('subs-why'), q = $('subs-q'), one = $('subs-one');
+  let names = [], cur = { groups: [] }, groups = [], shown = null, changed = false;
+  const short = n => n.length > 42 ? n.slice(0, 40) + '…' : n;
+  function drawList() {
+    $('subs-count').textContent = 'All groups (' + groups.length + ')';
+    $('subs-list').innerHTML = groups.map((g, i) => '<li><button type="button" class="link-button" data-g="' + i + '">' + esc(short(g[0])) + '</button> <span>and ' + (g.length - 1) + ' more</span></li>').join('');
+  }
+  function drawOne() {
+    if (shown == null) { one.hidden = true; return; }
+    const { name, i } = shown, g = i >= 0 ? groups[i] : null;
+    one.hidden = false;
+    one.innerHTML = '<h3>' + esc(name) + '</h3>' + (g
+      ? '<p class="tool-note">Can stand in for each other:</p><ul class="subs-members">' + g.map(n => '<li><span>' + esc(n) + '</span>' + (n === name ? '' : '<button type="button" class="link-button" data-drop="' + esc(n) + '">Remove</button>') + '</li>').join('') + '</ul>'
+        + '<div class="subs-add"><input id="subs-add" list="subs-names" autocomplete="off" placeholder="Add an item"><button type="button" id="subs-add-go" class="button-secondary">Add</button></div>'
+        + '<p><button type="button" class="link-button" id="subs-leave">Take ' + esc(short(name)) + ' out of this group</button></p>'
+      : '<p class="tool-note">No group yet, so it gets automatic suggestions.</p><div class="subs-add"><input id="subs-add" list="subs-names" autocomplete="off" placeholder="Something like it"><button type="button" id="subs-add-go" class="button-secondary">Start a group</button></div>');
+    $('subs-add-go').onclick = () => {
+      const n = $('subs-add').value.trim(); if (!n) return;
+      if (!names.includes(n)) { why.textContent = 'Pick a name from the list, exactly as it is in the inventory.'; return; }
+      const other = groups.findIndex(x => x.includes(n));
+      if (g) { if (g.includes(n)) return; if (other >= 0 && other !== i) { groups[i] = [...new Set([...g, ...groups[other]])]; groups.splice(other, 1); shown.i = groups.findIndex(x => x.includes(name)); } else g.push(n); }
+      else if (other >= 0) { groups[other].push(name); shown.i = other; }
+      else { groups.push([name, n]); shown.i = groups.length - 1; }
+      why.textContent = ''; mark(); drawOne(); drawList();
+    };
+    one.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { g.splice(g.indexOf(b.dataset.drop), 1); if (g.length < 2) { groups.splice(i, 1); shown.i = -1; } mark(); drawOne(); drawList(); });
+    const leave = $('subs-leave'); if (leave) leave.onclick = () => { g.splice(g.indexOf(name), 1); if (g.length < 2) groups.splice(i, 1); shown.i = -1; mark(); drawOne(); drawList(); };
+  }
+  const mark = () => { changed = true; why.textContent = 'Not saved yet.'; };
+  const open = name => { shown = { name, i: groups.findIndex(g => g.includes(name)) }; q.value = name; drawOne(); };
+  q.addEventListener('change', () => { const n = q.value.trim(); if (names.includes(n)) open(n); });
+  q.addEventListener('input', () => { const n = q.value.trim(); if (names.includes(n)) open(n); });
+  $('subs-list').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; open(groups[Number(b.dataset.g)][0]); one.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
   Promise.all([fetch('substitutes.json?v=' + Date.now()).then(r => r.ok ? r.json() : { groups: [] }).catch(() => ({ groups: [] })), fetch('data.json?v=' + Date.now()).then(r => r.json()).catch(() => ({ kinds: [] }))])
-    .then(([s, d]) => { cur = demo.get('substitutes.json') || s; names = new Set((d.kinds || []).map(k => k.n)); box.value = (cur.groups || []).map(g => g.join(' | ')).join('\n'); });
-  const gate = () => { const may = typeof allowed !== 'function' || allowed('subs'), signed = !!keep.get('rl-key'); $('subs-save').disabled = !(signed && may); why.textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Stand-ins off for student staff.'; };
+    .then(([s, d]) => { cur = demo.get('substitutes.json') || s; names = (d.kinds || []).filter(k => k.x !== 0).map(k => k.n).sort((a, b) => a.localeCompare(b));
+      $('subs-names').innerHTML = names.map(n => '<option value="' + esc(n) + '">').join('');
+      groups = (cur.groups || []).map(g => [...g]); drawList(); });
+  const gate = () => { const may = typeof allowed !== 'function' || allowed('subs'), signed = !!keep.get('rl-key'); $('subs-save').disabled = !(signed && may); if (!changed) why.textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Stand-ins off for student staff.'; };
   setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
   $('subs-save').addEventListener('click', async e => {
-    const groups = lines(box.value).map(l => [...new Set(l.split('|').map(x => x.trim()).filter(Boolean))]);
-    const short = groups.findIndex(g => g.length < 2);
-    if (short >= 0) { why.textContent = 'Line ' + (short + 1) + ' needs at least two items.'; return; }
-    const unknown = groups.flat().filter(n => names.size && !names.has(n));
-    if (unknown.length) { why.textContent = 'Not in the item list: ' + [...new Set(unknown)].slice(0, 4).join(', ') + '. Use the exact names from the inventory.'; return; }
-    const out = { note: cur.note || 'Stand-ins: things that can take each other’s place.', groups };
+    const out = { note: cur.note || 'Stand-ins: things that can take each other’s place.', groups: groups.filter(g => g.length > 1) };
     why.textContent = 'Saving...';
-    if (await publish({ 'substitutes.json': out }, 'Stand-ins: ' + groups.length + ' groups (staff page)', e.target)) { cur = out; why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Item pages use it in about a minute.'; }
+    if (await publish({ 'substitutes.json': out }, 'Stand-ins: ' + out.groups.length + ' groups (staff page)', e.target)) { cur = out; changed = false; why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Item pages use it in about a minute.'; }
     else why.textContent = status.textContent || 'It didn’t save. Try again.';
   });
 })();
 
-// ---- loan rules: each semester's loan length, due time and last return day, and the loan between semesters (policy.json)
+// ---- loan rules (policy.json): each semester (fall, spring, summer) with its dates, breaks, hours and loan, picked from
+// one menu so only one shows at a time; what happens between semesters; and a line saying how far ahead it is set
 (() => {
-  const f = { days: $('loan-days'), time: $('loan-time') }, box = $('loan-terms');
-  let cur = { loanDays: 3, dueTime: '18:00', terms: [] };
-  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const row = t => {
-    const d = document.createElement('div'); d.className = 'loan-term';
-    d.innerHTML = '<div class="loan-grid"><label>Semester<input data-k="name" placeholder="spring semester" autocomplete="off"></label><label>First day<input data-k="start" type="date"></label><label>Last day to return things<input data-k="end" type="date"></label><label>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label>Due at<input data-k="dueTime" type="time"></label></div><p class="loan-breaks-head">Breaks: things are due back the day before each one starts</p><div data-breaks></div><p class="tool-note"><button type="button" class="link-button" data-add-break>Add a break</button> · <span data-now></span> <button type="button" class="link-button" data-remove>Remove this semester</button></p>';
-    const breakRow = b => { const r = document.createElement('div'); r.className = 'loan-grid loan-break'; r.innerHTML = '<label>Break<input data-b="name" placeholder="spring break" autocomplete="off"></label><label>First day of the break<input data-b="start" type="date"></label><p><button type="button" class="link-button" data-drop>Remove</button></p>'; r.querySelector('[data-b=name]').value = b.name || ''; r.querySelector('[data-b=start]').value = b.start || ''; r.querySelector('[data-drop]').addEventListener('click', () => r.remove()); return r; };
-    for (const b of t.breaks || []) d.querySelector('[data-breaks]').appendChild(breakRow(b));
-    d.querySelector('[data-add-break]').addEventListener('click', () => d.querySelector('[data-breaks]').appendChild(breakRow({})));
+  const SEASONS = [['fall', 'Fall'], ['spring', 'Spring'], ['summer', 'Summer']];
+  const pick = $('loan-pick'), box = $('loan-term'), why = $('loan-why');
+  let cur = { loanDays: 3, dueTime: '18:00', between: 'closed', terms: [] }, terms = [], at = 0;
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = () => iso(new Date());
+  const day = s => new Date(s + 'T12:00');
+  const nice = s => s ? day(s).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const seasonOf = t => t.season || (/spring/i.test(t.name) ? 'spring' : /summer/i.test(t.name) ? 'summer' : 'fall');
+  const yearOf = t => Number(t.year) || Number((t.start || t.end || '').slice(0, 4)) || new Date().getFullYear();
+  const title = t => (SEASONS.find(x => x[0] === seasonOf(t)) || SEASONS[0])[1] + ' ' + yearOf(t);
+  const shift = (s, days) => { if (!s) return ''; const d = day(s); d.setDate(d.getDate() + days); return iso(d); };
+  const norm = t => ({ season: seasonOf(t), year: yearOf(t), start: t.start || '', end: t.end || '', mode: t.mode || (seasonOf(t) === 'summer' ? 'request' : 'loans'), loanDays: Number(t.loanDays) || 3, dueTime: t.dueTime || '18:00', hours: t.hours || '', breaks: (t.breaks || []).map(b => ({ name: b.name || '', start: b.start || '', end: b.end || b.start || '' })), check: !!t.check });
+  const sortTerms = () => terms.sort((a, b) => (a.start || a.year + '') < (b.start || b.year + '') ? -1 : 1);
+  function drawStatus() {
+    const n = today(), now = terms.find(t => t.start && t.end && t.start <= n && n <= t.end), last = terms.slice().sort((a, b) => a.end < b.end ? -1 : 1).pop();
+    const el = $('loan-status'); el.className = 'loan-status';
+    if (!terms.length) { el.textContent = 'No semesters set yet. Add this school year.'; el.classList.add('warn'); return; }
+    const left = last && last.end ? Math.round((day(last.end) - day(n)) / 864e5) : -1;
+    const set = 'Set through ' + title(last) + '.';
+    const checks = terms.filter(t => t.check).map(title);
+    if (left < 0) { el.textContent = 'Every semester here is over. Add next school year so reminders and the rules page stay right.'; el.classList.add('warn'); }
+    else if (left <= 120) { el.textContent = set + ' That ends in ' + left + ' days: add next school year.'; el.classList.add('warn'); }
+    else el.textContent = set + (now ? ' ' + title(now) + ' is in use now.' : '');
+    if (checks.length) { el.textContent += ' Check ' + checks.join(', ') + ' against CMU\u2019s calendar: the dates are copied from last year.'; el.classList.add('warn'); }
+  }
+  function drawPick() {
+    const n = today();
+    pick.innerHTML = terms.map((t, i) => '<option value="' + i + '">' + esc(title(t)) + (t.start <= n && n <= t.end ? ' (now)' : t.end && t.end < n ? ' (over)' : '') + '</option>').join('');
+    pick.value = String(at);
+  }
+  function drawTerm() {
+    const t = terms[at]; if (!t) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="loan-term">'
+      + '<div class="loan-grid"><label>Semester<select data-k="season">' + SEASONS.map(([v, l]) => '<option value="' + v + '">' + l + '</option>').join('') + '</select></label><label>Year<input data-k="year" type="number" min="2020" max="2100" step="1"></label>'
+      + '<label>First day<input data-k="start" type="date"></label><label>Last return day<input data-k="end" type="date"></label></div>'
+      + '<div class="loan-grid"><label>Borrowing<select data-k="mode"><option value="loans">Normal loans</option><option value="request">By request only, for classes</option></select></label>'
+      + '<label data-loan>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label data-loan>Due at<input data-k="dueTime" type="time"></label></div>'
+      + '<label class="loan-hours">Lending\u2019s hours<textarea data-k="hours" rows="2" placeholder="Mon to Fri 10 a.m. to 6 p.m."></textarea></label>'
+      + '<p class="loan-breaks-head">Breaks <span>(things come back the day before each one)</span></p><div data-breaks></div>'
+      + '<p class="loan-term-tools"><button type="button" class="link-button" data-add-break>Add a break</button><button type="button" class="link-button" data-remove>Remove ' + esc(title(t)) + '</button></p></div>';
+    const d = box.firstChild;
     for (const el of d.querySelectorAll('[data-k]')) el.value = t[el.dataset.k] ?? '';
-    const now = () => { const s = d.querySelector('[data-k=start]').value, e = d.querySelector('[data-k=end]').value, n = today(); d.querySelector('[data-now]').textContent = s && e && s <= n && n <= e ? 'In use now.' : e && e < n ? 'Over.' : s && s > n ? 'Starts later.' : ''; };
-    d.addEventListener('input', now); now();
-    d.querySelector('[data-remove]').addEventListener('click', () => d.remove());
-    return d;
-  };
+    const loanShown = () => d.querySelectorAll('[data-loan]').forEach(l => { l.hidden = d.querySelector('[data-k=mode]').value !== 'loans'; });
+    const breakRow = b => { const r = document.createElement('div'); r.className = 'loan-grid loan-break';
+      r.innerHTML = '<label>Break<input data-b="name" placeholder="spring break" autocomplete="off"></label><label>First day<input data-b="start" type="date"></label><label>Last day<input data-b="end" type="date"></label><p><button type="button" class="link-button" data-drop>Remove</button></p>';
+      for (const el of r.querySelectorAll('[data-b]')) el.value = b[el.dataset.b] || '';
+      r.querySelector('[data-drop]').onclick = () => { r.remove(); read(); }; return r; };
+    for (const b of t.breaks) d.querySelector('[data-breaks]').appendChild(breakRow(b));
+    d.querySelector('[data-add-break]').onclick = () => { d.querySelector('[data-breaks]').appendChild(breakRow({})); };
+    d.querySelector('[data-remove]').onclick = () => { terms.splice(at, 1); at = Math.max(0, at - 1); drawAll(); };
+    d.addEventListener('input', read); d.addEventListener('change', () => { read(); loanShown(); drawPick(); drawStatus(); });
+    loanShown();
+  }
+  function read() {   // the shown semester's fields back into terms[at]
+    const d = box.firstChild, t = terms[at]; if (!d || !t) return;
+    for (const el of d.querySelectorAll('[data-k]')) t[el.dataset.k] = el.dataset.k === 'loanDays' || el.dataset.k === 'year' ? Math.round(Number(el.value)) : el.value.trim();
+    t.breaks = [...d.querySelectorAll('.loan-break')].map(r => ({ name: r.querySelector('[data-b=name]').value.trim(), start: r.querySelector('[data-b=start]').value, end: r.querySelector('[data-b=end]').value || r.querySelector('[data-b=start]').value }));
+    t.check = false;
+  }
+  const drawBetween = () => { const open = $('loan-between').value === 'loans'; $('loan-between-days').hidden = !open; $('loan-between-time').hidden = !open; };
+  function drawAll() { drawPick(); drawTerm(); drawStatus(); drawBetween(); }
+  pick.addEventListener('change', () => { read(); at = Number(pick.value); drawAll(); });
+  $('loan-between').addEventListener('change', drawBetween);
+  // next school year: the latest fall, spring and summer moved on by 52 weeks (same weekdays), to check against CMU's calendar
+  $('loan-next').addEventListener('click', () => {
+    read();
+    const latest = {}; for (const t of terms) if (!latest[t.season] || t.year > latest[t.season].year) latest[t.season] = t;
+    const fall = latest.fall; if (!fall) { terms.push(norm({ season: 'fall', year: new Date().getFullYear() })); at = terms.length - 1; drawAll(); return; }
+    const added = [];
+    for (const [season] of SEASONS) { const t = latest[season]; if (!t) continue;
+      const c = { ...JSON.parse(JSON.stringify(t)), year: t.year + 1, start: shift(t.start, 364), end: shift(t.end, 364), check: true };
+      c.breaks = c.breaks.map(b => ({ ...b, start: shift(b.start, 364), end: shift(b.end, 364) }));
+      if (!terms.some(x => x.season === c.season && x.year === c.year)) { terms.push(c); added.push(c); } }
+    sortTerms(); at = added.length ? terms.indexOf(added[0]) : at; drawAll();
+    why.textContent = added.length ? 'Added ' + added.map(title).join(', ') + '. Check each one against CMU\u2019s academic calendar, then save.' : 'Next school year is already here.';
+  });
   const fill = p => {
-    cur = { ...cur, ...p }; f.days.value = cur.loanDays; f.time.value = cur.dueTime;
-    const terms = Array.isArray(cur.terms) && cur.terms.length ? cur.terms : cur.semesterEnd ? [{ name: cur.semesterName || 'semester', start: '', end: cur.semesterEnd, loanDays: cur.loanDays, dueTime: cur.dueTime }] : [];
-    box.innerHTML = ''; for (const t of terms) box.appendChild(row(t));
+    cur = { ...cur, ...p };
+    $('loan-days').value = cur.loanDays; $('loan-time').value = cur.dueTime; $('loan-between').value = cur.between || 'closed';
+    terms = (Array.isArray(cur.terms) ? cur.terms : []).map(norm); sortTerms();
+    const n = today(); at = Math.max(0, terms.findIndex(t => t.end >= n)); drawAll();
   };
   fetch('policy.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(p => fill(demo.get('policy.json') || p));
-  $('loan-add').addEventListener('click', () => box.appendChild(row({ name: '', start: '', end: '', loanDays: f.days.value || 3, dueTime: f.time.value || '18:00' })));
   const gate = () => {   // student staff can be kept out of it, like any other tool
     const may = typeof allowed !== 'function' || allowed('loans'), signed = !!keep.get('rl-key');
     $('loan-save').disabled = !(signed && may);
-    $('loan-why').textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Loan rules off for student staff.';
+    why.textContent = !signed ? 'Sign in to change these.' : may ? '' : 'A Lending manager has turned Loan rules off for student staff.';
   };
   setTimeout(gate, 1500); addEventListener('rl-key-changed', gate);
   $('loan-save').addEventListener('click', async e => {
-    const why = $('loan-why'), days = Math.round(Number(f.days.value));
-    if (!(days >= 1 && days <= 120)) { why.textContent = 'The loan between semesters has to be between 1 and 120 days.'; return; }
-    if (!/^\d\d:\d\d$/.test(f.time.value)) { why.textContent = 'Pick the time things are due between semesters.'; return; }
-    const terms = [...box.children].map(d => ({ ...Object.fromEntries([...d.querySelectorAll('[data-k]')].map(el => [el.dataset.k, el.dataset.k === 'loanDays' ? Math.round(Number(el.value)) : el.value.trim()])), breaks: [...d.querySelectorAll('.loan-break')].map(r => ({ name: r.querySelector('[data-b=name]').value.trim(), start: r.querySelector('[data-b=start]').value })).filter(b => b.name || b.start) }));
-    for (const t of terms) {
-      const n = t.name || 'A semester';
-      if (!t.name) { why.textContent = 'Give every semester a name, like spring semester.'; return; }
-      if (!t.start || !t.end) { why.textContent = n + ' needs a first day and a last return day.'; return; }
-      if (t.end < t.start) { why.textContent = n + ' ends before it starts.'; return; }
-      if (!(t.loanDays >= 1 && t.loanDays <= 120)) { why.textContent = n + ' needs a loan between 1 and 120 days.'; return; }
-      if (!/^\d\d:\d\d$/.test(t.dueTime)) { why.textContent = n + ' needs a due time.'; return; }
-      for (const b of t.breaks) { if (!b.name || !b.start) { why.textContent = 'Every break in ' + n + ' needs a name and a first day.'; return; } if (b.start <= t.start || b.start > t.end) { why.textContent = b.name + ' has to start inside ' + n + '.'; return; } }
+    read();
+    const between = $('loan-between').value, days = Math.round(Number($('loan-days').value));
+    if (between === 'loans' && !(days >= 1 && days <= 120)) { why.textContent = 'The loan between semesters has to be between 1 and 120 days.'; return; }
+    for (let i = 0; i < terms.length; i++) {
+      const t = terms[i], n = title(t), show = () => { at = i; drawAll(); };
+      if (!t.start || !t.end) { show(); why.textContent = n + ' needs a first day and a last return day.'; return; }
+      if (t.end < t.start) { show(); why.textContent = n + ' ends before it starts.'; return; }
+      if (t.mode === 'loans' && !(t.loanDays >= 1 && t.loanDays <= 120)) { show(); why.textContent = n + ' needs a loan between 1 and 120 days.'; return; }
+      if (t.mode === 'loans' && !/^\d\d:\d\d$/.test(t.dueTime)) { show(); why.textContent = n + ' needs a due time.'; return; }
+      for (const b of t.breaks) {
+        if (!b.name || !b.start) { show(); why.textContent = 'Every break in ' + n + ' needs a name and a first day.'; return; }
+        if (b.start <= t.start || b.start > t.end) { show(); why.textContent = b.name + ' has to start inside ' + n + '.'; return; }
+        if (b.end < b.start) { show(); why.textContent = b.name + ' ends before it starts.'; return; }
+      }
+      if (terms.some((x, j) => j !== i && x.season === t.season && x.year === t.year)) { show(); why.textContent = 'There are two ' + n + ' semesters. Remove one.'; return; }
     }
-    terms.sort((a, b) => a.start < b.start ? -1 : 1);
-    for (let i = 1; i < terms.length; i++) if (terms[i].start <= terms[i - 1].end) { why.textContent = terms[i - 1].name + ' and ' + terms[i].name + ' overlap. Fix the dates.'; return; }
-    const out = { note: 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.', loanDays: days, dueTime: f.time.value, terms };
+    sortTerms();
+    for (let i = 1; i < terms.length; i++) if (terms[i].start <= terms[i - 1].end) { at = i; drawAll(); why.textContent = title(terms[i - 1]) + ' and ' + title(terms[i]) + ' overlap. Fix the dates.'; return; }
+    const outTerms = terms.map(t => ({ season: t.season, year: t.year, name: t.season + ' semester', start: t.start, end: t.end, mode: t.mode, loanDays: t.loanDays, dueTime: t.dueTime, hours: t.hours, breaks: t.breaks, ...(t.check ? { check: true } : {}) }));
+    const out = { note: 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.', between, loanDays: days || 3, dueTime: $('loan-time').value || '18:00', terms: outTerms };
     why.textContent = 'Saving...';
-    if (await publish({ 'policy.json': out }, 'Loan rules: ' + (terms.length ? terms.map(t => t.name + ' ' + t.loanDays + (t.loanDays === 1 ? ' day' : ' days') + ' until ' + t.end).join('; ') : days + ' days') + ' (staff page)', e.target)) {
+    if (await publish({ 'policy.json': out }, 'Loan rules: ' + outTerms.map(t => title(t) + ' ' + t.start + ' to ' + t.end).join('; ') + ' (staff page)', e.target)) {
       fill(out); why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';
     } else why.textContent = status.textContent || 'It didn\u2019t save. Try again.';
   });

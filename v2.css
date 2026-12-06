@@ -701,3 +701,86 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .lost-link { display: grid; grid-template-columns: 64px 1fr; column-gap: 18px; row-gap: 6px; align-items: center; }
 .lost-link .pup { grid-row: span 2; }
 .lost-link h1 { margin: 0; font-size: clamp(22px, 5vw, 32px); line-height: 1.15; overflow-wrap: break-word; word-break: normal; }
+
+/* loan rules on the staff page: one semester at a time, picked from a menu */
+.loan-status { margin: 0 0 12px; font-size: 15px; }
+.loan-status.warn { color: var(--red, #c41230); font-weight: 600; }
+.loan-pickrow { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 0 0 12px; }
+.loan-pickrow label { font-weight: 600; width: 100%; margin: 0; }
+.loan-pickrow select { min-width: 200px; flex: 1 1 200px; max-width: 320px; }
+.loan-hours { display: grid; gap: 4px; margin: 4px 0 10px; }
+.loan-hours textarea { font: inherit; resize: vertical; }
+.loan-breaks-head span { font-weight: 400; color: var(--muted, #5c5c58); }
+.loan-term-tools { display: flex; gap: 18px; flex-wrap: wrap; margin: 6px 0 10px; }
+.loan-grid [hidden] { display: none; }
+.rules-now { font-size: 16px; }
+.loan-term .loan-grid, #loan-rules > .loan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.loan-term .loan-break { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 8px; }
+.loan-term .loan-break label:first-child { grid-column: 1 / -1; }
+.loan-term .loan-break p { grid-column: 1 / -1; margin: -2px 0 4px; }
+.loan-term input, .loan-term select, #loan-rules select { width: 100%; min-width: 0; }
+.loan-pickrow #loan-next { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 10px; }
+.loan-term input, .loan-term select, #loan-rules > .loan-grid select, #loan-rules > .loan-grid input { padding: 8px 6px; font-size: 15px; }
+.loan-term input[type=date]::-webkit-calendar-picker-indicator { margin-left: 2px; }
+#loan-rules > .loan-grid label[hidden] { display: none; }
+#loan-rules > .loan-grid label:first-child { grid-column: 1 / -1; }
+
+/* stand-ins: one item's group at a time */
+.subs-find { display: grid; gap: 4px; font-weight: 600; margin: 4px 0 12px; }
+.subs-find input, .subs-add input { font: inherit; font-weight: 400; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); width: 100%; min-width: 0; }
+.subs-one { background: var(--soft); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; }
+.subs-one h3 { margin: 0 0 4px; font-size: 17px; }
+.subs-members { list-style: none; margin: 0 0 10px; padding: 0; }
+.subs-members li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
+.subs-members li + li { border-top: 1px solid var(--line); }
+.subs-add { display: flex; gap: 8px; margin: 0 0 6px; }
+.subs-add button { flex: none; }
+.subs-all { margin: 0 0 12px; }
+.subs-all summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.subs-list { list-style: none; margin: 4px 0 0; padding: 0; columns: 2 220px; column-gap: 20px; }
+.subs-list li { break-inside: avoid; padding: 4px 0; font-size: 14px; }
+.subs-list span { color: var(--muted, #5c5c58); }
+
+/* gear requests: most asked first, easy to scan */
+.req-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.req-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; line-height: 1.35; }
+.req-list li + li { border-top: 1px solid var(--line); }
+.req-list li br { display: none; }
+.req-list li strong { font-size: 16px; }
+.req-list li > span { grid-column: 1 / -1; font-size: 14px; color: var(--muted, #5c5c58); }
+.req-list .req-n { grid-column: 2; grid-row: 1; font-weight: 600; white-space: nowrap; }
+
+/* the heart on a card's photo, and the folder picker that drops down after saving */
+.item-card .card-photo { position: relative; }
+.item-card.kit-card { position: relative; }
+.card-heart { position: absolute; top: 8px; right: 8px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--red, #c41230); box-shadow: 0 1px 4px rgba(0,0,0,.18); cursor: pointer; }
+.card-heart:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.card-heart[aria-pressed="false"] { color: #3a3a38; }
+.card-pop { position: absolute; top: 50px; right: 8px; left: 8px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 10px; background: var(--paper, #fff); color: var(--ink); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.22); text-align: left; font-size: 14px; line-height: 1.3; cursor: default; }
+.card-pop b { font-size: 13px; color: var(--muted, #5c5c58); font-weight: 600; }
+.card-pop button { font: inherit; text-align: left; padding: 7px 8px; border: 0; border-radius: 6px; background: var(--soft); color: var(--ink); cursor: pointer; }
+.card-pop .card-pick[aria-pressed="true"] { background: var(--red, #c41230); color: #fff; }
+.card-pop .card-pick[aria-pressed="true"]::before { content: "✓ "; }
+.card-pop .card-newfolder { background: none; text-decoration: underline; padding-left: 2px; }
+.card-new { display: flex; gap: 4px; }
+.card-new input { flex: 1; min-width: 0; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+
+/* saved page: folders as tiles you open */
+.folder-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin: 16px 0 18px; }
+.folder-tile { display: grid; gap: 2px; padding: 10px; background: var(--paper, #fff); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.folder-tile:hover strong { text-decoration: underline; }
+.folder-peek { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; aspect-ratio: 3 / 1.15; margin-bottom: 8px; }
+.folder-peek .card-photo { border-radius: 8px; overflow: hidden; background: #fff; display: grid; place-items: center; height: 100%; }
+.folder-peek .card-photo img { width: 100%; height: 100%; object-fit: contain; }
+.folder-empty { grid-column: 1 / -1; display: grid; place-items: center; background: var(--soft); border-radius: 8px; color: var(--muted, #5c5c58); font-size: 14px; }
+.folder-tile small { color: var(--muted, #5c5c58); }
+.saved-kits-head { margin: 24px 0 10px; }
+.kit-save { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-weight: 600; }
+.kit-save .card-heart { position: static; box-shadow: 0 0 0 1px var(--line); }
+.saved-one .saved-folder h2 { font-size: clamp(26px, 5vw, 36px); }
+.folder-peek .peek { border-radius: 8px; overflow: hidden; background: #fff; display: grid; place-items: center; height: 100%; }
+.folder-peek .peek img { width: 100%; height: 100%; object-fit: contain; border: 0; }
+.folder-peek .peek > * { max-height: 100%; }
+.folder-tile { background: var(--white, #fff); box-shadow: 0 0 0 1px var(--line); }
+.folder-peek { aspect-ratio: 3 / 1.1; }
+.kit-card strong { padding-right: 40px; display: block; }

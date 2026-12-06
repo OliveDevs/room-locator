@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Staff tools · IDeATe Lending</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
-  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=qa-2"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
+  <link rel="stylesheet" href="styles.css?v=signin-3"><link rel="stylesheet" href="staff-layout.css?v=lights-editor-1"><link rel="stylesheet" href="dark.css?v=signin-3"><link rel="stylesheet" href="v2.css?v=hearts-1"><script src="theme.js?v=2"></script><script src="nav.js?v=loki-squish-1" defer></script></head><body class="staff-page"><header class="site-header"><div class="header-inner"><p class="brand"><a class="brand-home" href="./" aria-label="IDeATe Lending, home">IDeATe Lending</a> <span class="brand-staff">Staff</span><span class="loki-run" aria-hidden="true"><img src="dog/console/walk-0.png?v=1" alt="" width="72" height="60"></span></p><nav class="header-nav" aria-label="Lending navigation"><div class="nav-drop"><button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="browse-menu">Browse items</button><div class="nav-menu" id="browse-menu" hidden><a href="./#tPhoto%20%26%20Video" style="--tab:#007bc0">Photo and video</a><a href="./#tAudio" style="--tab:#009647">Audio</a><a href="./#tLighting" style="--tab:#fdb515">Lighting and projection</a><a href="./#tComputing" style="--tab:#ec4096">Computing</a><a href="./#tVirtual%20Reality" style="--tab:#ef3a47">VR</a><a href="./#tSoft%20Tech" style="--tab:#8c52e6">Soft tech</a><a href="./#tShop%20%26%20Tools" style="--tab:#f56e14">Shop and tools</a><a href="./#tCables%20%26%20More" style="--tab:#008f91">Cables and accessories</a></div></div><a href="./#kits"><span class="nav-long">Project bundles</span><span class="nav-short">Bundles</span></a><a href="./#room">Map</a><a href="#log">Change history</a><a href="#manuals">Manuals</a></nav></div></header>
 <main class="staff-main">
 <div id="demo-bar" class="demo-bar" role="status" hidden><p><strong>Demo mode.</strong> Changes look real on this page but nothing goes to the website or the console. Reload keeps them; turning demo off throws them away.</p><button type="button" id="demo-off" class="link-button">Turn off</button></div>
 <div class="staff-banner">
@@ -382,15 +382,13 @@
 </details>
 <details class="staff-group" id="g-settings"><summary>Settings</summary>
 <details class="staff-fold" id="loan-rules"><summary>Loan rules</summary>
-<p class="tool-note">Set the loan for each semester. The website uses the semester that today falls in for return reminders and the rules page.</p>
-<div id="loan-terms"></div>
-<div class="sync-actions"><button type="button" id="loan-add" class="button-secondary">Add a semester</button></div>
-<p class="tool-note">Nothing is due after a semester's last return day: someone who borrows two days before it gets two days, not the full loan.</p>
-<h3 class="loan-between">Between semesters</h3>
-<div class="loan-grid">
-<label>Loan, in days<input id="loan-days" type="number" min="1" max="120" step="1"></label>
-<label>Due at<input id="loan-time" type="time"></label>
-</div>
+<p id="loan-status" class="loan-status"></p>
+<div class="loan-pickrow"><label for="loan-pick">Semester</label><select id="loan-pick"></select><button type="button" id="loan-next" class="button-secondary">Add next school year</button></div>
+<div id="loan-term"></div>
+<h3 class="loan-between">Between semesters and over winter break</h3>
+<div class="loan-grid"><label>Borrowing<select id="loan-between"><option value="closed">Nothing goes out</option><option value="loans">Normal loans</option></select></label>
+<label id="loan-between-days">Loan, in days<input id="loan-days" type="number" min="1" max="120" step="1"></label>
+<label id="loan-between-time">Due at<input id="loan-time" type="time"></label></div>
 <div class="sync-actions"><button type="button" id="loan-save">Save loan rules</button></div>
 <p id="loan-why" class="tool-note" role="status"></p>
 </details>
@@ -399,8 +397,11 @@
 <ul id="req-list" class="req-list"></ul>
 </details>
 <details class="staff-fold" id="stand-ins"><summary>Stand-ins</summary>
-<p class="tool-note">When something is all out, its page suggests what's in from the same line here. One group per line, item names separated by |. Items on no line get automatic suggestions.</p>
-<textarea id="subs-text" rows="14" spellcheck="false" aria-label="Stand-in groups"></textarea>
+<p class="tool-note">When something is all out, its page suggests what's in from its group. Items in no group get automatic suggestions.</p>
+<label class="subs-find">Find an item<input id="subs-q" list="subs-names" autocomplete="off" placeholder="Zoom H6"></label>
+<datalist id="subs-names"></datalist>
+<div id="subs-one" class="subs-one" hidden></div>
+<details class="subs-all"><summary id="subs-count">All groups</summary><ul id="subs-list" class="subs-list"></ul></details>
 <div class="sync-actions"><button type="button" id="subs-save">Save stand-ins</button></div>
 <p id="subs-why" class="tool-note" role="status"></p>
 </details>
@@ -493,4 +494,4 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=glow-1"></script>
-<script src="staff.js?v=requests-3" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
+<script src="staff.js?v=loans-2" defer></script><script src="lights.js?v=glow-1" defer></script></body></html>
