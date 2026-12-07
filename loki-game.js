@@ -45,7 +45,7 @@
     var d = document.createElement('dialog'); d.className = 'loki-game';
     d.innerHTML = '<div class="lg-top"><h2>Fetch, Loki!</h2><p class="lg-stats"><span class="lg-score">0</span><span class="lg-mult"></span></p><button type="button" class="lg-close" aria-label="Close the game">✕</button></div>'
       + '<canvas width="640" height="420" aria-label="Game: steer Loki left and right to catch falling gear"></canvas>'
-      + '<div class="lg-start"><p><strong>Catch the gear before it hits the floor.</strong> Drag, or use the arrow keys. You have three lives. Catch things in a row to build a multiplier, grab golden gear for extra, and stay away from the vacuum and the bath sponge. Best so far: <span class="lg-best">' + best().toLocaleString() + '</span></p><button type="button" class="lg-go">Play</button><div class="lg-lb"></div></div>';
+      + '<div class="lg-start"><p><strong>Catch the gear before it hits the floor.</strong> Drag, or use the arrow keys. You have three lives. Catch things in a row to build a multiplier, grab golden gear for extra, and stay away from the vacuum and the bath sponge. Catch bones to save them, then double-tap (or press Space) to slow everything down. Best so far: <span class="lg-best">' + best().toLocaleString() + '</span></p><button type="button" class="lg-go">Play</button></div>';
     document.body.appendChild(d); d.showModal();
     var cv = d.querySelector('canvas'), cx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var dog = new Image(); dog.src = 'dog/hero.png';
@@ -60,11 +60,11 @@
       });
     } catch (e) {}
     if (!pics.length) pics = Object.keys(CAT).map(function (c) { return { img: null, color: CAT[c], name: c }; });
-    lbLoad().then(function (rows) { var el = d.querySelector('.lg-lb'); if (el && rows) el.innerHTML = lbHtml(rows); });
 
     var x = W / 2, keys = {}, drops = [], pops = [], running = false, raf = 0, last = 0;
-    var score, lives, streak, mult, t, spawn, slow, sadFor, flash, caught;
-    function reset() { x = W / 2; drops = []; pops = []; score = 0; lives = 3; streak = 0; mult = 1; t = 0; spawn = 0.6; slow = 0; sadFor = 0; flash = 0; caught = 0; }
+    var score, lives, streak, mult, t, spawn, slow, sadFor, flash, caught, bones;
+    function reset() { x = W / 2; drops = []; pops = []; score = 0; lives = 3; streak = 0; mult = 1; t = 0; spawn = 0.6; slow = 0; sadFor = 0; flash = 0; caught = 0; bones = 0; }
+    function useBone() { if (!running || bones <= 0 || slow > 0) return; bones--; slow = 5; pop(x, H - 150, 'Slow-mo!', '#3b6fd6', true); buzz(20); }
     function stats() {
       d.querySelector('.lg-score').textContent = score.toLocaleString();
       d.querySelector('.lg-mult').textContent = mult > 1 ? '×' + mult : '';
@@ -77,7 +77,7 @@
       var r = Math.random(), hazard = Math.min(0.24, 0.05 + t * 0.003), kind = 'gear';
       if (t > 8 && r < hazard) kind = Math.random() < 0.5 ? 'vacuum' : 'sponge';
       else if (r < hazard + 0.045) kind = 'gold';
-      else if (t > 20 && r < hazard + 0.045 + 0.02 && !drops.some(function (o) { return o.kind === 'treat'; })) kind = 'treat';
+      else if (t > 12 && r < hazard + 0.045 + 0.03 && !drops.some(function (o) { return o.kind === 'treat'; })) kind = 'treat';
       var v = Math.min(820, 150 + t * 7) * (0.85 + Math.random() * 0.3) * (kind === 'gold' ? 1.35 : kind === 'treat' ? 0.9 : 1);
       drops.push({ kind: kind, x: 40 + Math.random() * (W - 80), y: -50, v: v, p: pics[Math.floor(Math.random() * pics.length)], r: (Math.random() - .5) * 2, wob: Math.random() * 6 });
     }
@@ -88,7 +88,7 @@
     }
     function catchIt(o) {
       if (o.kind === 'vacuum' || o.kind === 'sponge') { lose(o.x, o.kind === 'vacuum' ? 'Vacuum! No!' : 'Not the bath!'); return; }
-      if (o.kind === 'treat') { slow = 5; pop(o.x, o.y, 'Treat! Slow-mo', '#8a5a00', true); buzz(20); return; }
+      if (o.kind === 'treat') { if (bones < 3) { bones++; pop(o.x, o.y, 'Bone saved!', '#8a5a00', true); } else { score += 3 * mult; pop(o.x, o.y, '+' + 3 * mult, '#8a5a00', true); } buzz(20); return; }
       streak++; caught++; var before = mult; mult = Math.min(10, 1 + Math.floor(streak / 5));
       var base = o.kind === 'gold' ? 5 : 1, got = base * mult; score += got;
       pop(o.x, o.y, '+' + got, o.kind === 'gold' ? '#b8860b' : '#009647', o.kind === 'gold');
@@ -157,7 +157,9 @@
       else if (dog.complete && dog.naturalWidth) cx.drawImage(dog, x - 48, H - 109, 96, 103);
       else { cx.fillStyle = '#222'; cx.beginPath(); cx.arc(x, H - 50, 40, 0, 7); cx.fill(); }
       // lives, top left; slow-mo, top right
-      if (running) { for (var l = 0; l < 3; l++) heart(26 + l * 30, 46, 1.25, l < lives); }
+      if (running) { for (var l = 0; l < 3; l++) heart(26 + l * 30, 46, 1.25, l < lives);
+        for (var bn = 0; bn < 3; bn++) { cx.save(); cx.translate(28 + bn * 30, 78); cx.scale(0.55, 0.55); cx.globalAlpha = bn < bones ? 1 : 0.18; drawTreat(); cx.restore(); }
+        if (bones > 0 && slow <= 0 && t < 40) { cx.fillStyle = '#8a5a00'; cx.font = '600 12px system-ui, sans-serif'; cx.textAlign = 'left'; cx.fillText('Double-tap or Space for slow-mo', 14, 104); } }
       if (slow > 0) { cx.fillStyle = '#3b6fd6'; cx.font = '700 15px system-ui, sans-serif'; cx.textAlign = 'right'; cx.fillText('Slow-mo ' + Math.ceil(slow) + 's', W - 14, 50); }
       cx.textAlign = 'center';
       pops.forEach(function (p) { cx.globalAlpha = Math.max(0, p.t / 0.9); cx.fillStyle = p.color; cx.font = (p.big ? '800 26px' : '700 20px') + ' system-ui, sans-serif'; cx.fillText(p.text, p.x, p.y); cx.globalAlpha = 1; });
@@ -190,11 +192,13 @@
       });
     }
     function close() { cancelAnimationFrame(raf); running = false; removeEventListener('keydown', kd); removeEventListener('keyup', ku); d.close(); d.remove(); }
-    function kd(e) { if (e.target && e.target.tagName === 'INPUT') return; if (e.key === 'ArrowLeft' || e.key === 'a') { keys.l = true; e.preventDefault(); } if (e.key === 'ArrowRight' || e.key === 'd') { keys.r = true; e.preventDefault(); } }
+    function kd(e) { if (e.target && e.target.tagName === 'INPUT') return; if (e.key === ' ' || e.key === 'b') { useBone(); e.preventDefault(); return; } if (e.key === 'ArrowLeft' || e.key === 'a') { keys.l = true; e.preventDefault(); } if (e.key === 'ArrowRight' || e.key === 'd') { keys.r = true; e.preventDefault(); } }
     function ku(e) { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = false; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = false; }
     addEventListener('keydown', kd); addEventListener('keyup', ku);
     function point(e) { var r = cv.getBoundingClientRect(); x = Math.max(48, Math.min(W - 48, (e.clientX - r.left) / r.width * W)); }
-    cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); point(e); });
+    var lastTap = 0;
+    cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); point(e); var now = Date.now(); if (now - lastTap < 320) { useBone(); lastTap = 0; } else lastTap = now; });
+    cv.addEventListener('dblclick', function (e) { e.preventDefault(); });
     cv.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'mouse') point(e); });
     cv.tabIndex = 0;
     d.querySelector('.lg-go').onclick = start; d.querySelector('.lg-close').onclick = close;
