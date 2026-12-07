@@ -2289,22 +2289,24 @@ $('sync-send-go').addEventListener('click', () => $('home-wait-show').click());
   badge.addEventListener('click', () => { $('home-wait-show').click(); });
 })();
 
-// ---- Manuals, Records, Settings and Help: picked from the row on the left, shown in the right column one at a time.
-// While one is open it takes the map's place; closing it brings the map back. Inside a group, one part is open at a time too.
+// ---- Manuals, Records, Settings and Help: picked from the row of buttons under the tools, shown one at a time across
+// the full width below, with their parts side by side. Closing a group closes its parts, so it opens tidy next time.
 (() => {
-  const side = document.querySelector('.staff-mapside'), groups = [...document.querySelectorAll('.staff-sidefolds > details')];
-  const picks = [...document.querySelectorAll('.side-picks [data-group]')];
-  const draw = () => { const open = groups.find(g => g.open); side.classList.toggle('showing-group', !!open);
-    picks.forEach(b => b.setAttribute('aria-expanded', String(!!open && b.dataset.group === open.id))); if (!open) dispatchEvent(new Event('resize')); };
+  const groups = [...document.querySelectorAll('.staff-panels > details')], picks = [...document.querySelectorAll('.side-picks [data-group]')];
+  // a <details> can't lay its own children out in a grid, so each group's parts go in one box that can
+  // parts are dealt into two columns that stack on their own, so a long one never leaves a gap beside it
+  groups.forEach(g => { const body = document.createElement('div'); body.className = 'panel-body'; const parts = [...g.children].filter(c => c.tagName !== 'SUMMARY');
+    if (parts.filter(c => c.tagName === 'DETAILS').length < 3) parts.forEach(c => body.appendChild(c));
+    else { body.classList.add('two-cols'); const cols = [document.createElement('div'), document.createElement('div')]; cols.forEach(c => { c.className = 'panel-col'; body.appendChild(c); });
+      let i = 0; parts.forEach(c => { if (c.tagName === 'DETAILS') { c.style.order = i; cols[i++ % 2].appendChild(c); } else body.insertBefore(c, cols[0]); }); }
+    g.appendChild(body); });
+  const draw = () => { const open = groups.find(g => g.open); picks.forEach(b => b.setAttribute('aria-expanded', String(!!open && b.dataset.group === open.id))); };
   groups.forEach(g => g.addEventListener('toggle', () => {
     if (g.open) groups.forEach(o => { if (o !== g) o.open = false; });
     else g.querySelectorAll('details[open]').forEach(d => { d.open = false; });
     draw();
   }));
-  groups.forEach(g => g.querySelectorAll(':scope > details').forEach(d => d.addEventListener('toggle', () => {
-    if (d.open) g.querySelectorAll(':scope > details[open]').forEach(o => { if (o !== d) o.open = false; });
-  })));
   picks.forEach(b => b.addEventListener('click', () => { const g = document.getElementById(b.dataset.group); g.open = !g.open;
-    if (g.open && matchMedia('(max-width: 840px)').matches) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    if (g.open) { const r = g.getBoundingClientRect(); if (r.top > innerHeight - 120) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
   draw();
 })();

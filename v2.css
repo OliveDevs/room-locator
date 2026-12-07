@@ -965,16 +965,12 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .staff-banner #signed-out { font-size: 14px; }
 .staff-banner .banner-side .name-ask { text-align: left; max-width: 260px; }
 /* manuals, records, settings and help sit under the map */
-.staff-sidefolds { display: grid; gap: 10px; margin-top: 22px; }
-.staff-mapside > .staff-sidefolds:first-child, .staff-mapside > #room3d-card[hidden] + .staff-sidefolds { margin-top: 0; }
-.staff-sidefolds > details { margin: 0; }
 @media (max-width: 840px) {
   .staff-page .staff-banner { grid-template-columns: minmax(0, 1fr); }
   .staff-banner .banner-side { justify-content: flex-start; }
   .staff-banner .banner-side img { display: none; }
   .staff-banner .banner-side #signed.signed-line { text-align: left; justify-items: start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   .staff-banner .signed-who { display: flex; gap: 8px; align-items: baseline; }
-  .staff-sidefolds { margin-top: 28px; }
 }
 /* phone header: the light/dark button sits in the row as an icon, so it never covers Map */
 @media (max-width: 640px) {
@@ -996,12 +992,30 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .side-picks button { font: inherit; font-size: 15px; font-weight: 650; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--soft, #ebeae5); color: var(--ink); cursor: pointer; }
 .side-picks button:hover { background: var(--line, #ddd); }
 .side-picks button[aria-expanded="true"] { background: var(--ink); color: var(--paper, #fff); }
-.staff-sidefolds > details:not([open]) { display: none; }
-.staff-sidefolds { margin-top: 0 !important; }
-.staff-mapside.showing-group > #room3d-card { display: none; }
-.staff-sidefolds > details > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; font: 700 19px/1.3 var(--display); }
-.staff-sidefolds > details > summary::-webkit-details-marker { display: none; }
-.staff-sidefolds > details > summary::after { content: "Close"; font: 600 14px/1 var(--body, system-ui); color: var(--muted, #5c5c58); text-decoration: underline; text-underline-offset: 3px; }
-.staff-dashboard:has(.staff-mapside > #room3d-card[hidden]):not(:has(.showing-group)) { grid-template-columns: minmax(0, 1fr); }
-.staff-mapside:has(> #room3d-card[hidden]):not(.showing-group) { display: none; }
+.staff-dashboard:has(.staff-mapside > #room3d-card[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.staff-mapside:has(> #room3d-card[hidden]) { display: none; }
 @media (max-width: 840px) { .side-picks { margin-top: 24px; } .side-picks button { flex: 1 1 calc(50% - 8px); } }
+/* the open group sits under both columns, full width, its parts two across */
+.staff-panels { margin-top: 24px; }
+.staff-panels > details:not([open]) { display: none; }
+.staff-panels > details { margin: 0; }
+.staff-panels > details > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; font: 700 20px/1.3 var(--display); }
+.staff-panels > details > summary::-webkit-details-marker { display: none; }
+.staff-panels > details > summary::after { content: "Close"; font: 600 14px/1 var(--body, system-ui); color: var(--muted, #5c5c58); text-decoration: underline; text-underline-offset: 3px; }
+.staff-panels .panel-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; align-items: start; margin-top: 12px; }
+.staff-panels .panel-body > :not(details):not(.manual-card):not(.panel-col) { grid-column: 1 / -1; }
+.staff-panels .panel-body > details { margin: 0 !important; border-top: 0 !important; padding: 12px 14px !important; border-radius: 10px; background: var(--soft); }
+.staff-panels .panel-body > details[hidden] { display: none; }
+.staff-panels .staff-manuals .panel-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.staff-panels .manual-card { margin: 0; }
+.staff-panels #log-done, .staff-panels #log-waiting { max-height: 460px; overflow: auto; }
+@media (max-width: 840px) { .staff-panels .panel-body, .staff-panels .staff-manuals .panel-body { grid-template-columns: minmax(0, 1fr); } }
+.staff-panels .panel-body.two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; align-items: start; }
+.staff-panels .panel-col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.staff-panels .panel-col > details { margin: 0 !important; border-top: 0 !important; padding: 12px 14px !important; border-radius: 10px; background: var(--soft); }
+.staff-panels .panel-col > details[hidden] { display: none; }
+@media (max-width: 840px) { .staff-panels .panel-body.two-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 840px) { .staff-panels .panel-body.two-cols { display: grid; gap: 10px; } .staff-panels .panel-col { display: contents; } }
+.staff-panels .panel-body:not(.two-cols) { grid-template-columns: minmax(0, 1fr); }
+.staff-panels .staff-manuals .panel-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 840px) { .staff-panels .staff-manuals .panel-body { grid-template-columns: minmax(0, 1fr); } }
