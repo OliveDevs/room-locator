@@ -1,0 +1,9 @@
+{
+  "note": "Problem reports from the website (the form on each item's page, under Something wrong with it?). They go quietly to Lending's own Google Form, IDeATe Lending problem reports, and show on the staff page's repair list. formUrl: the form's formResponse address. item/what/email: each question's entry ID. sheetCsv: only the 'For the website' tab of the responses sheet (time, item, what's wrong; no emails), published to the web as CSV. sheetUrl: the full responses sheet with emails, private to Lending.",
+  "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLScp9nRuvG4SYiRRPO2y9YlmQe3jI40O59uaFT5D4jirnG6kYg/formResponse",
+  "item": "entry.1397885641",
+  "what": "entry.1901692197",
+  "email": "entry.1432898996",
+  "sheetCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7F5-VLzGtrLHVynZoxvL58AK-RdIzWEh1qOgRiPx09RS_Mo1R8-TD4eQrYndPbJg_XbQKW_yG8Tme/pub?gid=1804779070&single=true&output=csv",
+  "sheetUrl": "https://docs.google.com/spreadsheets/d/1MLog2eqMImS5S69TC4gZn1cepM8qUxw7Qgrw3Lziz4o/edit"
+}

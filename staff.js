@@ -2023,14 +2023,14 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   draw();
 })();
 
-// ---- the repair list: problems students report from an item's page. They come through the same form as gear requests,
-// written "Problem: <item> (<code>)". Marking one fixed saves it in repairs.json, so every device sees it fixed.
-let drawRepairs = () => {};
+// ---- the repair list: problems students report from an item's page, through Lending's own problem-report form
+// (problems.json; its published 'For the website' tab is time, "<item> (<code>)", what's wrong). Marking one fixed saves
+// it in repairs.json, so every device sees it fixed.
 (() => {
   let reports = [], fixed = {};
   const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const keyOf = r => r[0] + '|' + r[1];
-  const parse = r => { const m = r[1].match(/^Problem: (.*?)(?: \(([0-9a-f]{6})\))?$/i); return { key: keyOf(r), at: r[0], name: m ? m[1] : r[1].slice(9), h: m && m[2] ? m[2] : '', what: r[2] || '' }; };
+  const parse = r => { const m = r[1].match(/^(.*?)(?: \(([0-9a-f]{6})\))?$/i); return { key: keyOf(r), at: r[0], name: m ? m[1] : r[1], h: m && m[2] ? m[2] : '', what: r[2] || '' }; };
   const ready = fetch('repairs.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { fixed = (j && j.fixed) || {}; });
   const draw = () => {
     const list = reports.map(parse).reverse(), open = list.filter(x => !fixed[x.key]), done = list.filter(x => fixed[x.key]);
@@ -2041,7 +2041,15 @@ let drawRepairs = () => {};
     const b = $('fix-badge'), n = open.length; b.hidden = !n || !keep.get('rl-key'); $('fix-n').textContent = n;
     $('fix-tip').textContent = n + (n === 1 ? ' problem' : ' problems') + ' to fix. Click to see the repair list.'; b.setAttribute('aria-label', $('fix-tip').textContent);
   };
-  drawRepairs = rows => { reports = rows; ready.then(draw); };
+  const csvRows = text => { const out = []; let row = [], f = '', q = false; for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (ch === '"') q = false; else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n') { row.push(f); out.push(row); row = []; f = ''; } else if (ch !== '\r') f += ch; }
+    if (f || row.length) { row.push(f); out.push(row); } return out; };
+  fetch('problems.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(P => {
+    if (P.sheetUrl) $('fix-note').insertAdjacentHTML('beforeend', ' <a href="' + esc2(P.sheetUrl) + '" target="_blank" rel="noopener">Open the full sheet</a> for emails to reply to.');
+    if (!P.sheetCsv) return;
+    return fetch(P.sheetCsv + '&x=' + Date.now()).then(r => r.text()).then(t => { reports = csvRows(t).slice(1).filter(r => r[1]); return ready.then(draw); });
+  }).catch(() => { $('fix-note').textContent = 'Couldn\u2019t read the problem reports sheet. Check it is still published to the web.'; });
   $('fix-badge').addEventListener('click', () => { openFold($('repairs')); $('repairs').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('fix-list').addEventListener('click', async e => {
     const b = e.target.closest('[data-fixed]'); if (!b) return;
@@ -2063,8 +2071,7 @@ let drawRepairs = () => {};
     if (!cfg.sheetCsv && cfg.formUrl && cfg.sheetUrl) { note.innerHTML = 'Requests go to Lending’s Google Form. <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the responses sheet</a>.'; return; }
     if (!cfg.sheetCsv) { note.textContent = 'Not connected yet, so requests come to help@ideate.cmu.edu as emails for now. Once Lending’s Google Form is set up, they collect here instead, most asked first.'; return; }
     return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(text => {
-      const all = csvRows(text).slice(1).filter(r => r[1]), rows = all.filter(r => !/^Problem: /.test(r[1])), gs = [];
-      drawRepairs(all.filter(r => /^Problem: /.test(r[1])));
+      const rows = csvRows(text).slice(1).filter(r => r[1] && !/^Problem: /.test(r[1])), gs = [];
       // new since this device last opened the list: a badge beside the title for managers
       const when = t => { const m = String(t).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(+m[3], m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0)).getTime() : (Date.parse(t) || 0); };
       const seenAt = () => Number(keep.get('rl-req-seen') || 0);

@@ -536,16 +536,16 @@ function howtoHtml(h){
   '<section class="guide-section"><h2>How to use it</h2><ol>'+h.how.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section>'+
   '<section class="guide-section"><h2>Good to know</h2>'+listItems(h.watch)+'</section>';
 }
-// report a problem: a short form that goes to Lending's form (the same one as gear requests, marked as a problem) and
-// lands on the staff page's repair list. The email stays as a second way.
+// report a problem: a short form that goes to Lending's own problem-report Google Form (problems.json) and lands on
+// the staff page's repair list. The email stays as a second way.
 function problemForm(k,live){return '<form class="problem-form" data-h="'+esc(k.h)+'" data-n="'+esc(k.n)+'"><label><b>What\u2019s wrong</b><textarea name="what" required maxlength="300" rows="3" placeholder="Like: the battery door is cracked"></textarea></label>'
   +'<label><b>Your email, if you want a reply <span>(optional)</span></b><input name="email" type="email" maxlength="80" autocomplete="email"></label>'
   +'<button type="submit">Send to Lending</button><p class="problem-status" role="status"></p><a class="source-link" href="'+esc(problemLink(k,live))+'">Or report it by email</a></form>'}
 document.addEventListener('submit',e=>{const f=e.target.closest('.problem-form');if(!f)return;e.preventDefault();
   const what=(f.elements.what.value||'').trim(),email=(f.elements.email.value||'').trim(),st=f.querySelector('.problem-status');if(!what){st.textContent='Say what is wrong.';return}
   f.querySelector('button').disabled=true;st.textContent='Sending...';
-  askedReady().then(()=>{if(!REQ.formUrl||!REQ.what)throw Error('no form');const body=new URLSearchParams({[REQ.what]:'Problem: '+f.dataset.n+' ('+f.dataset.h+')'});if(REQ.why)body.set(REQ.why,what);if(REQ.email&&email)body.set(REQ.email,email);
-    return fetch(REQ.formUrl,{method:'POST',mode:'no-cors',body})}).then(()=>{f.outerHTML='<p class="problem-done"><strong>Sent to Lending. Thanks!</strong> It\u2019s on the staff\u2019s repair list'+(email?', and they can write back to you':'')+'.</p>'})
+  fetch('problems.json?v='+Date.now()).then(r=>r.json()).then(P=>{if(!P.formUrl||!P.item||!P.what)throw Error('no form');const body=new URLSearchParams({[P.item]:f.dataset.n+' ('+f.dataset.h+')',[P.what]:what});if(P.email&&email)body.set(P.email,email);
+    return fetch(P.formUrl,{method:'POST',mode:'no-cors',body})}).then(()=>{f.outerHTML='<p class="problem-done"><strong>Sent to Lending. Thanks!</strong> It\u2019s on the staff\u2019s repair list'+(email?', and they can write back to you':'')+'.</p>'})
     .catch(()=>{f.querySelector('button').disabled=false;st.textContent='It didn\u2019t send. Use the email link below instead.'})});
 // an email to IDeATe's contact address with the item already filled in
 function problemLink(k,live){
