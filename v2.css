@@ -1098,3 +1098,20 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .view-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .view-toggle button:focus-visible { outline: 3px solid var(--red, #c41230); outline-offset: 2px; }
 .tour-start { text-align: left; }
+/* Endless Fetch: the overlay scrolls if the leaderboard makes it tall; the board itself stays plain */
+.lg-start { overflow: auto; place-content: safe center; }
+.lg-start p { max-width: 400px; justify-self: center; }
+.lg-mult { color: var(--red, #c41230); }
+.lg-board { justify-self: center; width: min(300px, 100%); color: #1d1d1b; text-align: left; }
+.lg-board h3 { margin: 4px 0 6px; font-size: 15px; text-align: center; }
+.lg-board ol { margin: 0; padding: 0 0 0 26px; font-size: 15px; }
+.lg-board li { padding: 2px 0; }
+.lg-board li span { display: inline-block; min-width: 3.2em; font-weight: 700; letter-spacing: .08em; }
+.lg-board li b { float: right; font-variant-numeric: tabular-nums; }
+.lg-board li.lg-me { color: var(--red, #c41230); }
+.lg-board p { margin: 0; text-align: center; }
+.lg-name { display: flex; flex-wrap: wrap; justify-content: center; align-items: end; gap: 8px; color: #1d1d1b; }
+.lg-name label { display: grid; gap: 4px; font-size: 14px; font-weight: 650; text-align: left; }
+.lg-name input { width: 5.5em; min-height: 40px; padding: 6px 10px; font: 700 20px/1 inherit; letter-spacing: .15em; text-transform: uppercase; text-align: center; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #1d1d1b; }
+.lg-name button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1d1d1b; color: #fff; font: 700 15px inherit; cursor: pointer; }
+.lg-sent { color: #1d1d1b; }
