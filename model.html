@@ -5,7 +5,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="room3d.js?v=spot-1"></script>
 <script>
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('room.json').then(r=>r.json()),fetch('layout.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,room0,layout])=>{const room=Room3D.measure(room0,layout);
+Promise.all([fetch('data.json?v='+Date.now()).then(r=>r.json()),fetch('room.json?v='+Date.now()).then(r=>r.json()),fetch('layout.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,room0,layout])=>{const room=Room3D.measure(room0,layout);
   const unitBy=Object.fromEntries(room.units.map(u=>[u.code,u]));
   const below=(u,n)=>{while(n>1&&u.boards&&u.boards.length&&!u.boards.includes(n))n--;return n};
   const count=(c,n)=>data.kinds.filter(k=>k.u===c&&k.in!==false&&below(unitBy[c],k.s)===below(unitBy[c],n)).length;

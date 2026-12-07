@@ -1450,7 +1450,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   let activeTab = 'move', shelfStep = 'from';
   const fire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
   const setPlace = (unitSel, shelfSel, u, n) => { unitSel.value = u; fire(unitSel); shelfSel.value = String(n); fire(shelfSel); };
-  const view3d = window.Room3D && Room3D.init($('room3d'), Room3D.measure(room, LAYOUT), (u, n) => onShelf(u, boardBelow(unitBy[u], n)).length, (u, n) => {
+  const make3d = () => window.Room3D && Room3D.init($('room3d'), Room3D.measure(room, LAYOUT), (u, n) => onShelf(u, boardBelow(unitBy[u], n)).length, (u, n) => {
     if (activeTab === 'move') { setPlace(mf.elements.unit, mf.elements.shelf, u, n); dispatchEvent(new CustomEvent('rl-shelf-pick', { detail: { u, n } })); }
     else if (activeTab === 'add') setPlace(af.elements.unit, af.elements.shelf, u, n);
     else if (activeTab === 'shelf') {
@@ -1468,6 +1468,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     else if (activeTab === 'units') { bf.elements.unit.value = u; fire(bf.elements.unit); if (n > 1) { bf.elements.groove.value = String(n); fire(bf.elements.groove); } }
     refresh3d(); showShelf(u, n);
   }, { maxH: 420 });
+  let view3d = make3d();
+  // a unit swapped or a board in or out: build the room again so the map shows it straight away
+  addEventListener('rl-room-changed', () => { if (!view3d) return; const h = $('room3d'); h.querySelectorAll('canvas').forEach(c => { try { const gl = c.getContext('webgl') || c.getContext('webgl2'); gl && gl.getExtension('WEBGL_lose_context') && gl.getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} }); h.innerHTML = ''; view3d = make3d(); if (view3d) { view3d.resize(); refresh3d(); } });
   // drag the item's photo onto a shelf in the room (same as clicking the shelf)
   const chip = $('drag-chip');
   const photoOf = k => { try { if (k.p && k.p.none) return ''; if (k.p && k.p.url) return k.p.url; const own = photos && photos.lending && photos.lending[k.n]; if (own && own.url) return own.url; const im = photos && photos.images && photos.items && photos.images[photos.items[k.n]]; return im && im.url || ''; } catch (e) { return ''; } };
@@ -2020,6 +2023,35 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   draw();
 })();
 
+// ---- the repair list: problems students report from an item's page. They come through the same form as gear requests,
+// written "Problem: <item> (<code>)". Marking one fixed saves it in repairs.json, so every device sees it fixed.
+let drawRepairs = () => {};
+(() => {
+  let reports = [], fixed = {};
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const keyOf = r => r[0] + '|' + r[1];
+  const parse = r => { const m = r[1].match(/^Problem: (.*?)(?: \(([0-9a-f]{6})\))?$/i); return { key: keyOf(r), at: r[0], name: m ? m[1] : r[1].slice(9), h: m && m[2] ? m[2] : '', what: r[2] || '' }; };
+  const ready = fetch('repairs.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { fixed = (j && j.fixed) || {}; });
+  const draw = () => {
+    const list = reports.map(parse).reverse(), open = list.filter(x => !fixed[x.key]), done = list.filter(x => fixed[x.key]);
+    $('repairs-sum').textContent = 'Repair list' + (open.length ? ' (' + open.length + ' to fix)' : '');
+    $('fix-list').innerHTML = open.length ? open.map(x => '<li><strong>' + (x.h ? '<a href="./#i' + esc2(x.h) + '">' + esc2(x.name) + '</a>' : esc2(x.name)) + '</strong><b class="req-n">' + esc2(x.at.split(' ')[0]) + '</b><span>' + esc2(x.what) + '</span><span><button type="button" class="link-button" data-fixed="' + esc2(x.key) + '">Mark fixed</button></span></li>').join('') : '<li class="tool-note">Nothing to fix.</li>';
+    $('fix-done-box').hidden = !done.length; $('fix-done-sum').textContent = 'Fixed (' + done.length + ')';
+    $('fix-done').innerHTML = done.slice(0, 40).map(x => '<li><strong>' + esc2(x.name) + '</strong><b class="req-n">' + esc2(x.at.split(' ')[0]) + '</b><span>' + esc2(x.what) + '</span><span class="tool-note">Fixed ' + esc2(new Date(fixed[x.key].at).toLocaleDateString()) + (fixed[x.key].by ? ' by ' + esc2(fixed[x.key].by) : '') + '</span></li>').join('');
+    const b = $('fix-badge'), n = open.length; b.hidden = !n || !keep.get('rl-key'); $('fix-n').textContent = n;
+    $('fix-tip').textContent = n + (n === 1 ? ' problem' : ' problems') + ' to fix. Click to see the repair list.'; b.setAttribute('aria-label', $('fix-tip').textContent);
+  };
+  drawRepairs = rows => { reports = rows; ready.then(draw); };
+  $('fix-badge').addEventListener('click', () => { openFold($('repairs')); $('repairs').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('fix-list').addEventListener('click', async e => {
+    const b = e.target.closest('[data-fixed]'); if (!b) return;
+    if (!keep.get('rl-key')) { $('fix-note').textContent = 'Sign in on this device to mark things fixed.'; return; }
+    const cur = await fetch('repairs.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const next = { note: 'Problems from the repair list that staff marked fixed (staff page). Keyed by the report\'s time and text.', fixed: { ...((cur && cur.fixed) || {}), ...fixed, [b.dataset.fixed]: { at: new Date().toISOString(), ...byMe() } } };
+    if (await publish({ 'repairs.json': next }, 'Marked fixed: ' + b.closest('li').querySelector('strong').textContent + ' (staff page)', b)) { fixed = next.fixed; draw(); }
+  });
+})();
+
 // ---- gear requests: what students asked Lending to get (the Google Form's responses sheet, published as CSV)
 (() => {
   const list = $('req-list'), note = $('req-note'), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -2031,7 +2063,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (!cfg.sheetCsv && cfg.formUrl && cfg.sheetUrl) { note.innerHTML = 'Requests go to Lending’s Google Form. <a href="' + esc(cfg.sheetUrl) + '" target="_blank" rel="noopener">Open the responses sheet</a>.'; return; }
     if (!cfg.sheetCsv) { note.textContent = 'Not connected yet, so requests come to help@ideate.cmu.edu as emails for now. Once Lending’s Google Form is set up, they collect here instead, most asked first.'; return; }
     return fetch(cfg.sheetCsv + (cfg.sheetCsv.includes('?') ? '&' : '?') + 'x=' + Date.now()).then(r => r.text()).then(text => {
-      const rows = csvRows(text).slice(1).filter(r => r[1]), gs = [];
+      const all = csvRows(text).slice(1).filter(r => r[1]), rows = all.filter(r => !/^Problem: /.test(r[1])), gs = [];
+      drawRepairs(all.filter(r => /^Problem: /.test(r[1])));
       // new since this device last opened the list: a badge beside the title for managers
       const when = t => { const m = String(t).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(+m[3], m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0)).getTime() : (Date.parse(t) || 0); };
       const seenAt = () => Number(keep.get('rl-req-seen') || 0);
@@ -2121,7 +2154,15 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   const yearOf = t => Number(t.year) || Number((t.start || t.end || '').slice(0, 4)) || new Date().getFullYear();
   const title = t => (SEASONS.find(x => x[0] === seasonOf(t)) || SEASONS[0])[1] + ' ' + yearOf(t);
   const shift = (s, days) => { if (!s) return ''; const d = day(s); d.setDate(d.getDate() + days); return iso(d); };
-  const norm = t => ({ season: seasonOf(t), year: yearOf(t), start: t.start || '', end: t.end || '', mode: t.mode || (seasonOf(t) === 'summer' ? 'request' : 'loans'), loanDays: Number(t.loanDays) || 3, dueTime: t.dueTime || '18:00', hours: t.hours || '', breaks: (t.breaks || []).map(b => ({ name: b.name || '', start: b.start || '', end: b.end || b.start || '' })), check: !!t.check });
+  const norm = t => ({ season: seasonOf(t), year: yearOf(t), start: t.start || '', end: t.end || '', mode: t.mode || (seasonOf(t) === 'summer' ? 'request' : 'loans'), loanDays: Number(t.loanDays) || 3, dueTime: t.dueTime || '18:00', hours: t.hours || '', week: t.week && typeof t.week === 'object' ? JSON.parse(JSON.stringify(t.week)) : {}, breaks: (t.breaks || []).map(b => ({ name: b.name || '', start: b.start || '', end: b.end || b.start || '' })), check: !!t.check });
+  const DAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
+  const tw = v => { const [h, m] = v.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' a.m.' : ' p.m.'); };
+  // "Mon to Fri 10 a.m. to 6 p.m., Sat 12 to 4 p.m." from the week, for the rules page
+  const weekText = w => { const runs = []; for (const [k, n] of DAYS) { const v = w[k], txt = v ? tw(v[0]) + ' to ' + tw(v[1]) : ''; if (!txt) continue; const last = runs[runs.length - 1]; if (last && last.txt === txt && last.next === k) { last.to = n; } else runs.push({ from: n, to: n, txt }); runs[runs.length - 1].next = DAYS[DAYS.findIndex(d => d[0] === k) + 1]?.[0]; } return runs.map(r => (r.from === r.to ? r.from : r.from + ' to ' + r.to) + ' ' + r.txt).join(', '); };
+  let closures = [];
+  const drawClosures = () => {
+    $('loan-closures').innerHTML = closures.map((c, i) => '<div class="loan-grid loan-break"><label>Closed on<input type="date" data-c="date" data-i="' + i + '" value="' + esc(c.date) + '"></label><label>Why <span>(optional)</span><input data-c="note" data-i="' + i + '" value="' + esc(c.note || '') + '" placeholder="staff training" autocomplete="off"></label><p><button type="button" class="link-button" data-c-drop="' + i + '">Remove</button></p></div>').join('');
+  };
   const sortTerms = () => terms.sort((a, b) => (a.start || a.year + '') < (b.start || b.year + '') ? -1 : 1);
   function drawStatus() {
     const n = today(), now = terms.find(t => t.start && t.end && t.start <= n && n <= t.end), last = terms.slice().sort((a, b) => a.end < b.end ? -1 : 1).pop();
@@ -2147,11 +2188,12 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       + '<label>First day<input data-k="start" type="date"></label><label>Last return day<input data-k="end" type="date"></label></div>'
       + '<div class="loan-grid"><label>Borrowing<select data-k="mode"><option value="loans">Normal loans</option><option value="request">By request only, for classes</option></select></label>'
       + '<label data-loan>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label data-loan>Due at<input data-k="dueTime" type="time"></label></div>'
-      + '<label class="loan-hours">Lending\u2019s hours<textarea data-k="hours" rows="2" placeholder="Mon to Fri 10 a.m. to 6 p.m."></textarea></label>'
+      + '<p class="loan-breaks-head">Lending\u2019s hours <span>(leave a day empty if it\u2019s closed)</span></p><div class="loan-week">' + DAYS.map(([k, n]) => '<label class="loan-day"><span>' + n + '</span><input data-w="' + k + '" data-end="0" type="time" aria-label="' + n + ' opens"><span>to</span><input data-w="' + k + '" data-end="1" type="time" aria-label="' + n + ' closes"></label>').join('') + '</div>'
       + '<p class="loan-breaks-head">Breaks <span>(items come back the day before each one)</span></p><div data-breaks></div>'
       + '<p class="loan-term-tools"><button type="button" class="link-button" data-add-break>Add a break</button><button type="button" class="link-button" data-remove>Remove ' + esc(title(t)) + '</button></p></div>';
     const d = box.firstChild;
     for (const el of d.querySelectorAll('[data-k]')) el.value = t[el.dataset.k] ?? '';
+    for (const el of d.querySelectorAll('[data-w]')) el.value = (t.week[el.dataset.w] || [])[Number(el.dataset.end)] || '';
     const loanShown = () => d.querySelectorAll('[data-loan]').forEach(l => { l.hidden = d.querySelector('[data-k=mode]').value !== 'loans'; });
     const breakRow = b => { const r = document.createElement('div'); r.className = 'loan-grid loan-break';
       r.innerHTML = '<label>Break<input data-b="name" placeholder="spring break" autocomplete="off"></label><label>First day<input data-b="start" type="date"></label><label>Last day<input data-b="end" type="date"></label><p><button type="button" class="link-button" data-drop>Remove</button></p>';
@@ -2166,6 +2208,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   function read() {   // the shown semester's fields back into terms[at]
     const d = box.firstChild, t = terms[at]; if (!d || !t) return;
     for (const el of d.querySelectorAll('[data-k]')) t[el.dataset.k] = el.dataset.k === 'loanDays' || el.dataset.k === 'year' ? Math.round(Number(el.value)) : el.value.trim();
+    t.week = {}; for (const [k] of DAYS) { const o = d.querySelector('[data-w=' + k + '][data-end="0"]').value, c = d.querySelector('[data-w=' + k + '][data-end="1"]').value; if (o && c) t.week[k] = [o, c]; }
+    t.hours = weekText(t.week);
     t.breaks = [...d.querySelectorAll('.loan-break')].map(r => ({ name: r.querySelector('[data-b=name]').value.trim(), start: r.querySelector('[data-b=start]').value, end: r.querySelector('[data-b=end]').value || r.querySelector('[data-b=start]').value }));
     t.check = false;
   }
@@ -2173,6 +2217,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   function drawAll() { drawPick(); drawTerm(); drawStatus(); drawBetween(); }
   pick.addEventListener('change', () => { read(); at = Number(pick.value); drawAll(); });
   $('loan-between').addEventListener('change', drawBetween);
+  $('loan-closure-add').addEventListener('click', () => { closures.push({ date: today(), note: '' }); drawClosures(); });
+  $('loan-closures').addEventListener('input', e => { const el = e.target.closest('[data-c]'); if (el) closures[Number(el.dataset.i)][el.dataset.c] = el.value.trim(); });
+  $('loan-closures').addEventListener('click', e => { const b = e.target.closest('[data-c-drop]'); if (b) { closures.splice(Number(b.dataset.cDrop), 1); drawClosures(); } });
   // next school year: the latest fall, spring and summer moved on by 52 weeks (same weekdays), to check against CMU's calendar
   $('loan-next').addEventListener('click', () => {
     read();
@@ -2190,6 +2237,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     cur = { ...cur, ...p };
     $('loan-days').value = cur.loanDays; $('loan-time').value = cur.dueTime; $('loan-between').value = cur.between || 'closed';
     terms = (Array.isArray(cur.terms) ? cur.terms : []).map(norm); sortTerms();
+    closures = (Array.isArray(cur.closures) ? cur.closures : []).map(c => ({ date: c.date || '', note: c.note || '' })); drawClosures();
     const n = today(); at = Math.max(0, terms.findIndex(t => t.end >= n)); drawAll();
   };
   fetch('policy.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(p => fill(demo.get('policy.json') || p));
@@ -2218,8 +2266,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     }
     sortTerms();
     for (let i = 1; i < terms.length; i++) if (terms[i].start <= terms[i - 1].end) { at = i; drawAll(); why.textContent = title(terms[i - 1]) + ' and ' + title(terms[i]) + ' overlap. Fix the dates.'; return; }
-    const outTerms = terms.map(t => ({ season: t.season, year: t.year, name: t.season + ' semester', start: t.start, end: t.end, mode: t.mode, loanDays: t.loanDays, dueTime: t.dueTime, hours: t.hours, breaks: t.breaks, ...(t.check ? { check: true } : {}) }));
-    const out = { note: 'Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.', between, loanDays: days || 3, dueTime: $('loan-time').value || '18:00', terms: outTerms };
+    const outTerms = terms.map(t => ({ season: t.season, year: t.year, name: t.season + ' semester', start: t.start, end: t.end, mode: t.mode, loanDays: t.loanDays, dueTime: t.dueTime, hours: t.hours, week: t.week, breaks: t.breaks, ...(t.check ? { check: true } : {}) }));
+    const keepClosures = closures.filter(c => c.date && c.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1);
+    const out = { note: 'Loan rules and hours the website uses for return reminders, the rules page and the open-or-closed line on the home page. Staff change these on the staff page, under Settings, Hours and loan rules.', between, loanDays: days || 3, dueTime: $('loan-time').value || '18:00', closures: keepClosures, terms: outTerms };
     why.textContent = 'Saving...';
     if (await publish({ 'policy.json': out }, 'Loan rules: ' + outTerms.map(t => title(t) + ' ' + t.start + ' to ' + t.end).join('; ') + ' (staff page)', e.target)) {
       fill(out); why.textContent = demo.on() ? 'Demo mode: not really saved.' : 'Saved. Reminders and the rules page use it in about a minute.';

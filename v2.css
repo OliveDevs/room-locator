@@ -1024,3 +1024,21 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .units-how { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; }
 .units-how label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
 .units-how input { width: 17px; height: 17px; margin: 0; accent-color: var(--red); }
+/* the open-or-closed line on the home page */
+.today-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 0; font-size: 15px; }
+.today-line span { font-weight: 700; }
+.today-line.is-open span::before, .today-line.is-closed span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: #2f9e58; vertical-align: 1px; }
+.today-line.is-closed span::before { background: #c41230; }
+/* hours editor */
+.loan-week { display: grid; gap: 6px; margin: 4px 0 14px; }
+.loan-day { display: grid !important; grid-template-columns: 44px minmax(0, 150px) auto minmax(0, 150px); justify-content: start; align-items: center; gap: 8px; margin: 0 !important; font-weight: 600; }
+.loan-day input { min-width: 0; }
+/* problem report on an item page */
+.problem-form { display: grid; gap: 10px; margin-top: 8px; }
+.problem-form label { display: grid; gap: 4px; font-size: 14px; }
+.problem-form label span { font-weight: 400; color: var(--muted, #666); }
+.problem-form textarea, .problem-form input { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--white, #fff); color: var(--ink); }
+.problem-form button { justify-self: start; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper, #fff); cursor: pointer; }
+.problem-status { margin: 0; font-size: 13px; color: var(--muted, #666); }
+.problem-done { margin: 8px 0 0; }
+.fix-list button { margin-top: 2px; }
