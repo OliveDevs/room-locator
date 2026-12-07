@@ -73,7 +73,7 @@ function hoursHtml(){
   const list=soon.filter(x=>!(x.kind==='closed'&&x.from===x.to&&[0,6].includes(new Date(x.from+'T12:00').getDay()))).slice(0,10);
   return '<table class="rules-dates hours-week"><tbody>'+rows.join('')+'</tbody></table>'
     +(list.length?'<h3>Coming up</h3><table class="rules-dates"><tbody>'+list.map(x=>'<tr><td>'+esc(fmt(x.from)+(x.to!==x.from?' to '+fmt(x.to).replace(/^\w+, /,''):''))+'</td><td>'+esc(x.kind==='note'?x.note:words[x.kind])+'</td></tr>').join('')+'</tbody></table>':'')
-    +'<p class="tool-note">From IDeATe’s own calendar, checked twice a day.</p>';
+    +'<p class="tool-note">From IDeATe’s own calendar.</p>';
 }
 function todayHtml(){const t=todayLine();return '<p class="today-line'+(t?(t.open?' is-open':' is-closed'):'')+'">'+(t?'<span>'+esc(t.text.replace(/\.$/,''))+'.</span> ':'')+'<a href="#rules">Hours and borrowing rules</a></p>'}
 function applyTerm(){
