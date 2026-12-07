@@ -25,4 +25,5 @@ jobs:
             if python -c "import json,subprocess,datetime as d;o=json.loads(subprocess.check_output(['git','show','HEAD:hours.json']))['fetched'];exit(0 if d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(o.replace('Z','+00:00'))<d.timedelta(days=3) else 1)"; then echo "Only the time changed"; git restore --staged hours.json; git checkout hours.json; exit 0; fi
           fi
           git commit -m "Lending hours from IDeATe's calendar"
+          git pull --rebase -q origin main
           git push
