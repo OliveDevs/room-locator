@@ -202,7 +202,7 @@
 #include <Fonts/FreeSansBold18pt7b.h>
 
 // ============================== Settings and pins ==============================
-const char VERSION[] PROGMEM = "5.54";
+const char VERSION[] PROGMEM = "5.55";
 const int LED_PIN = A13;                       // data wire of the light chain (through the 330 ohm resistor)
 const int NUM_LEDS = 81;
 const byte LED_BRIGHTNESS = 50;                // out of 255. Keeps the power supply cool
@@ -2007,6 +2007,7 @@ void codeProblem(const __FlashStringHelper* what) {      // a phone code that ca
 // RL:WEB:<pass>               (made once by the website's "Link the console": see "the website pass" above)
 // RL:COUNT:<code6>:<copies>   (made by the website's "Edit an item" when the count changes)
 // RL:MOVE:<code6>:<UNIT>-<shelf>    RL:SHELF:<UNIT>-<shelf>:<UNIT>-<shelf>[:SWAP]    RL:ADD:<type>|<UNIT>-<shelf>|<copies>|<name>
+// RL:UNIT:<UNIT>:<UNIT>  (two units of the same size swap)    RL:BOARD:<UNIT>-<groove>:IN|OUT  (a shelf board)   (v5.55)
 // ---------- Many changes in one go (v5.15)
 // RL:B:<id>:<part>/<parts>:<the rest of a MOVE, SHELF or COUNT code>      for example RL:B:4f:3/12:MOVE:29c081:AUD-5
 // The staff page shows the parts one after another, round and round, while the phone is held at the scanner. Each part
@@ -2258,6 +2259,27 @@ void runCode(char* c) {
     moveToUnit = u2; moveToShelf = spaceLo(u2, s2); toNewBoard = false;
     swapShelves = swap && strcasecmp_P(swap, PSTR("SWAP")) == 0;
     backDepth = 0; mode = HOME; moveWhat = W_SHELF; stage = ST_TO;
+    go(MOVEOK); draw(); return;
+  }
+  if (strncasecmp_P(c, PSTR("UNIT:"), 5) == 0) {                  // two units trade places, from the staff page (v5.55)
+    char* b = strchr(c + 5, ':'); if (!b) { codeProblem(F("The code is not complete.")); return; }
+    *b++ = '\0';
+    byte u1 = unitIndex(c + 5), u2 = unitIndex(b);
+    if (u1 == 255 || u2 == 255 || u1 == u2) { codeProblem(F("Those units do not exist here.")); return; }
+    if (!unitCount[u1] || unitCount[u1] != unitCount[u2]) { codeProblem(F("Only two units of the same size can swap.")); return; }
+    backDepth = 0; mode = HOME; fromUnit = u1; moveToUnit = u2; toNewBoard = false; moveWhat = W_UNIT; stage = ST_TO;
+    go(MOVEOK); draw(); return;
+  }
+  if (strncasecmp_P(c, PSTR("BOARD:"), 6) == 0) {                 // a shelf board goes in or comes out, from the staff page (v5.55)
+    char* how = strchr(c + 6, ':'); if (!how) { codeProblem(F("The code is not complete.")); return; }
+    *how++ = '\0';
+    byte u, n;
+    if (!parsePlace(c + 6, &u, &n) || !unitCount[u] || n < 2) { codeProblem(F("That unit or shelf does not exist here.")); return; }
+    bool in = strcasecmp_P(how, PSTR("IN")) == 0;
+    if (in == hasBoard(u, n)) { codeProblem(in ? F("That board is already in.") : F("That board is already out.")); return; }
+    backDepth = 0; mode = HOME; fromUnit = u; fromLo = n; toNewBoard = false; stage = ST_TO;
+    if (in) moveWhat = W_ADDBOARD;
+    else { countThings(u); fromCount = thingCount[n]; fromHi = spaceHi(u, n); moveWhat = W_DELBOARD; }
     go(MOVEOK); draw(); return;
   }
   if (strncasecmp_P(c, PSTR("ADD:"), 4) == 0) {

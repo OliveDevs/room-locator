@@ -11,7 +11,7 @@ window.Room3D = {
   measure(room, layout) {
     if (!layout || !layout.units) return room;
     return { ...room, trueScale: true, desk: layout.desk, mannequin: layout.mannequin,
-      get units() { return room.units.map(u => layout.units[u.code] ? Object.defineProperty(Object.create(u), 'rect', { value: layout.units[u.code], enumerable: true }) : u); } };
+      get units() { return room.units.map(u => { const at = layout.units[u.spot || u.code]; return at ? Object.defineProperty(Object.create(u), 'rect', { value: at, enumerable: true }) : u; }); } };   // spot: where a unit stands after trading places with another
   },
   init(holder, room, countOnShelf, onPick, opts) {
     opts = opts || {};

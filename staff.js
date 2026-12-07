@@ -407,7 +407,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     }; i.onerror = () => no(Error('unreadable')); i.src = URL.createObjectURL(file); });
   }
   // ---- tabs
-  const tabs = ['move', 'shelf', 'many', 'add', 'edit', 'kits', 'sync', 'lights'];
+  const tabs = ['move', 'shelf', 'many', 'units', 'add', 'edit', 'kits', 'sync', 'lights'];
   tabs.forEach(t => $('tab-' + t).addEventListener('click', () => {
     if ($('tab-' + t).getAttribute('aria-selected') === 'false' && playTimer) stopPlay(false);
     if (t !== 'sync' && stream) stopCamera();
@@ -442,7 +442,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- student staff access (Nov 21): managers choose which tools student staff can use. access.json holds what is
   // turned off; everything is on until a manager turns it off. Managers always see everything.
-  const ACCESS = [['loans', 'Loan rules'], ['subs', 'Stand-ins'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
+  const ACCESS = [['loans', 'Loan rules'], ['subs', 'Stand-ins'], ['move', 'Move an item'], ['shelf', 'Move a shelf'], ['many', 'Move several'], ['units', 'Swap units and shelf boards'], ['add', 'Add an item'], ['edit', 'Edit an item'], ['remove', 'Take an item out of Lending (off unless a manager turns it on)'], ['kits', 'Edit project bundles'], ['sync', 'Sync website'], ['lights', 'Wake-up lights'], ['undo', 'Undo changes waiting for the console']];
   const OFF_BY_DEFAULT = ['remove'];          // risky enough that a manager has to switch it on for student staff
   let access = {};
   const allowed = k => isManager() || (OFF_BY_DEFAULT.includes(k) ? access[k] === true : access[k] !== false);
@@ -812,6 +812,52 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       what: (swap ? 'Swap ' : 'Move everything on ') + placeName(a, boardBelow(unitBy[a], an)) + (swap ? ' with ' : ' to ') + placeName(b, bnb) + '.' }], e.submitter).then(ok => { if (ok) shelfNow(); });
   });
 
+  // ---- units and boards (console 5.55): two units of the same size trade places, or a shelf board goes in or comes out
+  const wf = $('swap-form'), bf = $('board-form');
+  let unitsHow = 'swap', boardPick = 'a';
+  const unitHow = h => { unitsHow = h; wf.hidden = h !== 'swap'; bf.hidden = h !== 'board'; status.textContent = ''; if (typeof refresh3d === 'function') refresh3d(); };
+  document.querySelectorAll('[name=units-how]').forEach(r => r.addEventListener('change', () => unitHow(r.value)));
+  const sizeOf = u => u.shelves + (u.shelves === 1 ? ' groove' : ' grooves');
+  const drawSwap = () => {
+    const a = unitBy[wf.elements.a.value], keep = wf.elements.b.value;
+    const twins = a ? lit.filter(u => u !== a && u.shelves === a.shelves) : [];
+    wf.elements.b.innerHTML = '<option value="">' + (a ? (twins.length ? 'Choose a unit' : 'No other unit has ' + sizeOf(a)) : 'Choose the first unit') + '</option>' + twins.map(u => '<option value="' + esc(u.code) + '">' + esc(u.name) + '</option>').join('');
+    if (twins.some(u => u.code === keep)) wf.elements.b.value = keep;
+    wf.elements.b.disabled = !twins.length;
+    const b = unitBy[wf.elements.b.value];
+    $('swap-note').textContent = a && b ? a.name + ' (' + onUnit(a.code) + ' items) goes where ' + b.name + ' stands, and ' + b.name + ' (' + onUnit(b.code) + ' items) goes where ' + a.name + ' stands. Move the units themselves too.' : '';
+  };
+  const onUnit = code => kinds.filter(k => !gone(k) && k.u === code).length;
+  wf.elements.a.innerHTML = '<option value="">Choose a unit</option>' + lit.filter(u => lit.some(o => o !== u && o.shelves === u.shelves)).map(u => '<option value="' + esc(u.code) + '">' + esc(u.name) + ' (' + sizeOf(u) + ')</option>').join('');
+  wf.elements.a.addEventListener('change', drawSwap); wf.elements.b.addEventListener('change', drawSwap); drawSwap();
+  wf.addEventListener('submit', e => {
+    e.preventDefault(); if (needName()) return;
+    const a = unitBy[wf.elements.a.value], b = unitBy[wf.elements.b.value];
+    if (!a || !b) { status.textContent = 'Choose both units.'; return; }
+    saveChanges([{ code: 'RL:UNIT:' + a.code + ':' + b.code, title: 'Swap two units', what: a.name + ' and ' + b.name + ' trade places. Each keeps its name and items.' }], e.submitter)
+      .then(ok => { if (ok) { wf.reset(); drawSwap(); } });
+  });
+  unitOptions(bf.elements.unit, lit.filter(u => u.shelves > 1), 'Choose a unit');
+  const drawBoard = () => {
+    const u = unitBy[bf.elements.unit.value], keep = bf.elements.groove.value;
+    bf.elements.groove.innerHTML = u ? [...Array(u.shelves - 1).keys()].map(i => u.shelves - i).map(n => '<option value="' + n + '">' + n + (n === u.shelves ? ', top' : '') + (hasBoard(u, n) ? ': board in' : ': no board') + '</option>').join('') : '';
+    bf.elements.groove.disabled = !u; if (u && keep && bf.elements.groove.querySelector('[value="' + keep + '"]')) bf.elements.groove.value = keep;
+    const n = Number(bf.elements.groove.value), on = u && hasBoard(u, n), below = u ? boardBelow(u, n - 1) : 0, here = on ? onShelf(u.code, n).length : 0;
+    $('board-go').textContent = !u ? 'Save and make the console code' : on ? 'Take this board out' : 'Put a board in here';
+    $('board-note').textContent = !u ? '' : on ? (here ? 'Its ' + here + (here === 1 ? ' item goes' : ' items go') + ' down to shelf ' + below + '.' : 'Nothing is on it. Shelf ' + below + ' becomes one tall space.') : 'Shelf ' + boardBelow(u, n) + ' is split here. Items already on it stay where they are.';
+  };
+  bf.elements.unit.addEventListener('change', drawBoard); bf.elements.groove.addEventListener('change', drawBoard); drawBoard();
+  bf.addEventListener('submit', e => {
+    e.preventDefault(); if (needName()) return;
+    const u = unitBy[bf.elements.unit.value], n = Number(bf.elements.groove.value);
+    if (!u || !n) { status.textContent = 'Choose a unit and a groove.'; return; }
+    const on = hasBoard(u, n), below = boardBelow(u, n - 1), here = on ? onShelf(u.code, n).length : 0;
+    saveChanges([{ code: 'RL:BOARD:' + u.code + '-' + n + ':' + (on ? 'OUT' : 'IN'), title: on ? 'Take a shelf board out' : 'Put a shelf board in',
+      what: on ? u.name + ', groove ' + n + (here ? ': its ' + here + (here === 1 ? ' item goes' : ' items go') + ' down to shelf ' + below + '.' : ': shelf ' + below + ' becomes one tall space.') : u.name + ', groove ' + n + ': a new shelf.' }], e.submitter)
+      .then(ok => { if (ok) drawBoard(); });
+  });
+  addEventListener('rl-room-changed', () => { drawSwap(); drawBoard(); if (typeof drawEmpty === 'function') drawEmpty(); });
+
   // ---- add a new item
   const af = $('add-form');
   af.elements.category.innerHTML = '<option value="">Choose category</option>' + CAT_ORDER.map((c, i) => '<option value="' + i + '">' + esc(c) + '</option>').join('');
@@ -1061,7 +1107,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       else if (t === 'N') { const k = byH[(f[1] || '').toLowerCase()]; if (k) { if (f[2] === '1') { k.nf = 1; count.N++; } else { delete k.nf; count.F++; } } }   // an audit: not found (1), found again (0)
       else if (t === 'S') { d.kinds.forEach(k => { if (k.u === f[1] && inRange(k.s, f[2], f[3])) { k.u = f[4]; k.s = Number(f[5]); } }); count.S++; }
       else if (t === 'X') { d.kinds.forEach(k => { if (k.u === f[1] && inRange(k.s, f[2], f[3])) { k.u = f[4]; k.s = Number(f[5]); } else if (k.u === f[4] && inRange(k.s, f[5], f[6])) { k.u = f[1]; k.s = Number(f[2]); } }); count.X++; }
-      else if (t === 'U') { const a = ub[f[1]], b = ub[f[2]]; if (a && b) { for (const key of ['first', 'shelves', 'rect']) [a[key], b[key]] = [b[key], a[key]]; count.U++; } }
+      else if (t === 'U') { const a = ub[f[1]], b = ub[f[2]]; if (a && b) { swapSpots(a, b); count.U++; } }
       else if (t === 'B') { const u = ub[f[1]], n = Number(f[2]); if (u) { const set = new Set(u.boards && u.boards.length ? u.boards : [...Array(u.shelves).keys()].map(i => i + 1)); if (f[3] === '1') set.add(n); else if (n > 1) set.delete(n); u.boards = [...set].sort((x, y) => x - y); count.B++; } }
       else if (t === 'C') { const k = byH[(f[1] || '').toLowerCase()], n = Number(f[2]); if (k && Number.isInteger(n) && n >= 0) { k.x = n; if (n === 0) { count.R++; delete k.nf; } else count.C++; } }
       else if (t === 'A') {
@@ -1143,6 +1189,9 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   // console's list, so a sync never wipes a change the console has not had yet. Each change keeps what it replaced
   // (`undo`), so one can be taken back off the website, in any order, until the console has it.
   const uBy = r => Object.fromEntries(r.units.map(u => [u.code, u]));
+  // two units trading places: where each stands (its lights, map spot and spot in the 3D room) changes hands
+  const swapSpots = (a, b) => { a.spot = a.spot || a.code; b.spot = b.spot || b.code; for (const key of ['first', 'shelves', 'rect', 'spot']) [a[key], b[key]] = [b[key], a[key]]; if (a.spot === a.code) delete a.spot; if (b.spot === b.code) delete b.spot; };
+  const touchesRoom = list => list.some(c => /^RL:(UNIT|BOARD):/.test(c.code));
   const boardOf = (ub, code, n) => ub[code] && ub[code].shelves ? boardBelowIn(ub[code], n) : n;
   function placeIn(r, k) { const u = uBy(r)[k.u]; k.w = u && u.shelves && k.s ? u.name + ', shelf ' + boardBelowIn(u, k.s) : (u ? u.name : k.u); k.in = !!(u && u.shelves && k.s); }
   function doEntry(d, r, e) {
@@ -1159,12 +1208,28 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       }
       return { items };
     }
+    if (f[1] === 'UNIT') {                                        // two units trade places: each keeps its code, name, boards and things
+      const a = ub[f[2]], b = ub[f[3]]; if (!a || !b || a === b) return null;
+      swapSpots(a, b); d.kinds.forEach(k => { if (k.u === a.code || k.u === b.code) placeIn(r, k); });
+      return { units: [a.code, b.code] };
+    }
+    if (f[1] === 'BOARD') {                                       // a shelf board in or out; out: what sat on it goes down to the shelf below
+      const [code, g] = f[2].split('-'), n = Number(g), u = ub[code]; if (!u || !u.shelves || !(n >= 2 && n <= u.shelves)) return null;
+      const was = (u.boards && u.boards.length ? u.boards : [...Array(u.shelves).keys()].map(i => i + 1)).slice(), set = new Set(was), items = [];
+      if (f[3] === 'IN') { if (set.has(n)) return null; set.add(n); }
+      else { if (!set.has(n)) return null; const below = boardBelowIn(u, n - 1); for (const k of d.kinds) if (k.u === code && boardBelowIn(u, k.s) === n) { items.push([k.h, k.u, k.s]); k.s = below; } set.delete(n); }
+      u.boards = [...set].sort((x, y) => x - y); d.kinds.forEach(k => { if (k.u === code) placeIn(r, k); });
+      return { boards: [code, was], items };
+    }
     if (f[1] === 'ADD') { const item = e._back || e.item; if (!item || by[item.h]) return { had: true }; d.kinds.push(JSON.parse(JSON.stringify(item))); d.kinds.sort((x, y) => x.n.localeCompare(y.n)); return { added: item.h }; }
     return null;
   }
   function undoEntry(d, r, e) {
     const u = e.undo; if (!u) return;
-    const by = Object.fromEntries(d.kinds.map(k => [k.h, k]));
+    const by = Object.fromEntries(d.kinds.map(k => [k.h, k])), rb = uBy(r);
+    if (u.units && rb[u.units[0]] && rb[u.units[1]]) swapSpots(rb[u.units[0]], rb[u.units[1]]);
+    if (u.boards && rb[u.boards[0]]) rb[u.boards[0]].boards = u.boards[1].slice();
+    if (u.units || u.boards) d.kinds.forEach(k => { if ((u.units || [u.boards[0]]).includes(k.u)) placeIn(r, k); });
     (u.items || []).forEach(([h, unit, s]) => { const k = by[h]; if (k) { k.u = unit; k.s = s; placeIn(r, k); } });
     (u.nf || []).forEach(h => { if (by[h]) by[h].nf = 1; });
     if (u.count && by[u.count[0]]) by[u.count[0]].x = u.count[1];
@@ -1180,6 +1245,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const local = made.filter(c => !c.id);
     made.length = 0;
     made.push(...pend.waiting.filter(e => !e.sent).map(e => ({ id: e.id, code: e.code, title: e.title, what: e.what, extra: e.extra })), ...local);
+  }
+  function takeRoom(r) {                      // a saved room.json (units swapped, a board in or out): use it on this page too
+    const by = uBy(r); for (const u of units) if (by[u.code]) { for (const key of Object.keys(u)) if (!(key in by[u.code])) delete u[key]; Object.assign(u, by[u.code]); }
+    for (const key of Object.keys(r)) if (key !== 'units') room[key] = r[key];
+    dispatchEvent(new Event('rl-room-changed'));
   }
   function takeIn(d, p) {                     // the website was just saved: use the saved copy on this page too
     kinds.splice(0, kinds.length, ...d.kinds); data.published = d.published;
@@ -1202,20 +1272,24 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (button) { button.disabled = false; button.textContent = label; }
     if (!d || !p) { status.textContent = 'Could not reach the website. Check the internet connection and try again.'; return false; }
     if (opts.edit) opts.edit(d);
+    let r = room;
+    if (touchesRoom(list)) { const fresh = await latest('room.json', g => g && Array.isArray(g.units)).catch(() => null); if (!fresh) { status.textContent = 'Could not reach the website. Check the internet connection and try again.'; return false; } r = fresh; }
     const at = stamp(), since = room.synced && Number.isInteger(room.synced.bytes) ? room.synced.bytes : 0, added = [];
     let already = 0;
     for (const c of list) {
       if (p.waiting.some(w => !w.sent && w.code === c.code)) { already++; continue; }
       const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), code: c.code, title: c.title, what: c.what, at, since, sent: false };
       if (c.extra) e.extra = c.extra; if (c.item) e.item = c.item;
-      e.undo = doEntry(d, room, e); if (!e.undo) continue;
+      e.undo = doEntry(d, r, e); if (!e.undo) continue;
       p.waiting.push(e); added.push(e);
     }
     if (!added.length && !opts.edit) { status.textContent = already ? 'That change is already on the list, waiting for the console.' : 'That item is not on the website. Reload the page and try again.'; return false; }
     p.history.unshift(...added.map(e => ({ at, title: e.title, what: e.what, did: 'saved', ...byMe() })));
     if (!added.length) p.history.unshift({ at, title: (opts.log && opts.log.title) || (opts.message || 'Edit').replace(/ \(staff page\)$/, ''), what: (opts.log && opts.log.what) || '', did: 'edited', ...byMe() });   // details only: nothing for the console, but it still goes in the history
     const out = tidy(p), files = { 'data.json': d, 'pending.json': out };
+    if (r !== room) files['room.json'] = r;
     if (!(await publish(files, opts.message || (added.length === 1 ? added[0].title : added.length + ' changes') + ' (staff page, waiting for the console)', button, opts.blobs))) return false;
+    if (r !== room) takeRoom(r);
     takeIn(d, out);
     if (added.length) {
       status.textContent = 'Saved on the website (everyone sees it in about a minute). ' + (made.length === 1 ? 'Show the code below to the console when you are there.' : made.length + ' changes are waiting for the console: the code below has them all.') + (already ? ' One of them was already on the list.' : '');
@@ -1240,11 +1314,15 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (first < 0) { pend = p; syncMade(); drawCode(); status.textContent = 'That change is no longer waiting: the list has been brought up to date.'; return false; }
     if (p.waiting.some(e => ids.includes(e.id) && e.sent)) { status.textContent = 'The console already has that change. Undo it on the console (Recent changes), then sync the website.'; return false; }
     const tail = p.waiting.slice(first), gone = tail.filter(e => ids.includes(e.id)), rest = tail.filter(e => !ids.includes(e.id));
-    rewind(d, room, tail); replay(d, room, rest);
+    let r = room;
+    if (touchesRoom(tail)) { r = await latest('room.json', g => g && Array.isArray(g.units)).catch(() => null); if (!r) { status.textContent = 'Could not reach the website. Check the internet connection and try again.'; return false; } }
+    rewind(d, r, tail); replay(d, r, rest);
     p.waiting = p.waiting.slice(0, first).concat(rest);
     const at = stamp(); p.history.unshift(...gone.map(e => ({ at, title: e.title, what: e.what, did: 'undone', ...byMe() })));
     const out = tidy(p);
-    if (!(await publish({ 'data.json': d, 'pending.json': out }, 'Undo ' + (gone.length === 1 ? gone[0].title : gone.length + ' changes') + ' (staff page)', button))) return false;
+    const files = { 'data.json': d, 'pending.json': out }; if (r !== room) files['room.json'] = r;
+    if (!(await publish(files, 'Undo ' + (gone.length === 1 ? gone[0].title : gone.length + ' changes') + ' (staff page)', button))) return false;
+    if (r !== room) takeRoom(r);
     takeIn(d, out);
     status.textContent = (gone.length === 1 ? 'Undone' : gone.length + ' changes undone') + ' on the website. The console never had ' + (gone.length === 1 ? 'it' : 'them') + ', so there is nothing to do there.';
     return true;
@@ -1260,6 +1338,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (f[1] === 'FOUND' && f[2] === 'ALL') return seen(l => l[0] === 'N' && l[1] === '*' && l[2] === '0');
     if (f[1] === 'FOUND') { const k = d.kinds.find(x => x.h === f[2]); return seen(l => l[0] === 'N' && (l[1] || '').toLowerCase() === f[2] && l[2] === '0') || (!!k && !k.nf && !later.some(x => x.code === e.code)); }
     if (f[1] === 'COUNT') { const k = d.kinds.find(x => x.h === f[2]); return seen(l => l[0] === 'C' && (l[1] || '').toLowerCase() === f[2] && Number(l[2]) === Number(f[3])) || (!!k && k.x === Number(f[3]) && !later.some(x => x.code.startsWith('RL:COUNT:' + f[2] + ':'))); }
+    if (f[1] === 'UNIT') return seen(l => l[0] === 'U' && ((l[1] === f[2] && l[2] === f[3]) || (l[1] === f[3] && l[2] === f[2])));
+    if (f[1] === 'BOARD') { const [code, n] = f[2].split('-'); return seen(l => l[0] === 'B' && l[1] === code && Number(l[2]) === Number(n) && l[3] === (f[3] === 'IN' ? '1' : '0')); }
     if (f[1] === 'ADD') return !!e.item && (d.kinds.some(k => k.h === e.item.h) || seen(l => l[0] === 'A' && nameCode(l[3] || '') === e.item.h));
     if (f[1] === 'SHELF') {
       const [a, an] = f[2].split('-'), [b, bn] = f[3].split('-'), swap = f[4] === 'SWAP';
@@ -1381,6 +1461,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       if (shelfStep === 'from') { setPlace(yf.elements.fromUnit, yf.elements.fromShelf, u, n); shelfStep = 'to'; }
       else { setPlace(yf.elements.toUnit, yf.elements.toShelf, u, n); shelfStep = 'from'; }
     }
+    else if (activeTab === 'units' && unitsHow === 'swap') {
+      if (shelfStep === 'from' || !wf.elements.a.value) { wf.elements.a.value = u; fire(wf.elements.a); shelfStep = 'to'; }
+      else { wf.elements.b.value = u; fire(wf.elements.b); shelfStep = 'from'; }
+    }
+    else if (activeTab === 'units') { bf.elements.unit.value = u; fire(bf.elements.unit); if (n > 1) { bf.elements.groove.value = String(n); fire(bf.elements.groove); } }
     refresh3d(); showShelf(u, n);
   }, { maxH: 420 });
   // drag the item's photo onto a shelf in the room (same as clicking the shelf)
@@ -1448,6 +1533,14 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       marks.push({ unit: yf.elements.fromUnit.value, shelf: Number(yf.elements.fromShelf.value), kind: 'from' });
       marks.push({ unit: yf.elements.toUnit.value, shelf: Number(yf.elements.toShelf.value), kind: 'pick' });
       help.textContent = shelfStep === 'from' ? 'Click the shelf the items are on (orange) and tick what is moving below. Then click the shelf they go to (green).' : 'Tick what is moving below, then click the shelf it goes to (green).';
+    } else if (activeTab === 'units' && unitsHow === 'swap') {
+      const whole = (code, kind) => { const u = unitBy[code]; if (u) for (let n = 1; n <= u.shelves; n++) if (hasBoard(u, n)) marks.push({ unit: code, shelf: n, kind }); };
+      whole(wf.elements.a.value, 'from'); whole(wf.elements.b.value, 'pick');
+      help.textContent = 'Click a unit (orange), then the one it trades places with (green). Only units with the same number of grooves can swap.';
+    } else if (activeTab === 'units') {
+      const u = unitBy[bf.elements.unit.value], n = Number(bf.elements.groove.value);
+      if (u && n) { marks.push({ unit: u.code, shelf: boardBelow(u, n), kind: 'from' }); if (hasBoard(u, n)) marks.push({ unit: u.code, shelf: boardBelow(u, n - 1), kind: 'pick' }); }
+      help.textContent = 'Click a shelf to pick its unit and groove. Orange is the shelf that changes; green is where its items go.';
     } else if (activeTab === 'add') {
       marks.push({ unit: af.elements.unit.value, shelf: Number(af.elements.shelf.value), kind: 'pick' });
       help.textContent = 'Click the shelf the new item will live on.';
@@ -1459,8 +1552,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const wide = window.matchMedia('(min-width: 841px)');
     card.open = wide.matches;                                 // on a wide screen the map sits beside the tool, open; on a phone it waits until asked
     card.addEventListener('toggle', () => { if (card.open && !card.hidden) { view3d.resize(); refresh3d(); } });
-    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'add'].includes(t); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
-    [mf, sf, yf, af].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });
+    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'units', 'add'].includes(t); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
+    [mf, sf, yf, af, wf, bf].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });
     refresh3d();
   }
   // opened by pointing a phone camera at the console's "To the website" code: go straight to that tab and take the page in
@@ -2153,7 +2246,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   $('audit-scope').addEventListener('change', () => { $('audit-all').checked = false; drawGo(); });
   $('audit-go').addEventListener('click', () => { const all = $('audit-all').checked, p = picked(); if (!all && !p.length) return; location.href = './#audit-start=' + encodeURIComponent(all ? 'all' : p.join(',')); });
   // the buttons stand in for the old row of tabs: each opens its tool; Move has its own small switch for a shelf or several
-  const card = document.querySelector('.staff-tool-card'), MOVES = ['move', 'shelf', 'many'];
+  const card = document.querySelector('.staff-tool-card'), MOVES = ['move', 'shelf', 'many', 'units'];
   const taskOf = t => MOVES.includes(t) ? 'move' : t === 'kits' || t === 'lights' ? 'more' : t;
   function mark(task) {
     document.querySelectorAll('.staff-tasks [data-task]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.task === task)));
