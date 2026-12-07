@@ -1087,3 +1087,14 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
   .site-header .header-inner > .brand { flex: 1 1 auto; min-width: 0; }
   .site-header .brand .loki-run { flex: 1 1 auto; width: auto; min-width: 150px; max-width: none; margin-right: 28px; }
 }
+/* tour cards that show the console's screen */
+.tour-card[data-img] { width: min(440px, calc(100vw - 32px)); }
+.tour-img { display: block; width: 100%; height: auto; margin: 0 0 14px; border-radius: 10px; }
+@media (max-width: 640px) { .tour-card[data-img] .tour-img { max-height: 34vh; object-fit: contain; background: #000; } }
+/* home: Categories / Every item, styled like the search switch above it */
+.result-count:has(.view-toggle) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.view-toggle { display: inline-flex; gap: 6px; }
+.view-toggle button { min-height: 0; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--soft); color: var(--ink); font: 650 15px var(--body, inherit); cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.view-toggle button:focus-visible { outline: 3px solid var(--red, #c41230); outline-offset: 2px; }
+.tour-start { text-align: left; }

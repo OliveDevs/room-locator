@@ -893,7 +893,7 @@ function listing(category='',type=''){
     </div>
   </section>
   <section class="catalog-list" aria-labelledby="browse-heading">
-    <div class="catalog-list-heading"><h2 id="browse-heading"${isHome ? '' : ' class="visually-hidden"'}>${isHome ? 'Browse by category' : 'Items'}</h2><p class="result-count" id="count" role="status"></p><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear search</button></div>
+    <div class="catalog-list-heading"><h2 id="browse-heading"${isHome ? '' : ' class="visually-hidden"'}>${isHome ? 'Browse' : 'Items'}</h2><p class="result-count" id="count" role="status"></p><button class="catalog-clear" id="clear-filter" type="button" hidden>Clear search</button></div>
     <div id="kit-hits"></div>
     <div class="item-grid" id="results"></div>
     <button type="button" id="more-items" class="catalog-more" hidden>Show more items</button>
@@ -1055,7 +1055,7 @@ function listing(category='',type=''){
   clear.addEventListener('click', () => { q.value = ''; if (isHome) c.value = ''; draw(); q.focus(); });   // a category page keeps its category
   function draw(){
     if (isHome) Object.assign(homeSearch, { query: q.value, category: c.value, mode });
-    if(isHome)document.getElementById('browse-heading').textContent=q.value.trim()?'Search results':homeSearch.all?'All items':'Browse by category';
+    if(isHome)document.getElementById('browse-heading').textContent=q.value.trim()?'Search results':'Browse';
     const words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), pool=K.filter(k=>(!c.value||k.c===c.value)&&(!type||k.t===type));
     let rows=pool, said='';
     let projects=[];
@@ -1079,17 +1079,20 @@ function listing(category='',type=''){
       if(!rows.length){rows=pool.filter(k=>{const hay=nameHay(k);return words.every(w=>hay.includes(w)||near(w,hay))});if(rows.length)said='Nothing spelled exactly like that. '+rows.length+(rows.length===1?' close match':' close matches')}
       if(!rows.length){const ks=[...new Set(keysOf(words))],need=ks.length<=2?ks.length:Math.ceil(ks.length/2);rows=byUse(pool,words).filter(k=>{const t=wordsOf(k);return ks.filter(w=>has(t,w)||alsoOf(w).some(a=>has(t,a))).length>=need});if(rows.length)said='No item has that name. '+rows.length+(rows.length===1?' item is':' items are')+' good for it'}
     }
-    // the home page opens on the categories; a search, a category or "Show every item" brings the list
+    // the home page opens on the categories; a toggle switches to every item (and back)
+    function homeToggle(all){const el=document.getElementById('count');
+      el.innerHTML='<span class="view-toggle" role="group" aria-label="Show"><button type="button" data-view-all="0" aria-pressed="'+!all+'">Categories</button><button type="button" data-view-all="1" aria-pressed="'+all+'">Every item</button></span><span class="view-count">'+(all?K.length+' items':K.length+' items in '+categories.length+' categories')+'</span>';
+      el.querySelectorAll('[data-view-all]').forEach(b=>b.addEventListener('click',()=>{const want=b.dataset.viewAll==='1';if(homeSearch.all!==want){homeSearch.all=want;draw()}}))}
     if(isHome&&!q.value.trim()&&!c.value&&!homeSearch.all){
       matches=[];document.getElementById('results').innerHTML=installHtml()+categoryCards()+featuredCards();more.hidden=true;clear.hidden=true;
-      document.getElementById('count').innerHTML=K.length+' items in '+categories.length+' categories · <button type="button" class="link-button" id="show-all">Show every item</button>';
-      document.getElementById('show-all').addEventListener('click',()=>{homeSearch.all=true;draw()});
+      homeToggle(false);
       if(liveAvail())RLAvail.watch(document.getElementById('results'));
       document.getElementById('kit-hits').innerHTML='';return;
     }
     matches = rows; drawPage(true);
     clear.hidden = !q.value;
     document.getElementById('count').textContent = rows.length === 1 ? '1 matching item' : rows.length + ' matching items';
+    if(isHome&&!q.value.trim()&&!c.value&&homeSearch.all)homeToggle(true);
     const projectKits=projects.filter(p=>p.kit).map(p=>KITS.find(x=>x.id===p.kit)).filter(Boolean);
     const smartKits=sem&&!projects.length?sem.kits.filter((x,i)=>x[1]>=0.45&&x[1]>=sem.kits[0][1]-0.04).slice(0,2).map(([id])=>KITS.find(x=>x.id===id)).filter(Boolean):[];
     const kits=projects.length?projectKits.slice(0,2):smartKits.length?smartKits:words.length&&(mode==='use'||/good for it/.test(said))?kitsFor(words):[];

@@ -2,74 +2,53 @@
 // page and press a button first (so the tour shows the 3D room, then the flat map, then opens the code), then lights
 // up one part of the page and says what it does. Steps whose part isn't on the page right now are skipped.
 (function () {
+  var typeQ = function (q) { return function () { var e = document.getElementById('query'); if (e && e.value !== q) { e.value = q; e.dispatchEvent(new Event('input', { bubbles: true })); } }; };
   var codeOpen = function (want) { return function () { var t = find('.pdp-code-toggle'); if (t && (t.getAttribute('aria-expanded') === 'true') !== want) t.click(); }; };
   var STUDENT = [
-    { page: 'home', title: 'Hi! Let’s take a quick lap around Lending', text: 'In about two minutes you’ll know how to find any piece of gear, see exactly which shelf it’s on, and get it checked out. Tap Next whenever you’re ready.' },
-    { page: 'home', sel: '.catalog-search', title: 'Search for anything', text: 'Know what you want? Type its name, like tripod or HDMI. Not sure what it’s called? Switch to By project or use and describe what you’re making, like “film an interview”.' },
-    { page: 'home', sel: '.scan-link', title: 'Scan a sticker', text: 'Holding something from Lending? Every item wears a sticker. Scan it with your camera and its page pops right up.' },
-    { page: 'home', sel: '.today-line', title: 'Is Lending open?', text: 'This line tells you if Lending is open right now and when it opens next. “Hours and borrowing rules” has the whole week, loan lengths and late fees.' },
-    { page: 'home', sel: '.catalog-list-heading', also: ['.home-categories'], title: 'Or just browse', text: 'Eight categories, from cameras to sewing machines. Tap one and it splits into kinds, so you can wander until something catches your eye.' },
-    { page: 'home', phoneOnly: true, sel: '.install-bar', title: 'Keep it on your phone', text: 'Add Lending to your home screen and it opens like an app, ready for your next trip to Hunt.' },
-    { page: 'home', sel: '.site-header .nav-drop', title: 'Browse from any page', text: 'The same categories live up here, on every page.' },
-    { page: 'home', sel: '.site-header a[href$="#scan"]', title: 'Scan from anywhere', text: 'This little barcode opens your camera from any page. Point it at a sticker and you’re on that item’s page.' },
-    { page: 'home', sel: '.theme-toggle', title: 'Light or dark', text: 'Easier on the eyes at night. Your pick is remembered on this device.' },
-    { page: '#tPhoto%20%26%20Video', sel: '.kind-links', title: 'Inside a category', text: 'Here’s Photo and video. These narrow it down to one kind, like cameras or lenses.' },
-    { page: '#tPhoto%20%26%20Video', sel: '.item-grid .item-card', title: 'Every card shows its shelf', text: 'Each card tells you where it lives before you even open it. The heart saves it straight from the list.' },
-    { page: 'item', sel: '.pdp-head', also: ['.pdp-top'], title: 'Every item has its own page', text: 'Like this one. You get a photo of the real thing, what it’s good for, and everything you need to use it.' },
-    { page: 'item', act: function () { codeOpen(false)(); press('.pdp-seg button', /3D/); }, sel: '#where', title: 'Exactly where it lives', text: 'The flashing shelf is its home. Go ahead, try it: drag to spin the room around.' },
-    { page: 'item', act: function () { press('.pdp-seg button', /flat/i); }, sel: '#where', title: 'Prefer it flat?', text: 'Same room from above, with its shelf lit up. Use whichever clicks for you.' },
-    { page: 'item', act: codeOpen(false), sel: { phone: '.pdp-card', wide: '#avail, .pdp-card' }, title: 'Is it in right now?', text: 'How many are on the shelf right now, straight from the library catalog. If they’re all checked out, this spot suggests similar things that are in instead.' },
-    { page: 'item', act: codeOpen(true), sel: '.pdp-card .item-code, .item-code', title: 'Light up its shelf', text: 'Tap the code to make it bigger. In Lending right now? Go ahead: hold it up to the scanner on the console and watch its shelf light up. No hunting.' },
-    { page: 'item', act: codeOpen(true), sel: '.pdp-card .pdp-card-remind, .pdp-card-remind, .pdp-card .reminder-top', title: 'Never miss a due date', text: function () { var d = (typeof POLICY !== 'undefined' && POLICY.loanDays) || 3; return 'Loans last ' + d + ' days and are due back at 6 p.m. Put the due date in your calendar in one tap.'; } },
-    { page: 'item', staff: true, act: codeOpen(true), sel: '.pdp-staff', title: 'Staff tools', text: 'You’re signed in as staff, so every item page has shortcuts to move it, edit it, or take it out of Lending.' },
-    { page: 'item', act: codeOpen(false), sel: '.pdp-section-title', also: ['.pdp-guides > .guide-section:not(.pdp-g-more)'], title: 'How to use it', text: 'What to grab before you start and the first steps, written for someone who has never touched one.' },
-    { page: 'item', sel: '.pdp-g-more', title: 'The maker’s manual', text: 'Some items link the maker’s own manual, like this one. Others have a “Good to know” section with the tips people usually learn the hard way.' },
-    { page: 'item', sel: byHeading(/^Often used with/, '.side-block'), title: 'Often used with', text: 'Things people usually borrow alongside it, so you don’t get to your shoot and realize you forgot the card.' },
-    { page: 'item', sel: '.pdp-more .side-block:has(a[href^="#kit"])', title: 'Part of a project bundle', text: 'This item shows up in these bundles. We’ll peek inside one in a moment.' },
-    { page: 'item', sel: '.pdp-more .side-block:has(.problem-form)', title: 'Something off?', text: 'Broken, missing a part, or this page is wrong? Tell Lending here. It goes straight onto the staff repair list.' },
-    { page: 'item', sel: '.heart-row', title: 'Save it for later', text: 'Tap the heart to keep it. Make folders too, one for each class or project.' },
-    { page: 'item', sel: '.site-header a[href$="#saved"]', title: 'Your saved items', text: 'Everything you heart lands up here, sorted into your folders.' },
-    { page: 'item', sel: '.site-header a[href$="#kits"]', title: 'Project bundles', text: 'Making something bigger? Bundles list every piece a project needs. Let’s open them.' },
-    { page: '#kits', sel: '.kit-directory .kit-card', title: 'Pick a project', text: 'Interview, short film, photo shoot, stop motion and more. Pick what you’re making. You can heart a whole bundle too.' },
-    { page: 'kit', sel: { phone: '.kit-follow', wide: '.kit-map, .kit-side' }, title: 'Where everything is', text: 'As you scroll down the list, this little map follows along and lights up the shelf for the piece you’re looking at.', wideText: 'Every piece’s shelf lights up in the color of its number in the list.' },
-    { page: 'kit', sel: '.kit-list', title: 'The whole list', text: 'Every piece you need, with the shelf it’s on. An “or” means something else works just as well.' },
-    { page: 'kit', sel: '.kit-light', title: 'Light them all at once', text: 'Tap Show the code, then hold it up to the console: every shelf for the bundle lights up together. Go ahead and try it next time you’re in Lending.' },
-    { page: 'kit', sel: '.site-header a[href$="#room"]', title: 'The map', text: 'Want the big picture? The map shows the whole room. Let’s go.' },
-    { page: '#room', sel: '.room-units', title: 'Every shelving unit', text: 'Each one in Lending, by name. Pick one to look inside. Drag the room to spin it, or switch to the flat map.' },
-    { page: '#room', act: function () { press('.room-unit-pick', /tripod/i) || press('.room-unit-pick'); }, sel: '#room-detail', title: 'What’s on each shelf', text: 'Shelves count up from the bottom. Tap anything to jump to its page.' },
-    { sel: '.loki-sprite, .loki-run', follow: true, title: 'Meet Loki!', text: 'He patrols the top of every page. Tap him to say hi. And here’s a little Easter egg: pet him three times and he plays fetch with you!' },
-    { title: 'You’re all set!', text: 'Take this tour again anytime from the home page or the bottom of any page. Happy making!' }
+    { page: 'home', title: 'Welcome to Lending!', text: 'A one-minute look at the main things you can do here. Tap Next whenever you’re ready.' },
+    { page: 'home', sel: '.catalog-search', title: 'Find anything', text: 'Search by name, or switch to By project or use and say what you’re making. Typos are fine. Holding something already? Scan its sticker.' },
+    { page: 'home', sel: '.today-line', title: 'Is Lending open?', text: 'Open or closed right now, and when it opens next. The link has the week’s hours, loan lengths and late fees.' },
+    { page: 'home', sel: '.catalog-list-heading', also: ['.home-categories'], title: 'Or just browse', text: 'Eight categories, from cameras to sewing machines. Switch to Every item to see them all at once.' },
+    { page: 'item', sel: '.pdp-head', also: ['.pdp-top'], title: 'Every item has a page', text: 'A photo of the real thing, what it’s good for, and how to use it, sometimes with the maker’s manual.' },
+    { page: 'item', act: function () { codeOpen(false)(); press('.pdp-seg button', /3D/); }, sel: '#where', title: 'Exactly where it lives', text: 'The flashing shelf is its home. Go ahead, drag to spin the room, or switch to the flat map.' },
+    { page: 'item', act: codeOpen(false), sel: { phone: '.pdp-card', wide: '#avail, .pdp-card' }, title: 'Is it in?', text: function () { var d = (typeof POLICY !== 'undefined' && POLICY.loanDays) || 3; return 'How many are on the shelf right now. Code and reminder gives you a code that lights its shelf on the console, and a calendar reminder: ' + d + ' days, due at 6 p.m.'; }, wideText: function () { var d = (typeof POLICY !== 'undefined' && POLICY.loanDays) || 3; return 'How many are on the shelf right now. Next to it: a code that lights its shelf on the console, and a calendar reminder: ' + d + ' days, due at 6 p.m.'; } },
+    { page: 'item', staff: true, act: codeOpen(true), sel: '.pdp-staff', title: 'Staff tools', text: 'You’re signed in as staff, so every page has shortcuts to move, edit or take out the item.' },
+    { page: 'item', act: codeOpen(false), sel: '.heart-row', title: 'Save it for later', text: 'Tap the heart to keep it, in folders for each class or project. Your saved items live behind the heart at the top.' },
+    { page: '#kits', sel: '.kit-directory .kit-card', title: 'Project bundles', text: 'Making something bigger, like a podcast or a short film? A bundle lists every piece you need and lights all their shelves at once.' },
+    { page: '#room', sel: '.room-units', title: 'The map', text: 'The whole room. Pick a unit to see what’s on each shelf.' },
+    { sel: '.loki-sprite, .loki-run', follow: true, title: 'Meet Loki!', text: 'Tap him to say hi. And here’s a little Easter egg: pet him three times and he plays fetch with you!' },
+    { title: 'You’re all set!', text: 'Something broken, or gear you wish Lending had? Tell Lending from any item page or the bottom of the site. Happy making!' }
   ];
+  function isMgr() { try { return localStorage.getItem('rl-role') === 'manager'; } catch (e) { return false; } }
   var openGroup = function (g, fold) { return function () { var b = document.querySelector('.side-picks [data-group="' + g + '"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); var f = fold && document.getElementById(fold); if (f && f.tagName === 'DETAILS') f.open = true; }; };
   var task = function (t) { return function () { var b = document.querySelector('.staff-tasks [data-task="' + t + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }; };
   var STAFF = [
-    { title: 'Staff tools', text: 'What you’ll use on a shift. Try anything in demo mode first: nothing saves.' },
-    { sel: '#signed:not([hidden])', title: 'Who’s signed in', text: 'Your name goes in Change history next to everything you save. Sign out here on a shared computer.' },
-    { sel: '#wait-badge:not([hidden]), .staff-banner h1', title: 'Waiting for the console', text: 'When changes are waiting for the console, a number shows by the title. Tap it to see them.' },
-    { sel: '.staff-tasks', title: 'What to do', text: 'Move, add or edit an item, audit shelves, or update the console. More has project bundles and the wake-up lights.' },
-    { act: task('move'), sel: '#move-kinds', title: 'Moving things', text: 'One item, a pile you’re putting away (scan each sticker), a whole shelf, several from one shelf, or a unit or shelf board.' },
-    { sel: '.room3d-card:not([hidden]), .staff-main .room3d-wrap', title: 'The room', text: 'Open the room map, then tap the shelf something is going to.', wideText: 'Tap a shelf to see what’s on it. While moving something, tap the shelf it’s going to.' },
-    { act: task('audit'), sel: '#audit-panel .tool-note, #audit-panel', title: 'Audit', text: 'Walk a unit shelf by shelf and scan what’s on each one. At the end you see what’s missing or on the wrong shelf.' },
-    { act: task('sync'), sel: '#tool-sync', title: 'Update the console', text: 'Changes go to the website at once. This is how they reach the console in the room. Standing at the console? Go ahead: scan the code and watch it catch up.' },
-    { act: function () { task('more')(); var b = document.querySelector('#task-more [data-tab="lights"]'); if (b) b.click(); var d = document.getElementById('lights'); if (d && !d.open) d.open = true; }, sel: '#lights', title: 'Wake-up lights', text: 'Design the light show the console plays when it wakes up. Go ahead, try one: pick a design and watch it play on the 3D room. Near the console? Scan its code and see the real shelves do it.' },
-    { act: openGroup('g-records', 'repairs'), sel: '#repairs', title: 'Repair list', text: 'Problems students report from an item’s page. Mark each one fixed when it is.' },
-    { site: 'public', page: 'item', act: codeOpen(true), sel: '.pdp-staff', title: 'Staff tools on every item', text: 'While you’re signed in, every item page has these at the bottom: move it, edit its details or photo, or take it out of Lending. Next takes you back to the staff page.' },
-    { act: openGroup('g-settings', 'this-device'), sel: '#this-device', title: 'Demo mode', text: 'Turn it on to practise. Everything looks real but nothing goes to the website or the console.' },
-    { act: task('move'), title: 'That’s it', text: 'The staff manual is under Manuals. Take this tour again from Help.' }
+    { title: function () { return isMgr() ? 'Staff tools for managers' : 'Staff tools'; }, text: 'A quick look at what you can do here. Practise anything in demo mode first: nothing saves.' },
+    { sel: '#connect:not([hidden]), #signed:not([hidden])', title: 'Signing in', text: 'Student staff scan the Staff page code in the console’s staff mode. Managers type their passcode. Your name goes next to every change.' },
+    { sel: '.staff-tasks', title: 'Six buttons', text: 'Move, Add and Edit items. Audit shelves with your phone. Console keeps the console in step. More has project bundles and the wake-up lights.' },
+    { act: task('move'), sel: '#move-kinds', title: 'Moving things', text: 'One item, a pile you’re putting away (scan each sticker), a whole shelf, several at once, or a unit or board. Pick where it goes on the map.' },
+    { act: task('sync'), sel: '#tool-sync', title: 'Keep the console in step', text: 'Changes save to the website at once. Show this code at the console’s scanner and it catches up. The number by the title says how many are waiting.' },
+    { sel: '.side-picks', title: 'Records, settings and help', text: function () { return 'Records: change history (with Undo), the repair list' + (isMgr() ? ', gear requests' : '') + ' and the inventory spreadsheet. Settings: demo mode, stand-ins' + (isMgr() ? ', student staff access' : '') + '. Plus the manuals.'; } },
+    { site: 'public', page: 'item', act: codeOpen(true), sel: '.pdp-staff', title: 'On every item page too', text: 'While you’re signed in, every item page has these: move it, edit it, or take it out of Lending. Next takes you back.' },
+    { act: task('move'), title: 'That’s it', text: 'The staff manual has every step. To show someone the console and the website together, use the showcase tour.' }
   ];
-  var MANAGER = [
-    { title: 'Staff tools for managers', text: 'Everything student staff do, plus gear requests, student staff access and checks.' },
-    STAFF[1],
-    { sel: '.staff-banner h1', title: 'Numbers by the title', text: 'Changes waiting for the console, new gear requests and things to fix. Tap one to jump there.' },
-    STAFF[3], STAFF[4], STAFF[5], STAFF[6], STAFF[7], STAFF[8],
-    { act: openGroup('g-records', 'requests'), sel: '#requests:not([hidden])', title: 'Gear requests', text: 'What students wish Lending had, from the Google Form. The same request from several people is counted together.' },
-    STAFF[9],
-    { act: openGroup('g-records', 'inventory'), sel: '#inventory', title: 'Inventory spreadsheet', text: 'The full list, a sheet for checking shelves by hand, or a photo list. Opens in Excel, Numbers or Google Sheets.' },
-    { act: openGroup('g-settings', 'access'), sel: '#access', title: 'Student staff access', text: 'Choose what student staff can do. Taking items out of Lending stays off until you turn it on.' },
-    { act: openGroup('g-settings', 'loan-rules'), sel: '#loan-rules', title: 'Hours', text: 'Read from IDeATe’s calendar twice a day. To change hours or breaks, change that calendar.' },
-    { act: openGroup('g-settings', 'checks'), sel: '#checks', title: 'Check everything', text: 'Looks for mistakes across the inventory, the room and the console in one go.' },
-    STAFF[10], STAFF[11],
-    { act: task('move'), title: 'That’s it', text: 'The staff manual is under Manuals. Take this tour again from Help.' }
+
+  // The showcase: the console and the website together, in the order a new person would use them. Console stops show
+  // the console's own screen, so whoever is presenting can match it on the box.
+  var SHOW = [
+    { site: 'public', page: 'home', img: 'tour-img/room-locator.jpg', title: 'The Room Locator', text: 'Three parts that work together: a model of the room where every shelf has a light, the console on the desk, and this website.' },
+    { site: 'public', page: 'home', img: 'tour-img/console-home.jpg', title: 'At the console: find anything', text: 'Scan a barcode, type a name or what you want to do, or pick a picture with Up, Down and Select. Go ahead, try one.' },
+    { site: 'public', page: 'home', img: 'tour-img/console-item.jpg', title: 'At the console: its shelf lights up', text: 'The screen names the shelf and it lights up on the model. Scan the code on the screen with your phone to open its page.' },
+    { site: 'public', page: 'item', sel: '.pdp-head', also: ['.pdp-top'], title: 'On the website: its page', text: 'The same item: a photo, where it lives in 3D, how many are in, and how to use it. Search works the same as the console.' },
+    { site: 'public', page: 'item', act: codeOpen(true), sel: '.pdp-card .item-code, .item-code', title: 'Website to console', text: 'Go ahead: hold this code up to the console’s scanner and the real shelf lights up. Tap it to make it bigger.' },
+    { site: 'public', page: 'item', img: 'tour-img/console-put-away.jpg', act: codeOpen(false), title: 'At the console: putting things away', text: 'Scan each thing that came back. Every shelf lights in its own color, listed on the screen.' },
+    { site: 'public', page: 'kit', sel: '.kit-light', title: 'Project bundles', text: 'A bundle lists everything a project needs. Show its code at the console and every shelf lights up together.' },
+    { site: 'public', page: 'home', img: 'tour-img/console-staff-mode.jpg', title: 'At the console: staff mode', text: 'Down past the last picture, Select, then the staff PIN. Scan the Staff page code with your phone and the staff page opens, signed in.' },
+    { site: 'staff', sel: '.staff-tasks', title: 'The staff page', text: 'Move, add or edit items, audit shelves, and keep the console in step. Demo mode lets anyone practise.' },
+    { site: 'staff', act: task('move'), sel: '#move-kinds', title: 'Move something', text: 'Pick what’s moving and tap where it goes on the map. Or the same on the console: open the item, press Down, pick the shelf.' },
+    { site: 'staff', act: task('sync'), sel: '#tool-sync', title: 'Keep them in step', text: 'Website changes reach the console when you show this code at the scanner. Console changes come back with Send to website in staff mode.' },
+    { site: 'staff', sel: '.loki-sprite, .loki-run', follow: true, title: 'Meet Loki!', text: 'He walks along the top of the website and lives on the console’s screen. Pet him three times on the website and he plays fetch!' },
+    { site: 'staff', act: task('move'), title: 'That’s the Room Locator', text: 'The manuals have every step. Start this showcase again from the staff page anytime.' }
   ];
 
   var steps, i, box, card, onKey, raf = 0, target = null, extra = [], last = '';
@@ -100,7 +79,7 @@
   function build() {
     box = document.createElement('div'); box.className = 'tour-light'; box.setAttribute('aria-hidden', 'true');
     card = document.createElement('div'); card.className = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-live', 'polite'); card.tabIndex = -1;
-    card.innerHTML = '<h2 class="tour-title"></h2><p class="tour-text"></p><div class="tour-row"><button type="button" class="link-button tour-end">End tour</button><span class="tour-count"></span><button type="button" class="link-button tour-back">Back</button><button type="button" class="tour-next">Next</button></div>';
+    card.innerHTML = '<img class="tour-img" alt="The console screen for this step" hidden><h2 class="tour-title"></h2><p class="tour-text"></p><div class="tour-row"><button type="button" class="link-button tour-end">End tour</button><span class="tour-count"></span><button type="button" class="link-button tour-back">Back</button><button type="button" class="tour-next">Next</button></div>';
     card.style.visibility = 'hidden'; box.style.visibility = 'hidden';   // shown once the first stop is ready
     document.body.appendChild(box); document.body.appendChild(card);
     card.querySelector('.tour-end').onclick = end;
@@ -161,7 +140,8 @@
       card.style.visibility = box.style.visibility = '';
       box.classList.add('tour-move'); clearTimeout(box._t); box._t = setTimeout(function () { if (box) box.classList.remove('tour-move'); }, 320);   // slide between stops, then follow instantly
       target = el || null; extra = (s.also || []).map(find).filter(Boolean); last = '';
-      card.querySelector('.tour-title').textContent = s.title;
+      card.querySelector('.tour-title').textContent = typeof s.title === 'function' ? s.title() : s.title;
+      var im = card.querySelector('.tour-img'); if (s.img) { im.src = s.img; im.hidden = false; card.setAttribute('data-img', ''); } else { im.hidden = true; im.removeAttribute('src'); card.removeAttribute('data-img'); }
       var tx = (innerWidth > 640 && s.wideText) || s.text; card.querySelector('.tour-text').textContent = typeof tx === 'function' ? tx() : tx;
       card.querySelector('.tour-count').textContent = (n + 1) + ' of ' + steps.length;
       card.querySelector('.tour-back').hidden = n === 0;
@@ -184,10 +164,11 @@
   window.startTour = function (w, at, dir) {
     end(); which = w;
     var mgr = false; try { mgr = localStorage.getItem('rl-role') === 'manager'; } catch (e) {}
-    steps = w === 'staff' ? (mgr ? MANAGER : STAFF) : STUDENT;
+    steps = w === 'showcase' ? SHOW : w === 'staff' ? STAFF.filter(function (x) { return !x.mgr || mgr; }) : STUDENT;
     steps = steps.filter(function (x) { return (!x.staff || signedIn()) && (!x.phoneOnly || innerWidth <= 640); });   // students don't see staff-only stops; laptops skip the home-screen one
     build(); document.documentElement.classList.add('touring'); show(at || 0, dir || 1);
   };
+  if (/[?&]tour=showcase/.test(location.search)) { try { sessionStorage.setItem('rl-tour', JSON.stringify({ which: 'showcase', at: 0, dir: 1 })); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); }
   // a tour that crossed from one page to the other carries on here, once the item list has loaded
   try {
     var carry = JSON.parse(sessionStorage.getItem('rl-tour') || 'null');
