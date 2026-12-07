@@ -1,8 +1,8 @@
 {
-  "note": "Fetch, Loki! leaderboard. The game sends initials and a score to this Google Form (Loki fetch scores, in Diana's Drive). Its sheet's Form Responses 1 tab is published as CSV for the board. To remove a score, delete its row in the sheet.",
-  "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfBVQByTEoP9WqrRk_aUlx3oPVVdYmhWeraEDRqmTt6ZgeoJg/formResponse",
-  "nameField": "entry.2023648833",
-  "scoreField": "entry.1689487154",
-  "sheetCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSEocwJuCsLFlxXS-dCkh9wE96nO8rxXROMKDBoaI6QzrFAQHHkCVkDe1qjhbIGef6iI0LygesMXRLw/pub?gid=1995130338&single=true&output=csv",
-  "sheetUrl": "https://docs.google.com/spreadsheets/d/1eA48vAX38YIwDOrolOZX9AZ-o4u9I9OuSd5AJ9Cs8zg/edit"
+  "note": "Fetch, Loki! leaderboard. The game sends initials and a score to the Google Form 'Loki fetch scores' in the IDeATe Lending - what to go over folder. Its sheet's Form Responses 1 tab is published as CSV for the board. To remove a score, delete its row in the sheet.",
+  "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSe7hAB8pfO5gOUjGFRVbsPfdwo8tjYl1PB6669kQN1Y6k19PA/formResponse",
+  "nameField": "entry.888489614",
+  "scoreField": "entry.1545968647",
+  "sheetCsv": "https://docs.google.com/spreadsheets/d/e/2PACX-1vScXJlJ19JymsIBjlAaf2govCfvw7wY1odOixtGjEP9apTJD5mJlADy6udtfU_vkqhcwq8Acw-Xj-vf/pub?gid=2016773143&single=true&output=csv",
+  "sheetUrl": "https://docs.google.com/spreadsheets/d/1ppsAHrKCsTMPtTyl5N8inSqMB5_fk8LYswpSZcQ434g/edit"
 }

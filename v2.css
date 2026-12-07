@@ -1098,20 +1098,45 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .view-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .view-toggle button:focus-visible { outline: 3px solid var(--red, #c41230); outline-offset: 2px; }
 .tour-start { text-align: left; }
-/* Endless Fetch: the overlay scrolls if the leaderboard makes it tall; the board itself stays plain */
-.lg-start { overflow: auto; place-content: safe center; }
-.lg-start p { max-width: 400px; justify-self: center; }
-.lg-mult { color: var(--red, #c41230); }
-.lg-board { justify-self: center; width: min(300px, 100%); color: #1d1d1b; text-align: left; }
-.lg-board h3 { margin: 4px 0 6px; font-size: 15px; text-align: center; }
-.lg-board ol { margin: 0; padding: 0 0 0 26px; font-size: 15px; }
-.lg-board li { padding: 2px 0; }
-.lg-board li span { display: inline-block; min-width: 3.2em; font-weight: 700; letter-spacing: .08em; }
-.lg-board li b { float: right; font-variant-numeric: tabular-nums; }
-.lg-board li.lg-me { color: var(--red, #c41230); }
-.lg-board p { margin: 0; text-align: center; }
+/* Fetch, Loki!: rules, the final score, and the top 10 with a podium for the first three */
+.lg-start { overflow: auto; place-content: start center; align-content: safe center; gap: 14px; padding: 20px 22px; color: #1d1d1b; }
+.lg-rules { max-width: 460px; text-align: left; }
+.lg-rules h3, .lg-board h3 { margin: 0 0 4px; font: 800 22px/1.2 var(--display, system-ui); text-align: center; color: #1d1d1b; }
+.lg-lede { margin: 0 0 10px !important; text-align: center; max-width: none !important; }
+.lg-rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lg-rules li { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; font-size: 15px; line-height: 1.35; }
+.lg-pics { display: flex; justify-content: center; gap: 2px; }
+.lg-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 18px; }
+.lg-go { min-width: 150px; font-size: 18px !important; padding: 13px 28px !important; }
+.lg-link { border: 0; background: none; padding: 4px 2px; font: 650 15px inherit; color: #1d1d1b; text-decoration: underline; text-decoration-color: var(--red, #c41230); text-underline-offset: 3px; cursor: pointer; }
+.lg-final { display: grid; justify-items: center; gap: 2px; margin: 0 !important; max-width: none !important; }
+.lg-final-score { font: 800 64px/1 var(--display, system-ui); letter-spacing: -.02em; color: #1d1d1b; font-variant-numeric: tabular-nums; }
+.lg-rank { margin: 0 !important; font-size: 16px; color: #1d1d1b; }
+.lg-rank strong { color: var(--red, #c41230); }
+.lg-board { justify-self: center; width: min(400px, 100%); color: #1d1d1b; }
+.lg-board-empty { margin: 0; text-align: center; }
+.lg-podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; margin: 10px 0 6px; }
+.lg-pod { display: grid; justify-items: center; gap: 2px; }
+.lg-pod img { display: block; width: 66px; height: auto; margin-bottom: -2px; }
+.lg-pod-name { font: 800 22px/1.1 var(--display, system-ui); letter-spacing: .1em; }
+.lg-pod-score { font: 700 14px/1.2 system-ui, sans-serif; color: #55554f; font-variant-numeric: tabular-nums; }
+.lg-pod-step { display: grid; place-items: center; width: 100%; margin-top: 6px; border-radius: 10px 10px 0 0; color: #fff; }
+.lg-pod-step b { font: 800 26px/1 var(--display, system-ui); }
+.lg-pod-1 .lg-pod-step { height: 92px; background: #d9a514; }
+.lg-pod-2 .lg-pod-step { height: 66px; background: #9aa2ab; }
+.lg-pod-3 .lg-pod-step { height: 48px; background: #b9773f; }
+.lg-pod-open .lg-pod-name { color: #b7b4ab; }
+.lg-pod.lg-me .lg-pod-name { color: var(--red, #c41230); }
+.lg-rest { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: lgr 3; border-top: 2px solid #1d1d1b; }
+.lg-rest li { counter-increment: lgr; display: grid; grid-template-columns: 2.2em 1fr auto; align-items: baseline; padding: 6px 4px; border-bottom: 1px solid #e3e0d8; font-size: 16px; }
+.lg-rest li::before { content: counter(lgr); color: #8a877e; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lg-rest li span { font-weight: 800; letter-spacing: .1em; }
+.lg-rest li b { font-variant-numeric: tabular-nums; }
+.lg-rest li.lg-me { color: var(--red, #c41230); }
 .lg-name { display: flex; flex-wrap: wrap; justify-content: center; align-items: end; gap: 8px; color: #1d1d1b; }
 .lg-name label { display: grid; gap: 4px; font-size: 14px; font-weight: 650; text-align: left; }
-.lg-name input { width: 5.5em; min-height: 40px; padding: 6px 10px; font: 700 20px/1 inherit; letter-spacing: .15em; text-transform: uppercase; text-align: center; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #1d1d1b; }
-.lg-name button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1d1d1b; color: #fff; font: 700 15px inherit; cursor: pointer; }
-.lg-sent { color: #1d1d1b; }
+.lg-name input { width: 5.5em; min-height: 42px; padding: 6px 10px; font: 800 22px/1 inherit; letter-spacing: .15em; text-transform: uppercase; text-align: center; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #1d1d1b; }
+.lg-name input[readonly] { border-color: transparent; background: transparent; }
+.lg-name button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: #1d1d1b; color: #fff; font: 700 15px inherit; cursor: pointer; }
+.lg-name button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 520px) { .lg-final-score { font-size: 52px; } .lg-rules li { grid-template-columns: 64px 1fr; font-size: 14px; } .lg-pics img { width: 32px; height: 32px; } }

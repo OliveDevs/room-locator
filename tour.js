@@ -60,7 +60,7 @@
     { site: 'public', page: 'item', sel: byHeading(/^Often used with/, '.side-block'), title: 'Often used with', text: 'What people usually borrow alongside it.' },
     { site: 'public', page: 'item', sel: '.pdp-more .side-block:has(.problem-form)', title: 'Something off?', text: 'Students report broken or missing parts here. It lands on the staff repair list.' },
     { site: 'public', page: 'out', sel: '.avail-alts', title: 'All checked out?', text: 'When everything of an item is out, its page suggests similar things that are in right now.' },
-    { site: 'public', page: 'item', img: 'tour-img/console-put-away.jpg', act: codeOpen(false), title: 'At the console: putting things away', text: 'Scan each thing that came back. Every shelf lights in its own color, listed on the screen. Back turns the lights off.' },
+    { site: 'public', page: 'item', img: 'tour-img/console-put-away.jpg', act: codeOpen(false), title: 'At the console: putting things away', text: 'Try it: grab three things off the shelves and scan them at the console, one after another. Each one’s shelf lights up in its own color, listed on the screen. Back turns the lights off.' },
     { site: 'public', page: 'kit', sel: { phone: '.kit-follow', wide: '.kit-map, .kit-side' }, title: 'Project bundles', text: 'Everything a project needs, like an interview or a short film, with where each piece lives.' },
     { site: 'public', page: 'kit', sel: '.kit-light', title: 'Light a whole bundle', text: 'Show the code for the console and hold it to the scanner.' },
     { site: 'public', page: 'kit', img: 'tour-img/console-bundle.jpg', title: 'At the console: every piece lit', text: 'Every piece lights up at once, each in its own color. Up and Down pick one and its shelf blinks.' },
