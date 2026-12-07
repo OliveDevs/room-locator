@@ -3,7 +3,8 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp
 const search = query => 'https://www.google.com/search?q=' + encodeURIComponent(query);
 let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS=[];
 // Loan rules: how long a loan is, what time it's due (always 6 p.m.), and the last return day of the semester
-let POLICY={loanDays:3,dueTime:'18:00',semesterEnd:'',semesterName:'semester'};
+// the last resort if IDeATe's calendar was never read or doesn't reach a day: Lending's usual week
+let POLICY={loanDays:3,dueTime:'18:00',semesterEnd:'',semesterName:'semester',week:{mon:['10:00','20:00'],tue:['10:00','20:00'],wed:['10:00','20:00'],thu:['10:00','20:00'],fri:['10:00','20:00'],sat:['12:00','20:00'],sun:['12:00','20:00']},hours:'Usually weekdays 10 a.m. to 8 p.m. and weekends noon to 8 p.m. Check IDeATe\u2019s calendar for breaks'};
 const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);if(h===12&&!m)return 'noon';return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' a.m.':' p.m.')};
 // Semesters, breaks and due-back days are worked out from IDeATe's calendar (calTerms). policy.json is only a saved
 // copy used where the calendar doesn't reach.
@@ -13,7 +14,7 @@ const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);if(h==
 let HOURS=null;
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const minsOf=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
-const hoursFresh=()=>!!(HOURS&&HOURS.days&&HOURS.fetched&&Date.now()-Date.parse(HOURS.fetched)<45*864e5);
+const hoursFresh=()=>!!(HOURS&&HOURS.days&&Object.prototype.hasOwnProperty.call(HOURS.days,isoOf(new Date())));
 const dayKind=label=>/clos/i.test(label)?'closed':/due back/i.test(label)?'due':/pickups? only/i.test(label)?'pickups':/returns? only/i.test(label)?'returns':/by request/i.test(label)?'request':'open';
 function dayInfo(iso){
   if(!hoursFresh()||!Object.prototype.hasOwnProperty.call(HOURS.days,iso))return undefined;
@@ -110,7 +111,7 @@ function applyTerm(){
   const t=POLICY.terms.find(x=>x.start&&x.end&&x.start<=today&&today<=x.end);
   const nice=s=>new Date(s+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'}),after=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+1);return iso(d)};
   if(!t){const next=POLICY.terms.filter(x=>x.start>today).sort((a,b)=>a.start<b.start?-1:1)[0];
-    const now=POLICY.between==='loans'?null:{kind:'closed',text:'Nothing goes out between semesters'+(next?'. Borrowing starts again '+nice(next.start)+'.':'.')};
+    const now=POLICY.between==='loans'||!next?null:{kind:'closed',text:'Nothing goes out between semesters'+(next?'. Borrowing starts again '+nice(next.start)+'.':'.')};
     POLICY={...POLICY,semesterEnd:'',semesterName:'semester',cutoffWhy:'',cutoffs:[],now};return}
   const brk=(t.breaks||[]).find(b=>b.start&&b.start<=today&&today<=(b.end||b.start));
   const now=brk?{kind:'break',text:'It\u2019s '+brk.name+': nothing goes out until '+nice(after(brk.end||brk.start))+'.'}:t.mode==='request'?{kind:'request',text:'Over the summer, borrowing is by request only, for classes and departments. Email help@ideate.cmu.edu two business days before you need it.'}:null;
@@ -125,7 +126,7 @@ function applyTerm(){
       cal.push({date:iso,why:brk?'the day before '+brk.name:iso>=t.end||(new Date(t.end+'T12:00')-new Date(iso+'T12:00'))/864e5<=3?'the end of the '+(t.name||'semester'):'Lending’s due-back day'})}
     if(cal.length){const rest=cutoffs.filter(c=>c.date>lastCal);cutoffs.splice(0,cutoffs.length,...cal.filter(c=>c.date<=(t.end>lastCal?lastCal:'9999')).concat(rest));}}
   if(!cutoffs.length)cutoffs.push({date:t.end,why:'the end of the '+(t.name||'semester')});
-  POLICY={...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:cutoffs[0].date,semesterName:t.name||'semester',cutoffWhy:cutoffs[0].why,cutoffs,now,hours:t.hours||'',week:t.week||null};
+  POLICY={...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:cutoffs[0].date,semesterName:t.name||'semester',cutoffWhy:cutoffs[0].why,cutoffs,now,hours:t.hours||POLICY.hours,week:t.week||POLICY.week};
 }
 // how many loan days are really left: the usual loan, or fewer when the semester ends first
 function loanDaysLeft(){const end=semesterEndDate(),days=Number(POLICY.loanDays)||3;if(!end||end<new Date())return days;const a=new Date();a.setHours(0,0,0,0);const b=new Date(end);b.setHours(0,0,0,0);return Math.min(days,Math.max(0,Math.round((b-a)/864e5)))}

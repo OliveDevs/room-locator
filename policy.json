@@ -1,5 +1,5 @@
 {
-  "note": "Loan rules the website uses for return reminders and the rules page. Staff change these on the staff page, under Settings, Loan rules.",
+  "note": "Backup only. The website takes hours, breaks, due-back days and semesters from IDeATe's calendar (hours.json). These semester dates are used only for days that calendar copy doesn't reach. Loans are due at 6 p.m.",
   "between": "closed",
   "loanDays": 3,
   "dueTime": "18:00",

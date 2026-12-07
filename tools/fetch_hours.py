@@ -64,14 +64,20 @@ def lending_day(date):
 
 def main():
     today = datetime.date.today()
+    try: old = json.load(open('hours.json')).get('days', {})
+    except Exception: old = {}
     days, problems = {}, 0
     for i in range(-7, DAYS):
         d = (today + datetime.timedelta(days=i)).isoformat()
         try: days[d] = lending_day(d)
         except Exception as e:
             problems += 1; print('skipped', d, e, file=sys.stderr)
+            if d in old: days[d] = old[d]          # a day that didn't load keeps what the last good copy said
         time.sleep(0.4)
     if problems > DAYS // 3: sys.exit('IDeATe calendar could not be read; hours.json left as it was')
+    # a calendar with Lending open on no day at all means the page changed, not that Lending shut for ten months
+    if not any(b for v in days.values() for b in v if not re.search(r'clos', b[2], re.I)):
+        sys.exit('IDeATe calendar shows Lending open on no day at all; hours.json left as it was')
     out = {'note': "IDeATe Lending's hours, copied twice a day from IDeATe's space calendar (Lending Office Hours, A29). "
                    "Each day lists its blocks: [opens, closes, what the calendar says]. An empty day is closed. Change the hours in that calendar, not here.",
            'source': 'https://ideate.cmu.edu/about/hours-of-operation.html',
