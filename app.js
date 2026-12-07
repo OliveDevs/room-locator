@@ -1487,22 +1487,27 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.quer
 document.addEventListener('submit',e=>{const f=e.target.closest('.new-folder');if(!f)return;e.preventDefault();const name=f.elements.name.value.trim();if(!name)return;const v=savedGet(),row=f.closest('.heart-row'),h=row&&row.querySelector('.heart').dataset.h;
   v.lists.push({id:Date.now().toString(36),name,items:h?[h]:[]});savedPut(v);if(row)redrawHeart(row,h);else{savedCount();route()}});
 function savedCount(){const v=savedGet(),n=new Set(v.lists.flatMap(l=>l.items)).size+v.kits.length;document.querySelectorAll('a.nav-icon[href$="#saved"]').forEach(a=>{if(n)a.dataset.count=n;else delete a.dataset.count;a.setAttribute('aria-label','Saved items'+(n?' ('+n+')':''));a.dataset.tip='Saved items'+(n?' ('+n+')':'')})}
-// ticks for what's already in hand, per folder, for today only
+// what's already in hand, per folder, for today only: {item: how many grabbed}
 const gotKey=id=>'rl-got-'+id+'-'+new Date().toDateString();
-function gotGet(id){try{return new Set(JSON.parse(localStorage.getItem(gotKey(id))||'[]'))}catch(e){return new Set()}}
-function gotPut(id,g){try{localStorage.setItem(gotKey(id),JSON.stringify([...g]))}catch(e){}}
-// a folder's items, the way you'd walk the room: one heading per unit, top shelf first, the shelf number big; ticked ones drop to the end
-function savedGroups(id,items,shared,whereOf){
-  const got=shared?new Set():gotGet(id),order=new Map((ROOM.units||[]).map((u,i)=>[u.code==='DOO'?'UND':u.code,i]));
+function gotGet(id){try{const g=JSON.parse(localStorage.getItem(gotKey(id))||'{}');return Array.isArray(g)?Object.fromEntries(g.map(h=>[h,99])):g}catch(e){return {}}}
+function gotPut(id,g){try{localStorage.setItem(gotKey(id),JSON.stringify(g))}catch(e){}}
+const needOf=(l,h)=>Math.max(1,(l.qty&&l.qty[h])||1);
+// a folder's items, the way you'd walk the room: one heading per unit, top shelf first, the shelf number big.
+// Each says how many to get; the circle counts up as you grab them, and finished ones drop to the end.
+function savedGroups(l,items,shared,whereOf){
+  const got=shared?{}:gotGet(l.id),order=new Map((ROOM.units||[]).map((u,i)=>[u.code==='DOO'?'UND':u.code,i]));
+  const need=k=>needOf(l,k.h),have=k=>Math.min(got[k.h]||0,need(k)),done=k=>have(k)>=need(k);
   const unitOf=k=>ROOM.units.find(x=>x.code===k.u),shelf=k=>{const u=unitOf(k);return u?boardFor(u,k.s):0};
-  const row=k=>'<li'+(got.has(k.h)?' class="got"':'')+'>'+(shared?'':'<button type="button" class="saved-got" data-h="'+k.h+'" aria-pressed="'+got.has(k.h)+'" aria-label="'+(got.has(k.h)?'Not grabbed yet: ':'Got it: ')+esc(k.n)+'"></button>')
-    +'<a href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong>'+(k.x===0?'<small>No longer in Lending</small>':!unitOf(k)?'<small>'+esc(whereOf(k))+'</small>':'')+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</span>'+(unitOf(k)&&k.x!==0?'<b class="saved-shelf">Shelf '+shelf(k)+'</b>':'')+'</a>'
-    +(shared?'':'<button type="button" class="saved-drop" data-h="'+k.h+'" aria-label="Remove '+esc(k.n)+'">Remove</button>')+'</li>';
-  const todo=items.filter(k=>!got.has(k.h)),done=items.filter(k=>got.has(k.h)),groups=new Map();
+  const circle=k=>{const n=need(k),h=have(k);return '<button type="button" class="saved-got" data-h="'+k.h+'" aria-pressed="'+done(k)+'" aria-label="'+(done(k)?'Untick ':'Got one: ')+esc(k.n)+(n>1?', '+h+' of '+n:'')+'">'+(n>1&&!done(k)?'<span>'+h+'/'+n+'</span>':'')+'</button>'};
+  const row=k=>'<li'+(done(k)?' class="got"':'')+'>'+(shared?'':circle(k))
+    +'<a href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong>'+(k.x===0?'<small>No longer in Lending</small>':!unitOf(k)?'<small>'+esc(whereOf(k))+'</small>':'<small>Shelf '+shelf(k)+(k.x>1?' · Lending has '+k.x:'')+'</small>')+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</span>'+(shared?'':'')+'<b class="saved-need" aria-label="Get '+need(k)+'">× '+need(k)+'</b></a>'
+    +(shared?'':'<div class="saved-edit"><div class="saved-qty"><button type="button" data-h="'+k.h+'" data-d="-1" aria-label="One fewer"'+(need(k)<=1?' disabled':'')+'>−</button><button type="button" data-h="'+k.h+'" data-d="1" aria-label="One more"'+(k.x&&need(k)>=k.x?' disabled':'')+'>+</button></div><button type="button" class="saved-drop" data-h="'+k.h+'" aria-label="Remove '+esc(k.n)+'">Remove</button></div>')+'</li>';
+  const todo=items.filter(k=>!done(k)),fin=items.filter(done),groups=new Map();
   todo.slice().sort((a,b)=>(order.get(a.u==='DOO'?'UND':a.u)??999)-(order.get(b.u==='DOO'?'UND':b.u)??999)||shelf(b)-shelf(a)).forEach(k=>{const u=unitOf(k),name=u?(u.code==='UND'||u.code==='DOO'?'Under the Desk':u.name):'Elsewhere';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(k)});
-  return (todo.length?'':'<p class="saved-all">You’ve got everything on this list.</p>')
+  const total=items.reduce((t,k)=>t+need(k),0),gotN=items.reduce((t,k)=>t+have(k),0);
+  return (shared?'':'<p class="saved-progress">'+(todo.length?'<strong>'+gotN+' of '+total+'</strong> grabbed. Tap the circle each time you take one.':'<strong>You’ve got everything.</strong> Take it all to the desk to check out.')+'</p>')
     +[...groups].map(([name,ks])=>'<h3 class="saved-unit">'+esc(name)+'</h3><ul class="saved-items">'+ks.map(row).join('')+'</ul>').join('')
-    +(done.length?'<h3 class="saved-unit">Got it ('+done.length+')</h3><ul class="saved-items">'+done.map(row).join('')+'</ul><button type="button" class="link-button saved-again">Untick everything</button>':'');
+    +(fin.length?'<h3 class="saved-unit">Got it ('+fin.length+')</h3><ul class="saved-items">'+fin.map(row).join('')+'</ul><button type="button" class="link-button saved-again">Untick everything</button>':'');
 }
 function savedView(arg){
   document.title='Saved items · IDeATe Lending';
@@ -1517,12 +1522,13 @@ function savedView(arg){
     +(shared?'<button type="button" class="saved-keep">Save this folder</button>':'')
     +lists.map(l=>{const items=l.items.map(h=>ALL.find(k=>k.h===h)).filter(Boolean);
       return '<section class="saved-folder" data-list="'+l.id+'"><div class="saved-head"><h2>'+esc(l.name)+'</h2><span>'+items.length+(items.length===1?' item':' items')+'</span></div>'
-        +(items.length?savedGroups(l.id,items,shared,whereOf):'<p class="saved-empty">Nothing in this folder yet.</p>')
+        +(items.length?savedGroups(l,items,shared,whereOf):'<p class="saved-empty">Nothing in this folder yet.</p>')
         +(items.length?'<div class="saved-tools">'+(shared?'':'<button type="button" class="saved-share">Copy share link</button>')+'<button type="button" class="saved-light">Light their shelves at the console</button>'+(shared||l.id==='s'?'':'<button type="button" class="saved-rename">Rename</button><button type="button" class="saved-delete">Delete folder</button>')+'</div><div class="saved-code" hidden></div>':(shared||l.id==='s'?'':'<div class="saved-tools"><button type="button" class="saved-delete">Delete folder</button></div>'))+'</section>'}).join('')
     +'</div>';
   const listOf=el=>lists.find(l=>l.id===el.closest('.saved-folder').dataset.list);
-  app.querySelectorAll('.saved-got').forEach(b=>b.onclick=()=>{const id=b.closest('.saved-folder').dataset.list,g=gotGet(id);g.has(b.dataset.h)?g.delete(b.dataset.h):g.add(b.dataset.h);gotPut(id,g);route()});
-  app.querySelectorAll('.saved-again').forEach(b=>b.onclick=()=>{gotPut(b.closest('.saved-folder').dataset.list,new Set());route()});
+  app.querySelectorAll('.saved-got').forEach(b=>b.onclick=()=>{const l=listOf(b),g=gotGet(l.id),h=b.dataset.h,n=needOf(l,h);g[h]=Math.min(g[h]||0,n)>=n?0:(g[h]||0)+1;gotPut(l.id,g);route()});
+  app.querySelectorAll('.saved-again').forEach(b=>b.onclick=()=>{gotPut(listOf(b).id,{});route()});
+  app.querySelectorAll('.saved-qty button').forEach(b=>b.onclick=()=>{const v=savedGet(),l=v.lists.find(x=>x.id===b.closest('.saved-folder').dataset.list),h=b.dataset.h;l.qty=l.qty||{};l.qty[h]=Math.max(1,needOf(l,h)+Number(b.dataset.d));if(l.qty[h]===1)delete l.qty[h];savedPut(v);route()});
   app.querySelectorAll('.saved-drop').forEach(b=>b.onclick=()=>{const v=savedGet(),l=v.lists.find(x=>x.id===b.closest('.saved-folder').dataset.list);l.items=l.items.filter(h=>h!==b.dataset.h);savedPut(v);savedCount();route()});
   app.querySelectorAll('.saved-share').forEach(b=>b.onclick=()=>{const l=listOf(b),url=location.href.split('#')[0]+'#saved-share='+encodeURIComponent(l.name+'|'+l.items.join(','));(navigator.share?navigator.share({title:l.name,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied'}))});
   app.querySelectorAll('.saved-light').forEach(b=>b.onclick=()=>{const l=listOf(b),box=b.closest('.saved-folder').querySelector('.saved-code');box.hidden=!box.hidden;if(box.hidden)return;
