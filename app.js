@@ -74,7 +74,7 @@ function hoursHtml(){
     +(list.length?'<h3>Coming up</h3><table class="rules-dates"><tbody>'+list.map(x=>'<tr><td>'+esc(fmt(x.from)+(x.to!==x.from?' to '+fmt(x.to).replace(/^\w+, /,''):''))+'</td><td>'+esc(x.kind==='note'?x.note:words[x.kind])+'</td></tr>').join('')+'</tbody></table>':'')
     +'<p class="tool-note">From IDeATe’s own calendar.</p>';
 }
-function todayHtml(){const t=todayLine();return '<p class="today-line'+(t?(t.open?' is-open':' is-closed'):'')+'">'+(t?'<span>'+esc(t.text.replace(/\.$/,''))+'.</span> ':'')+'<a href="#rules">Hours and borrowing rules</a></p>'}
+function todayHtml(){const t=todayLine();return '<p class="today-line'+(t?(t.open?' is-open':' is-closed'):'')+'"><a href="#rules">Hours and borrowing rules</a>'+(t?'<span>'+esc(t.text.replace(/\.$/,''))+'.</span>':'')+'</p>'}
 // Semesters from IDeATe's calendar: a semester runs from its first normal day to the last due-back day before a long
 // gap (two weeks or more with no normal days). Summer is the stretch of by-request days. A break is the stretch after a
 // due-back day until normal days come back. Names come from the month (Lending's calendar doesn't name them).
@@ -873,7 +873,7 @@ function listing(category='',type=''){
     <div class="catalog-intro">
       ${!isHome && type ? '<a class="hero-back" href="#t'+encodeURIComponent(category)+'">\u2190 '+esc(categoryName(category))+'</a>' : '<p class="catalog-location">Hunt Library \u00b7 A29</p>'}
       <h1>${isHome ? 'Find it in Lending' : title}</h1>
-      <p class="intro">${isHome ? 'Find equipment, see where it lives, and pull up the instructions when you need them.' : (n=>n+(n===1?' item':' items')+' in Lending.')(K.filter(k=>k.c===category&&(!type||k.t===type)).length)}</p>
+      ${isHome ? '' : '<p class="intro">'+(n=>n+(n===1?' item':' items')+' in Lending.')(K.filter(k=>k.c===category&&(!type||k.t===type)).length)+'</p>'}
       ${todayHtml()}
     </div>
     <img src="dog/${matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp'}?v=2" width="280" height="300" alt="">
