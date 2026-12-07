@@ -670,14 +670,6 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .lg-start p { margin: 0; max-width: 360px; color: #1d1d1b; }
 .lg-go { justify-self: center; font: inherit; font-weight: 700; padding: 11px 24px; border: 0; border-radius: 10px; background: var(--red, #c41230); color: #fff; cursor: pointer; }
 
-/* drag an item's photo onto a shelf in the staff 3D room */
-.drag-chip{display:flex;align-items:center;gap:.7rem;margin:.4rem 0 .7rem;padding:.4rem .9rem .4rem .4rem;background:var(--surface,#fff);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.12);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;width:max-content;max-width:100%}
-.drag-chip[hidden]{display:none}
-.drag-chip img{width:44px;height:44px;object-fit:contain;border-radius:6px;background:#fff;pointer-events:none}
-.drag-chip span{display:flex;flex-direction:column;font-size:.85rem;line-height:1.25}
-.drag-chip strong{font-size:.95rem}
-.drag-chip.dragging{opacity:.45}
-.drag-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-110%);margin:0;cursor:grabbing;opacity:.95}
 
 /* requests other students already sent: tap one instead of retyping it */
 .wish-asked { display: grid; gap: 6px; }
