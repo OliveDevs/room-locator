@@ -1142,3 +1142,14 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .lg-name button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: #1d1d1b; color: #fff; font: 700 15px inherit; cursor: pointer; }
 .lg-name button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 520px) { .lg-final-score { font-size: 52px; } .lg-rules li { grid-template-columns: 64px 1fr; font-size: 14px; } .lg-pics img { width: 32px; height: 32px; } }
+
+/* a saved folder in the room: grouped by unit, the shelf number easy to spot, a tick for what's in hand */
+.saved-unit { margin: 18px 0 0; font-size: 15px; }
+.saved-items a > span:not(.card-photo) { flex: 1; min-width: 0; }
+.saved-shelf { flex: none; font-size: 17px; padding-right: 6px; }
+.saved-got { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--muted, #5c5c58); background: none; cursor: pointer; padding: 0; }
+.saved-got[aria-pressed="true"] { background: #1f8a4c; border-color: #1f8a4c; }
+.saved-got[aria-pressed="true"]::after { content: ""; display: block; width: 8px; height: 14px; margin: 3px auto 0; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.saved-items li.got strong { text-decoration: line-through; }
+.saved-all { font-weight: 700; }
+.saved-again { margin: 8px 0 16px; }

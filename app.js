@@ -1296,7 +1296,7 @@ async function startScan(box,onCode,status){
   try{if(!window.Html5Qrcode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js');
     const F=Html5QrcodeSupportedFormats,s=new Html5Qrcode(box.id,{formatsToSupport:[F.QR_CODE,F.CODE_128,F.CODE_39,F.CODABAR,F.EAN_13,F.UPC_A,F.ITF],verbose:false});
     let last='',at=0;
-    await s.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.85,340),height:Math.min(h*.5,180)})},text=>{const now=Date.now();if(text===last&&now-at<2500)return;last=text;at=now;navigator.vibrate&&navigator.vibrate(40);onCode(text)},()=>{});
+    await s.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.85,340),height:Math.min(h*.5,180)})},text=>{const now=Date.now();if(text===last&&now-at<6000){at=now;return}last=text;at=now;navigator.vibrate&&navigator.vibrate(40);onCode(text)},()=>{});
     scanner=s;status.textContent='Point the camera at a barcode or QR sticker.';
   }catch(e){status.textContent=/Permission|NotAllowed/i.test(String(e))?'The camera is blocked. Allow it for this site in your browser settings, or type the code below.':'The camera didn’t start. Type the code under the barcode below instead.'}}
 // One shelf, from its label: what lives on it, with pictures, and where it is in the room.
@@ -1327,9 +1327,9 @@ function scanView(arg){
   const whereOf=k=>{const u=ROOM.units.find(x=>x.code===k.u);return u?(u.code==='UND'?'Under the Desk':u.name)+', shelf '+boardFor(u,k.s):k.w||'not on a shelf'};
   let handle;
   if(!check){handle=async raw=>{const sh=codeToShelf(raw);if(sh){location.hash='shelf-'+sh.u.code+'-'+sh.b;return}const k=codeToItem(await codesReady(),raw);
-    out.insertAdjacentHTML('afterbegin',k?'<a class="scan-hit" href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong><b>'+esc(whereOf(k))+'</b><small>Open its page</small></span></a>'
-      :'<p class="scan-miss"><strong>'+esc(raw)+'</strong> isn’t a sticker the site knows. It may be newer than the list: ask at the desk.</p>');
-    while(out.children.length>5)out.lastElementChild.remove()}}
+    if(k){await stopScan();status.textContent='Found: '+k.n+'. Opening it…';location.hash='i'+k.h;return}   // straight to its page: the shelf, the map, whether it's in
+    const miss=String(raw).trim();if(out.firstElementChild&&out.firstElementChild.dataset.code===miss)return;   // the same unknown sticker, seen again
+    out.innerHTML='<p class="scan-miss" data-code="'+esc(miss)+'"><strong>'+esc(miss)+'</strong> isn’t a sticker the site knows. Try the other barcode on it, or search for the item’s name.</p>'}}
   else{
     const us=document.getElementById('sc-unit'),ss=document.getElementById('sc-shelf');let seen=new Map(),stray=[],unknown=[];
     const [u0,s0]=arg.slice(6).split('-');if(u0&&units.some(u=>u.code===u0))us.value=u0;
@@ -1487,6 +1487,23 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.quer
 document.addEventListener('submit',e=>{const f=e.target.closest('.new-folder');if(!f)return;e.preventDefault();const name=f.elements.name.value.trim();if(!name)return;const v=savedGet(),row=f.closest('.heart-row'),h=row&&row.querySelector('.heart').dataset.h;
   v.lists.push({id:Date.now().toString(36),name,items:h?[h]:[]});savedPut(v);if(row)redrawHeart(row,h);else{savedCount();route()}});
 function savedCount(){const v=savedGet(),n=new Set(v.lists.flatMap(l=>l.items)).size+v.kits.length;document.querySelectorAll('a.nav-icon[href$="#saved"]').forEach(a=>{if(n)a.dataset.count=n;else delete a.dataset.count;a.setAttribute('aria-label','Saved items'+(n?' ('+n+')':''));a.dataset.tip='Saved items'+(n?' ('+n+')':'')})}
+// ticks for what's already in hand, per folder, for today only
+const gotKey=id=>'rl-got-'+id+'-'+new Date().toDateString();
+function gotGet(id){try{return new Set(JSON.parse(localStorage.getItem(gotKey(id))||'[]'))}catch(e){return new Set()}}
+function gotPut(id,g){try{localStorage.setItem(gotKey(id),JSON.stringify([...g]))}catch(e){}}
+// a folder's items, the way you'd walk the room: one heading per unit, top shelf first, the shelf number big; ticked ones drop to the end
+function savedGroups(id,items,shared,whereOf){
+  const got=shared?new Set():gotGet(id),order=new Map((ROOM.units||[]).map((u,i)=>[u.code==='DOO'?'UND':u.code,i]));
+  const unitOf=k=>ROOM.units.find(x=>x.code===k.u),shelf=k=>{const u=unitOf(k);return u?boardFor(u,k.s):0};
+  const row=k=>'<li'+(got.has(k.h)?' class="got"':'')+'>'+(shared?'':'<button type="button" class="saved-got" data-h="'+k.h+'" aria-pressed="'+got.has(k.h)+'" aria-label="'+(got.has(k.h)?'Not grabbed yet: ':'Got it: ')+esc(k.n)+'"></button>')
+    +'<a href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong>'+(k.x===0?'<small>No longer in Lending</small>':!unitOf(k)?'<small>'+esc(whereOf(k))+'</small>':'')+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</span>'+(unitOf(k)&&k.x!==0?'<b class="saved-shelf">Shelf '+shelf(k)+'</b>':'')+'</a>'
+    +(shared?'':'<button type="button" class="saved-drop" data-h="'+k.h+'" aria-label="Remove '+esc(k.n)+'">Remove</button>')+'</li>';
+  const todo=items.filter(k=>!got.has(k.h)),done=items.filter(k=>got.has(k.h)),groups=new Map();
+  todo.slice().sort((a,b)=>(order.get(a.u==='DOO'?'UND':a.u)??999)-(order.get(b.u==='DOO'?'UND':b.u)??999)||shelf(b)-shelf(a)).forEach(k=>{const u=unitOf(k),name=u?(u.code==='UND'||u.code==='DOO'?'Under the Desk':u.name):'Elsewhere';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(k)});
+  return (todo.length?'':'<p class="saved-all">You’ve got everything on this list.</p>')
+    +[...groups].map(([name,ks])=>'<h3 class="saved-unit">'+esc(name)+'</h3><ul class="saved-items">'+ks.map(row).join('')+'</ul>').join('')
+    +(done.length?'<h3 class="saved-unit">Got it ('+done.length+')</h3><ul class="saved-items">'+done.map(row).join('')+'</ul><button type="button" class="link-button saved-again">Untick everything</button>':'');
+}
 function savedView(arg){
   document.title='Saved items · IDeATe Lending';
   let shared=null;if(arg.startsWith('share=')){const [name,list]=decodeURIComponent(arg.slice(6)).split('|');shared={name:name||'Shared folder',items:(list||'').split(',').filter(h=>ALL.some(k=>k.h===h))}}
@@ -1500,10 +1517,12 @@ function savedView(arg){
     +(shared?'<button type="button" class="saved-keep">Save this folder</button>':'')
     +lists.map(l=>{const items=l.items.map(h=>ALL.find(k=>k.h===h)).filter(Boolean);
       return '<section class="saved-folder" data-list="'+l.id+'"><div class="saved-head"><h2>'+esc(l.name)+'</h2><span>'+items.length+(items.length===1?' item':' items')+'</span></div>'
-        +(items.length?'<ul class="saved-items">'+items.map(k=>'<li><a href="#i'+k.h+'" style="'+catStyle(k.c)+'"><span class="card-photo">'+thumbHtml(k)+'</span><span><strong>'+esc(k.n)+'</strong><small>'+(k.x===0?'No longer in Lending':esc(whereOf(k)))+'</small>'+(liveAvail()&&catalogId(k)?'<span class="card-avail" data-avail="'+catalogId(k)+'"></span>':'')+'</span></a>'+(shared?'':'<button type="button" class="saved-drop" data-h="'+k.h+'" aria-label="Remove '+esc(k.n)+'">Remove</button>')+'</li>').join('')+'</ul>':'<p class="saved-empty">Nothing in this folder yet.</p>')
+        +(items.length?savedGroups(l.id,items,shared,whereOf):'<p class="saved-empty">Nothing in this folder yet.</p>')
         +(items.length?'<div class="saved-tools">'+(shared?'':'<button type="button" class="saved-share">Copy share link</button>')+'<button type="button" class="saved-light">Light their shelves at the console</button>'+(shared||l.id==='s'?'':'<button type="button" class="saved-rename">Rename</button><button type="button" class="saved-delete">Delete folder</button>')+'</div><div class="saved-code" hidden></div>':(shared||l.id==='s'?'':'<div class="saved-tools"><button type="button" class="saved-delete">Delete folder</button></div>'))+'</section>'}).join('')
     +'</div>';
   const listOf=el=>lists.find(l=>l.id===el.closest('.saved-folder').dataset.list);
+  app.querySelectorAll('.saved-got').forEach(b=>b.onclick=()=>{const id=b.closest('.saved-folder').dataset.list,g=gotGet(id);g.has(b.dataset.h)?g.delete(b.dataset.h):g.add(b.dataset.h);gotPut(id,g);route()});
+  app.querySelectorAll('.saved-again').forEach(b=>b.onclick=()=>{gotPut(b.closest('.saved-folder').dataset.list,new Set());route()});
   app.querySelectorAll('.saved-drop').forEach(b=>b.onclick=()=>{const v=savedGet(),l=v.lists.find(x=>x.id===b.closest('.saved-folder').dataset.list);l.items=l.items.filter(h=>h!==b.dataset.h);savedPut(v);savedCount();route()});
   app.querySelectorAll('.saved-share').forEach(b=>b.onclick=()=>{const l=listOf(b),url=location.href.split('#')[0]+'#saved-share='+encodeURIComponent(l.name+'|'+l.items.join(','));(navigator.share?navigator.share({title:l.name,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied'}))});
   app.querySelectorAll('.saved-light').forEach(b=>b.onclick=()=>{const l=listOf(b),box=b.closest('.saved-folder').querySelector('.saved-code');box.hidden=!box.hidden;if(box.hidden)return;
