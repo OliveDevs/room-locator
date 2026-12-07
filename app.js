@@ -1235,6 +1235,27 @@ function kitMapHtml(kit){
     const m=marks.get(k.u)||{u:k.u,chips:[],c:KIT_RGB[c]};m.chips.push([i+1,KIT_RGB[c]]);marks.set(k.u,m);lit.push(u.code+'-'+boardFor(u,k.s)+'-'+c)});
   return marks.size?'<div class="where-map kit-map"><h2>Where the pieces are</h2><p>Each shelf lights in the colour of its number in the list. The rest of the room fades back.</p><div class="where-3d room3d" hidden></div>'+miniRoomHtml([...marks.values()],'#c41230')+'<button type="button" class="where-3d-go" data-kit-shelves="'+esc(lit.join(' '))+'">See the pieces in 3D</button></div>':'';
 }
+// phones: the bundle's map can't sit beside the list, so a small map sticks to the top of the screen and lights only the
+// piece you are looking at, with its name and shelf. One colour at a time instead of a rainbow you have to decode.
+let kitFollowObs=null;
+function kitFollow(){
+  if(kitFollowObs){kitFollowObs.disconnect();kitFollowObs=null}
+  const main=app.querySelector('.kit-main'),rows=[...app.querySelectorAll('.kit-row[data-u]')];
+  if(!main||!rows.length||!matchMedia('(max-width: 999px)').matches)return;
+  const box=document.createElement('div');box.className='kit-follow';box.setAttribute('aria-live','polite');
+  box.innerHTML='<div class="kit-follow-map"></div><p class="kit-follow-cap"></p>';main.prepend(box);
+  const pin=()=>{const h=document.querySelector('.site-header'),p=h&&getComputedStyle(h).position;box.style.top=(p==='sticky'||p==='fixed'?h.getBoundingClientRect().height:0)+'px'};pin();addEventListener('resize',pin);
+  let now=null;
+  const pick=row=>{if(!row||row===now)return;now=row;rows.forEach(r=>r.classList.toggle('kit-row-on',r===row));
+    const d=row.dataset;box.querySelector('.kit-follow-map').innerHTML=miniRoomHtml([{u:d.u,n:d.n,c:'#c41230'}],'#c41230');
+    box.querySelector('.kit-follow-cap').innerHTML='<strong><span class="kit-num">'+esc(d.n)+'</span>'+esc(d.name)+'</strong><span>'+esc(d.where)+'</span>'};
+  pick(rows[0]);
+  // the row whose middle is nearest the line just under the map is the one shown
+  const update=()=>{const line=box.getBoundingClientRect().bottom+40;let best=rows[0],bd=1e9;rows.forEach(r=>{const q=r.getBoundingClientRect(),d=Math.abs((q.top+q.bottom)/2-line-q.height/4);if(d<bd){bd=d;best=r}});pick(best)};
+  const onScroll=()=>{if(!document.body.contains(box)){removeEventListener('scroll',onScroll);return}requestAnimationFrame(update)};
+  addEventListener('scroll',onScroll,{passive:true});kitFollowObs={disconnect:()=>removeEventListener('scroll',onScroll)};
+  rows.forEach(r=>r.addEventListener('click',e=>{if(!e.target.closest('a'))pick(r)}));
+}
 function kitsView(id){
   const MERGED={stream:'interview',band:'music',press:'sew',projection:'present'};   // kits folded into another one
   const kit=KITS.find(x=>x.id===(MERGED[id]||id)), find=n=>K.find(k=>k.n===n);
@@ -1244,9 +1265,10 @@ function kitsView(id){
   app.innerHTML='<a class="back" href="#kits">\u2190 All project bundles</a><div class="hero-row"><div><h1>'+esc(kit.name)+'</h1><div class="kit-save">'+cardHeartHtml(kit.id,kit.name,'kit')+'<span>Save this bundle</span></div><p class="intro">'+esc(kit.why)+'</p></div></div><div class="kit-body"><aside class="kit-side">'+kitMapHtml(kit)+
     '<div class="kit-light"><h2>Light the shelves in Lending</h2><p><button type="button" id="kit-code-go" class="kit-code-go">Show the code for the console</button></p><div id="kit-code" aria-live="polite"></div></div>'+reminderHtml(true,kit.name+' project bundle')+'</aside><div class="kit-main"><div class="kit-list">'+kit.parts.map((p,pi,all,kc=kitColours(kit))=>{const items=p.pick.map(find).filter(Boolean);if(!items.length)return '';const first=items[0];
     const pu=first.in&&placeOf(first),pc=KIT_RGB[kc[pi]!==undefined?kc[pi]:0];
-    return '<div class="kit-row"><p class="kit-role">'+(pu?'<span class="kit-num" style="--kc:'+pc+(pc==='#1f5bff'?';color:#fff':'')+'">'+(pi+1)+'</span>':'')+esc(p.role)+'</p><div class="kit-piece"><a class="item-card" href="#i'+first.h+'">'+thumbHtml(first)+'<div><strong>'+esc(first.n)+'</strong><span class="card-where">'+esc(first.in?first.w:'Ask at the desk')+'</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>'+(pu?shelfStackHtml(pu,boardFor(pu,first.s),pc):'')+'</div>'+(items.length>1?'<p class="kit-or">or '+items.slice(1).map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a> ('+esc(k.in?k.w:'ask at the desk')+')').join(', or ')+'</p>':'')+'</div>'}).join('')+'</div><div class="guide-section kit-tip"><h2>Before you go</h2><p>'+esc(kit.tip)+'</p><p class="note">Each piece is checked out separately and may already be on loan. The desk has what is in today.</p></div></div></div>';
+    return '<div class="kit-row"'+(pu?' data-u="'+esc(pu.code)+'" data-b="'+boardFor(pu,first.s)+'" data-n="'+(pi+1)+'" data-name="'+esc(first.n)+'" data-where="'+esc(first.w)+'"':'')+'><p class="kit-role">'+(pu?'<span class="kit-num" style="--kc:'+pc+(pc==='#1f5bff'?';color:#fff':'')+'">'+(pi+1)+'</span>':'')+esc(p.role)+'</p><div class="kit-piece"><a class="item-card" href="#i'+first.h+'">'+thumbHtml(first)+'<div><strong>'+esc(first.n)+'</strong><span class="card-where">'+esc(first.in?first.w:'Ask at the desk')+'</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>'+(pu?shelfStackHtml(pu,boardFor(pu,first.s),pc):'')+'</div>'+(items.length>1?'<p class="kit-or">or '+items.slice(1).map(k=>'<a href="#i'+k.h+'">'+esc(k.n)+'</a> ('+esc(k.in?k.w:'ask at the desk')+')').join(', or ')+'</p>':'')+'</div>'}).join('')+'</div><div class="guide-section kit-tip"><h2>Before you go</h2><p>'+esc(kit.tip)+'</p><p class="note">Each piece is checked out separately and may already be on loan. The desk has what is in today.</p></div></div></div>';
   attach3d(app);
-  const go3d=app.querySelector('.kit-map .where-3d-go');if(go3d)go3d.click();   // the 3D room opens by itself; the button then swaps back to the flat map
+  kitFollow();
+  const go3d=matchMedia('(max-width: 999px)').matches?null:app.querySelector('.kit-map .where-3d-go');if(go3d)go3d.click();   // the 3D room opens by itself; the button then swaps back to the flat map
   document.getElementById('kit-code-go').addEventListener('click', async e => {
     const button = e.currentTarget, box = document.getElementById('kit-code');
     button.disabled = true;

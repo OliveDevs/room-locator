@@ -2,27 +2,38 @@
 // page and press a button first (so the tour shows the 3D room, then the flat map, then opens the code), then lights
 // up one part of the page and says what it does. Steps whose part isn't on the page right now are skipped.
 (function () {
+  var codeOpen = function (want) { return function () { var t = find('.pdp-code-toggle'); if (t && (t.getAttribute('aria-expanded') === 'true') !== want) t.click(); }; };
   var STUDENT = [
-    { page: 'home', title: 'Welcome to Lending', text: 'A quick look around: finding gear, seeing where it lives, and checking it out. Use Next, or the arrow keys.' },
-    { page: 'home', sel: '.catalog-search', title: 'Search', text: 'Type an item’s name, like tripod or HDMI. Or switch to By project or use and say what you’re making, like “film an interview”.' },
-    { page: 'home', sel: '.scan-link', title: 'Scan a sticker', text: 'Every item has a sticker. Scan it with your phone to open that item’s page.' },
-    { page: 'home', sel: '.today-line', title: 'Open or closed', text: 'Whether Lending is open right now and when it opens next. The link has this week’s hours and the borrowing rules.' },
-    { page: 'home', sel: '.catalog-list-heading', title: 'Browse by category', text: 'Photo and video, audio, lighting, computing and more. Each category splits into kinds.' },
-    { page: 'item', sel: '.pdp-head', title: 'An item’s page', text: 'Here’s one. A photo, what it’s good for, and everything below.' },
-    { page: 'item', act: function () { press('.pdp-seg button', /3D/); }, sel: '#where', title: 'Where it is: the room in 3D', text: 'The shelf that flashes is where it lives. Drag to turn the room.' },
-    { page: 'item', act: function () { press('.pdp-seg button', /flat/i); }, sel: '#where', title: 'Or the flat map', text: 'The same room from above, with the shelf lit up. Pick whichever is easier.' },
-    { page: 'item', act: function () { var t = find('.pdp-code-toggle'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); }, sel: { phone: '.pdp-card', wide: '#avail, .pdp-card' }, title: 'Is it in?', text: 'How many are in Lending right now. The code lights its shelf on the console in Lending, and the reminder puts the due date in your calendar.' },
-    { page: 'item', act: function () { var t = find('.pdp-code-toggle'); if (t && t.getAttribute('aria-expanded') === 'true') t.click(); }, sel: '.pdp-section-title, .pdp-guides', title: 'How to use it', text: 'What it is, its parts, how to set it up, and what to watch out for.' },
-    { page: 'item', sel: '.pdp-more .side-block:has(a[href^="#kit"])', title: 'Part of a project bundle', text: 'The bundles this item belongs to. More on bundles in a moment.' },
-    { page: 'item', sel: '.pdp-more .side-block:has(.problem-form)', title: 'Something wrong with it?', text: 'Tell Lending if it’s broken or missing a part. Staff see it on their repair list.' },
-    { page: 'item', sel: '.heart-row', title: 'Save it', text: 'Tap the heart to save it. Everything you save is behind the heart at the top, sorted into folders if you like, one for each class.' },
-    { page: '#kits', sel: '.kit-directory .kit-card', title: 'Project bundles', text: 'Pick what you’re making, like an interview, a short film or a photo shoot.' },
-    { page: 'kit', sel: '.kit-list', title: 'Everything for it', text: 'Each piece you need, with the shelf it’s on. “Or” lines are things that work just as well.' },
-    { page: 'kit', sel: '.kit-light, #kit-code-go', title: 'Light every shelf at once', text: 'Show the code at the console and all the shelves for this bundle light up.' },
-    { page: '#room', sel: '.room-units', title: 'The map', text: 'Every shelving unit in Lending. Pick one to see what’s on each shelf.' },
-    { page: '#room', act: function () { press('.room-unit-pick', /tripod/i) || press('.room-unit-pick'); }, sel: '#room-detail', title: 'What’s on each shelf', text: 'Shelves are numbered from the bottom. Tap anything to open its page.' },
-    { sel: '.loki-sprite, .loki-run', follow: true, title: 'Meet Loki!', text: 'He walks along the top of every page. Tap him to say hi. And here’s a little Easter egg: pet him three times and he plays fetch with you!' },
-    { title: 'That’s it', text: 'You can take this tour again from the home page or the bottom of any page.' }
+    { page: 'home', title: 'Hi! Let’s take a quick lap around Lending', text: 'In about two minutes you’ll know how to find any piece of gear, see exactly which shelf it’s on, and get it checked out. Tap Next whenever you’re ready.' },
+    { page: 'home', sel: '.catalog-search', title: 'Search for anything', text: 'Know what you want? Type its name, like tripod or HDMI. Not sure what it’s called? Switch to “By project or use” and describe what you’re making, like “film an interview”.' },
+    { page: 'home', sel: '.scan-link', title: 'Scan a sticker', text: 'Holding something from Lending? Every item wears a sticker. Scan it with your camera and its page pops right up.' },
+    { page: 'home', sel: '.today-line', title: 'Is Lending open?', text: 'This line tells you if Lending is open right now and when it opens next. “Hours and borrowing rules” has the whole week, loan lengths and late fees.' },
+    { page: 'home', sel: '.catalog-list-heading', also: ['.home-categories'], title: 'Or just browse', text: 'Eight categories, from cameras to sewing machines. Tap one and it splits into kinds, so you can wander until something catches your eye.' },
+    { page: 'home', sel: '.install-bar', title: 'Keep it on your phone', text: 'Add Lending to your home screen and it opens like an app, ready for your next trip to Hunt.' },
+    { page: 'home', sel: '.site-header .nav-drop', title: 'Browse from any page', text: 'The same categories live up here, on every page.' },
+    { page: 'item', sel: '.pdp-head', also: ['.pdp-top'], title: 'Every item has its own page', text: 'Like this one. You get a photo of the real thing, what it’s good for, and everything you need to use it.' },
+    { page: 'item', act: function () { codeOpen(false)(); press('.pdp-seg button', /3D/); }, sel: '#where', title: 'Exactly where it lives', text: 'The flashing shelf is its home. Drag to spin the room around.' },
+    { page: 'item', act: function () { press('.pdp-seg button', /flat/i); }, sel: '#where', title: 'Prefer it flat?', text: 'Same room from above, with its shelf lit up. Use whichever clicks for you.' },
+    { page: 'item', act: codeOpen(false), sel: { phone: '.pdp-card', wide: '#avail, .pdp-card' }, title: 'Is it in right now?', text: 'How many are on the shelf right now, straight from the library catalog.' },
+    { page: 'item', act: codeOpen(true), sel: '.pdp-card .item-code, .item-code', title: 'Light up its shelf', text: 'Hold this code up to the scanner on the Lending console and its shelf lights up in the room. No hunting.' },
+    { page: 'item', act: codeOpen(true), sel: '.pdp-card .pdp-card-remind, .pdp-card-remind, .pdp-card .reminder-top', title: 'Never miss a due date', text: 'Put the due date in your calendar in one tap. Loans are due back at 6 p.m.' },
+    { page: 'item', staff: true, act: codeOpen(true), sel: '.pdp-staff', title: 'Staff tools', text: 'You’re signed in as staff, so every item page has shortcuts to move it, edit it, or take it out of Lending.' },
+    { page: 'item', act: codeOpen(false), sel: '.pdp-section-title', also: ['.pdp-guides > .guide-section:not(.pdp-g-more)'], title: 'How to use it', text: 'What to grab before you start and the first steps, written for someone who has never touched one.' },
+    { page: 'item', sel: '.pdp-g-more', title: 'The maker’s manual', text: 'Some items link the maker’s own manual, like this one. Others have a “Good to know” section with the tips people usually learn the hard way.' },
+    { page: 'item', sel: '.pdp-more .side-block:has(a[href^="#kit"])', title: 'Part of a project bundle', text: 'This item shows up in these bundles. We’ll peek inside one in a moment.' },
+    { page: 'item', sel: '.pdp-more .side-block:has(.problem-form)', title: 'Something off?', text: 'Broken, missing a part, or this page is wrong? Tell Lending here. It goes straight onto the staff repair list.' },
+    { page: 'item', sel: '.heart-row', title: 'Save it for later', text: 'Tap the heart to keep it. Make folders too, one for each class or project.' },
+    { page: 'item', sel: '.site-header a[href$="#saved"]', title: 'Your saved items', text: 'Everything you heart lands up here, sorted into your folders.' },
+    { page: 'item', sel: '.site-header a[href$="#kits"]', title: 'Project bundles', text: 'Making something bigger? Bundles list every piece a project needs. Let’s open them.' },
+    { page: '#kits', sel: '.kit-directory .kit-card', title: 'Pick a project', text: 'Interview, short film, photo shoot, stop motion and more. Pick what you’re making.' },
+    { page: 'kit', sel: { phone: '.kit-follow', wide: '.kit-map, .kit-side' }, title: 'Where everything is', text: 'As you scroll down the list, this little map follows along and lights up the shelf for the piece you’re looking at.', wideText: 'Every piece’s shelf lights up in the color of its number in the list.' },
+    { page: 'kit', sel: '.kit-list', title: 'The whole list', text: 'Every piece you need, with the shelf it’s on. An “or” means something else works just as well.' },
+    { page: 'kit', sel: '.kit-light', title: 'Light them all at once', text: 'Show this code at the console and every shelf for the bundle lights up together.' },
+    { page: 'kit', sel: '.site-header a[href$="#room"]', title: 'The map', text: 'Want the big picture? The map shows the whole room. Let’s go.' },
+    { page: '#room', sel: '.room-units', title: 'Every shelving unit', text: 'Each one in Lending, by name. Pick one to look inside.' },
+    { page: '#room', act: function () { press('.room-unit-pick', /tripod/i) || press('.room-unit-pick'); }, sel: '#room-detail', title: 'What’s on each shelf', text: 'Shelves count up from the bottom. Tap anything to jump to its page.' },
+    { sel: '.loki-sprite, .loki-run', follow: true, title: 'Meet Loki!', text: 'He patrols the top of every page. Tap him to say hi. And here’s a little Easter egg: pet him three times and he plays fetch with you!' },
+    { title: 'You’re all set!', text: 'Take this tour again anytime from the home page or the bottom of any page. Happy making!' }
   ];
   var openGroup = function (g, fold) { return function () { var b = document.querySelector('.side-picks [data-group="' + g + '"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); var f = fold && document.getElementById(fold); if (f && f.tagName === 'DETAILS') f.open = true; }; };
   var task = function (t) { return function () { var b = document.querySelector('.staff-tasks [data-task="' + t + '"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }; };
@@ -36,6 +47,7 @@
     { act: task('audit'), sel: '#audit-panel .tool-note, #audit-panel', title: 'Audit', text: 'Walk a unit shelf by shelf and scan what’s on each one. At the end you see what’s missing or on the wrong shelf.' },
     { act: task('sync'), sel: '#tool-sync', title: 'Update the console', text: 'Changes go to the website at once. This is how they reach the console in the room.' },
     { act: openGroup('g-records', 'repairs'), sel: '#repairs', title: 'Repair list', text: 'Problems students report from an item’s page. Mark each one fixed when it is.' },
+    { title: 'On every item page too', text: 'While you’re signed in, every item page on the site has staff tools at the bottom: move it, edit it, or take it out.' },
     { act: openGroup('g-settings', 'this-device'), sel: '#this-device', title: 'Demo mode', text: 'Turn it on to practise. Everything looks real but nothing goes to the website or the console.' },
     { act: task('move'), title: 'That’s it', text: 'The staff manual is under Manuals. Take this tour again from Help.' }
   ];
@@ -50,11 +62,11 @@
     { act: openGroup('g-settings', 'access'), sel: '#access', title: 'Student staff access', text: 'Choose what student staff can do. Taking items out of Lending stays off until you turn it on.' },
     { act: openGroup('g-settings', 'loan-rules'), sel: '#loan-rules', title: 'Hours', text: 'Read from IDeATe’s calendar twice a day. To change hours or breaks, change that calendar.' },
     { act: openGroup('g-settings', 'checks'), sel: '#checks', title: 'Check everything', text: 'Looks for mistakes across the inventory, the room and the console in one go.' },
-    STAFF[9],
+    STAFF[9], STAFF[10],
     { act: task('move'), title: 'That’s it', text: 'The staff manual is under Manuals. Take this tour again from Help.' }
   ];
 
-  var steps, i, box, card, onKey, raf = 0, target = null, last = '';
+  var steps, i, box, card, onKey, raf = 0, target = null, extra = [], last = '';
   function visible(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }
   function find(sel) {
     if (!sel) return null; if (typeof sel === 'object') sel = innerWidth <= 640 ? sel.phone : sel.wide;
@@ -65,10 +77,11 @@
   function press(sel, label) { var all = document.querySelectorAll(sel); for (var k = 0; k < all.length; k++) if (!label || label.test(all[k].textContent)) { if (all[k].getAttribute('aria-pressed') !== 'true') all[k].click(); return true; } return false; }
   function pageHash(p) {
     if (!p) return null; if (p === 'home') return '';
-    if (p === 'item') { var list = typeof K !== 'undefined' ? K : []; var pick = list.find(function (k) { return /compact action tripod|zoom h4|tripod/i.test(k.n) && k.h; }) || list.find(function (k) { return k.h; }); return pick ? '#i' + pick.h : null; }
+    if (p === 'item') { var list = typeof K !== 'undefined' ? K : []; var pick = list.find(function (k) { return /zoom h4npro/i.test(k.n) && k.h; }) || list.find(function (k) { return k.h; }); return pick ? '#i' + pick.h : null; }
     if (p === 'kit') { var kits = typeof KITS !== 'undefined' ? KITS : []; return kits[0] ? '#kit-' + kits[0].id : null; }
     return p;
   }
+  function signedIn() { try { return !!localStorage.getItem('rl-key'); } catch (e) { return false; } }
   function here(h) { return (location.hash || '').replace(/^#$/, '') === h; }
   function pinnedTop() {
     var y = 0, all = document.querySelectorAll('body *');
@@ -87,7 +100,7 @@
     card.querySelector('.tour-next').onclick = function () { i >= steps.length - 1 ? end() : show(i + 1, 1); };
     onKey = function (e) { if (e.key === 'Escape') end(); else if (e.key === 'ArrowRight') card.querySelector('.tour-next').click(); else if (e.key === 'ArrowLeft' && i > 0) show(i - 1, -1); };
     document.addEventListener('keydown', onKey);
-    var loop = function () { if (!card) return; var r = target && target.getBoundingClientRect(), key = r ? [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join() : 'none'; if (key !== last) { last = key; place(); } raf = requestAnimationFrame(loop); };
+    var loop = function () { if (!card) return; var r = target && rect(), key = r ? [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join() : 'none'; if (key !== last) { last = key; place(); } raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);   // keeps the light on its part while the page scrolls, resizes or Loki walks
   }
   function end() {
@@ -95,11 +108,17 @@
     document.removeEventListener('keydown', onKey);
     box.remove(); card.remove(); box = card = null; target = null; document.documentElement.classList.remove('touring');
   }
+  function rect() {   // the part being explained, plus any parts that go with it
+    var r = target.getBoundingClientRect(), o = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    extra.forEach(function (e) { var q = e.getBoundingClientRect(); if (!q.width) return; o.left = Math.min(o.left, q.left); o.top = Math.min(o.top, q.top); o.right = Math.max(o.right, q.right); o.bottom = Math.max(o.bottom, q.bottom); });
+    o.width = o.right - o.left; o.height = o.bottom - o.top; return o;
+  }
+  function inFixed(el) { for (var e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return true; return false; }
   function place() {
     if (!card) return;
     var phone = innerWidth <= 640, pad = 8;
     if (!target) { box.style.cssText = 'left:50%;top:50%;width:0;height:0'; card.className = 'tour-card tour-middle'; card.style.left = card.style.top = ''; return; }
-    var r = target.getBoundingClientRect();
+    var r = rect();
     box.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px' + (steps[i] && steps[i].follow ? ';transition:none' : '');
     if (phone) {
       card.className = 'tour-card ' + (r.top + r.height / 2 > innerHeight * 0.55 ? 'tour-dock-top' : 'tour-dock-bottom');
@@ -125,29 +144,32 @@
     i = n; var s = steps[n], h = pageHash(s.page);
     function render(el) {
       if (!card || i !== n) return;
-      if (s.sel && !el) return show(n + (dir || 1), dir || 1);   // not on this page right now: skip it
-      target = el || null; last = '';
+      if ((s.sel && !el) || (s.staff && !signedIn())) return show(n + (dir || 1), dir || 1);   // not here right now: skip it
+      target = el || null; extra = (s.also || []).map(find).filter(Boolean); last = '';
       card.querySelector('.tour-title').textContent = s.title;
       card.querySelector('.tour-text').textContent = (innerWidth > 640 && s.wideText) || s.text;
       card.querySelector('.tour-count').textContent = (n + 1) + ' of ' + steps.length;
       card.querySelector('.tour-back').hidden = n === 0;
       card.querySelector('.tour-next').textContent = n === steps.length - 1 ? 'Done' : 'Next';
-      if (target && !s.follow && getComputedStyle(target).position !== 'fixed') {
-        var rr = target.getBoundingClientRect(), smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      if (target && !s.follow && inFixed(target)) {
+        if (getComputedStyle(target).position !== 'fixed') target.scrollIntoView({ block: 'nearest' });
+      } else if (target && !s.follow) {
+        var rr = rect(), smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
         var tall = rr.height > innerHeight * (innerWidth <= 640 ? 0.3 : 0.45), top0 = pinnedTop() + (innerWidth <= 640 ? 16 : 24);
         if (tall || innerWidth <= 640) scrollBy({ top: rr.top - top0, behavior: smooth });
         else if (rr.top < top0 || rr.bottom > innerHeight - 24) scrollBy({ top: rr.top - Math.max(top0, (innerHeight - rr.height) / 3), behavior: smooth });
       } else if (s.follow) scrollTo({ top: 0, behavior: 'auto' });
       place(); card.focus({ preventScroll: true });
     }
-    function go() { if (s.act) try { s.act(); } catch (e) {} setTimeout(function () { waitFor(s.sel, render, 20); }, s.act ? 350 : 0); }
-    if (h !== null && h !== undefined && !here(h)) { location.hash = h; return setTimeout(function () { waitFor(s.sel || 'main', function () { go(); }, 30); }, 200); }
-    go();
+    function go(moved) { if (s.act) try { s.act(); } catch (e) {} setTimeout(function () { waitFor(s.sel, render, moved || s.act ? 14 : 3); }, s.act ? 350 : 0); }
+    if (h !== null && h !== undefined && !here(h)) { location.hash = h; return setTimeout(function () { waitFor(s.sel || 'main', function () { go(true); }, 30); }, 200); }
+    go(false);
   }
   window.startTour = function (which) {
     end();
     var mgr = false; try { mgr = localStorage.getItem('rl-role') === 'manager'; } catch (e) {}
     steps = which === 'staff' ? (mgr ? MANAGER : STAFF) : STUDENT;
+    if (!signedIn()) steps = steps.filter(function (x) { return !x.staff; });   // students don't see the staff-only stops
     build(); document.documentElement.classList.add('touring'); show(0, 1);
   };
   document.addEventListener('click', function (e) {
