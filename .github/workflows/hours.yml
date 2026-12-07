@@ -1,4 +1,4 @@
-name: Lending hours from IDeATe's calendar
+name: Lending hours and catalog photos
 on:
   schedule:
     - cron: '17 10,22 * * *'   # about 5:17 am and 5:17 pm in Pittsburgh
@@ -27,3 +27,22 @@ jobs:
           git commit -m "Lending hours from IDeATe's calendar"
           git pull --rebase -q origin main
           git push
+  photos:
+    runs-on: ubuntu-latest
+    needs: hours
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python tools/catalog_photos.py
+      - name: Save if a catalog photo changed
+        run: |
+          git config user.name "Room Locator photos"
+          git config user.email "actions@users.noreply.github.com"
+          git add photos.json catalog-photos
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Item photos from the library catalog"
+          for try in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 10; done; exit 1

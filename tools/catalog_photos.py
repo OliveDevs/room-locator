@@ -1,5 +1,5 @@
 """Keeps each item's photo the same as the one in its CMU library catalog record (MARC field 956), which is the picture
-IDeATe Lending chose for it. Run it by hand (python3 tools/catalog_photos.py) to pick up new catalog photos. Changes photos.json only when a catalog photo is new or
+IDeATe Lending chose for it. Run twice a day by .github/workflows/hours.yml (or by hand: python3 tools/catalog_photos.py). Changes photos.json only when a catalog photo is new or
 different. A photo staff took at Lending (set on the staff page) still comes first on the website; this only replaces
 the catalog photo and the general stand-in photos found online. Needs Pillow."""
 import io, json, re, sys, time, urllib.parse, urllib.request
