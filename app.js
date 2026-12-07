@@ -875,6 +875,7 @@ function listing(category='',type=''){
       <h1>${isHome ? 'Find it in Lending' : title}</h1>
       ${isHome ? '' : '<p class="intro">'+(n=>n+(n===1?' item':' items')+' in Lending.')(K.filter(k=>k.c===category&&(!type||k.t===type)).length)+'</p>'}
       ${todayHtml()}
+      ${isHome ? '<button type="button" class="link-button tour-start" data-tour="student">New here? Walk me through the site</button>' : ''}
     </div>
     <img src="dog/${matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp'}?v=2" width="280" height="300" alt="">
     ${kindLinks}

@@ -1043,3 +1043,24 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .hours-week tr.today td { font-weight: 700; }
 /* "What it is" sits plain on the page in both themes (the theme card rules above otherwise give it a box with no room) */
 :root .public-site .pdp-guides > .guide-section.pdp-g-what, :root[data-theme] .public-site .pdp-guides > .guide-section.pdp-g-what { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 0 4px !important; }
+/* phones: the title row is Loki's whole track, so he walks all the way to the right edge */
+@media (max-width: 640px) {
+  .site-header .header-inner > .brand { flex: 1 1 100%; }
+  .site-header .brand .loki-run { flex: 1 1 auto; width: auto; min-width: 72px; margin-right: 6px; }
+}
+/* walk-through tour: the page dims except the part being explained, with a short card beside it */
+.tour-light { position: fixed; z-index: 9000; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .6); pointer-events: none; transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-card { position: fixed; z-index: 9001; width: min(360px, calc(100vw - 32px)); padding: 20px 22px 16px; background: var(--white, #fff); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); outline: none; }
+.tour-card.tour-middle { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
+.tour-card.tour-dock-bottom, .tour-card.tour-dock-top { left: 12px !important; right: 12px; width: auto; }
+.tour-card.tour-dock-bottom { top: auto !important; bottom: max(12px, env(safe-area-inset-bottom)); }
+.tour-card.tour-dock-top { top: 12px !important; }
+.tour-title { font: 750 19px/1.25 var(--display, inherit); margin: 0 0 6px; }
+.tour-text { margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
+.tour-row { display: flex; align-items: center; gap: 14px; }
+.tour-row .tour-end { margin-right: auto; color: var(--muted, #5c5c58); }
+.tour-count { color: var(--muted, #5c5c58); font-size: 14px; }
+.tour-next { min-height: 42px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper); font: 700 16px/1 inherit; cursor: pointer; }
+.tour-card button[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .tour-light { transition: none; } }
+.tour-start { display: inline-block; margin-top: 10px; font-size: 15px; }
