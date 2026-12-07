@@ -1537,7 +1537,7 @@ function installHtml(){
 document.addEventListener('click',e=>{if(e.target.closest('.install-off')){try{localStorage.setItem('rl-install-off','1')}catch(x){}e.target.closest('.install-bar').remove()}
   if(e.target.closest('.install-go')&&installAsk){installAsk.prompt();installAsk.userChoice.finally(()=>{installAsk=null;document.querySelector('.install-bar')?.remove()})}});
 window.lendingItems=()=>K||[];
-function playLoki(){(window.LokiGame?Promise.resolve():loadScript('loki-game.js?v=3')).then(()=>LokiGame.open()).catch(()=>{})}
+function playLoki(){(window.LokiGame?Promise.resolve():loadScript('loki-game.js?v=4')).then(()=>LokiGame.open()).catch(()=>{})}
 document.addEventListener('click',e=>{if(e.target.closest('.play-loki')){e.preventDefault();playLoki()}});
 window.playLoki=playLoki;
 function route(){if(!DATA)return;savedCount();document.body.classList.remove('has-pdp-bar');app.style.removeProperty('--cat');app.style.removeProperty('--cat-ink');document.body.classList.remove('in-cat');document.body.style.removeProperty('--cat');document.body.style.removeProperty('--cat-ink');let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}const query=new URLSearchParams(location.search).get('i');let k;

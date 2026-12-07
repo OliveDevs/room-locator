@@ -1,0 +1,8 @@
+{
+  "note": "Fetch, Loki! leaderboard. The game sends initials and a score to this Google Form (Loki fetch scores, in Diana's Drive). Its sheet's Form Responses 1 tab is published as CSV for the board. To remove a score, delete its row in the sheet.",
+  "formUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfBVQByTEoP9WqrRk_aUlx3oPVVdYmhWeraEDRqmTt6ZgeoJg/formResponse",
+  "nameField": "entry.2023648833",
+  "scoreField": "entry.1689487154",
+  "sheetCsv": "",
+  "sheetUrl": "https://docs.google.com/spreadsheets/d/1eA48vAX38YIwDOrolOZX9AZ-o4u9I9OuSd5AJ9Cs8zg/edit"
+}

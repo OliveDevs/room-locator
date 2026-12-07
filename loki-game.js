@@ -171,8 +171,9 @@
         + '<button type="button" class="lg-go">Play again</button><div class="lg-lb"></div>';
       s.querySelector('.lg-go').onclick = start; s.querySelector('.lg-go').focus();
       var mine = score;
-      lbLoad().then(function (rows) {
-        var el = s.querySelector('.lg-lb'); if (!el || !rows) return; el.innerHTML = lbHtml(rows);
+      Promise.all([lbConfig(), lbLoad()]).then(function (res) {
+        var cfg = res[0], rows = res[1], el = s.querySelector('.lg-lb'); if (!el || !cfg) return;
+        if (rows) el.innerHTML = lbHtml(rows); else rows = [];   // the board shows once its sheet is published; scores can be sent already
         var form = s.querySelector('.lg-name'); if (!form) return;
         var makes = rows.length < 10 || mine > rows[rows.length - 1].score; if (!makes) return;
         form.hidden = false; var inp = form.querySelector('input'); inp.focus();
@@ -183,7 +184,7 @@
           form.querySelector('button').disabled = true;
           lbSend(n, mine).then(function () {
             var me = { name: n, score: mine }, list = rows.concat([me]).sort(function (a, c) { return c.score - a.score; }).slice(0, 10);
-            el.innerHTML = lbHtml(list, me); form.outerHTML = '<p class="lg-sent">You’re on the board! It can take a minute to show for everyone.</p>';
+            if (res[1]) el.innerHTML = lbHtml(list, me); form.outerHTML = '<p class="lg-sent">You’re on the board! It can take a minute to show for everyone.</p>';
           });
         };
       });
