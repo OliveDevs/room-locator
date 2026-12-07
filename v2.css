@@ -1051,6 +1051,8 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 /* walk-through tour: the page dims except the part being explained, with a short card beside it */
 .tour-light { position: fixed; z-index: 9000; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .6); pointer-events: none; }
 .tour-light.tour-move { transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-light.tour-tap { animation: tour-tap 1.6s ease-in-out infinite; }
+@keyframes tour-tap { 0%, 100% { outline: 3px solid rgba(255, 255, 255, 0); outline-offset: 0; } 50% { outline: 3px solid rgba(255, 255, 255, .9); outline-offset: 6px; } }
 .tour-card { position: fixed; z-index: 9001; width: min(360px, calc(100vw - 32px)); padding: 20px 22px 16px; background: var(--white, #fff); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); outline: none; }
 .tour-card.tour-middle { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
 .tour-card.tour-dock-bottom, .tour-card.tour-dock-top { left: 12px !important; right: 12px; width: auto; }
@@ -1063,7 +1065,7 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .tour-count { color: var(--muted, #5c5c58); font-size: 14px; }
 .tour-next { min-height: 42px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper); font: 700 16px/1 inherit; cursor: pointer; }
 .tour-card button[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .tour-light { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-light { transition: none; } .tour-light.tour-tap { animation: none; outline: 3px solid #fff; outline-offset: 4px; } }
 .tour-start { display: inline-block; margin-top: 10px; font-size: 15px; }
 /* bundle page on phones: a small map that follows you down the list, lighting one piece at a time */
 .kit-follow { display: none; }
