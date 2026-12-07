@@ -1041,3 +1041,5 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .loan-fallback { margin: 8px 0 14px; }
 .loan-fallback > summary { font-weight: 600; cursor: pointer; }
 .hours-week tr.today td { font-weight: 700; }
+/* "What it is" sits plain on the page in both themes (the theme card rules above otherwise give it a box with no room) */
+:root .public-site .pdp-guides > .guide-section.pdp-g-what, :root[data-theme] .public-site .pdp-guides > .guide-section.pdp-g-what { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 0 4px !important; }
