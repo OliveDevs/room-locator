@@ -1082,3 +1082,8 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
   .kit-row.kit-row-on .kit-num { background: #c41230 !important; color: #fff !important; }
   .kit-follow-cap .kit-num { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; font-size: 13px; vertical-align: 2px; background: #c41230 !important; color: #fff !important; }
 }
+/* laptops: Loki gets all the empty header between the title and the links to walk across */
+@media (min-width: 641px) {
+  .site-header .header-inner > .brand { flex: 1 1 auto; min-width: 0; }
+  .site-header .brand .loki-run { flex: 1 1 auto; width: auto; min-width: 150px; max-width: none; margin-right: 28px; }
+}
