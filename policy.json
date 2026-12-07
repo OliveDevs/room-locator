@@ -9,7 +9,7 @@
       "year": 2026,
       "name": "fall semester",
       "start": "2026-08-24",
-      "end": "2026-12-15",
+      "end": "2026-12-14",
       "mode": "loans",
       "loanDays": 3,
       "dueTime": "18:00",
@@ -17,13 +17,13 @@
       "breaks": [
         {
           "name": "fall break",
-          "start": "2026-10-12",
+          "start": "2026-10-10",
           "end": "2026-10-16"
         },
         {
           "name": "Thanksgiving break",
           "start": "2026-11-25",
-          "end": "2026-11-27"
+          "end": "2026-11-29"
         }
       ]
     },
@@ -31,8 +31,8 @@
       "season": "spring",
       "year": 2027,
       "name": "spring semester",
-      "start": "2027-01-19",
-      "end": "2027-05-11",
+      "start": "2027-01-16",
+      "end": "2027-05-10",
       "mode": "loans",
       "loanDays": 3,
       "dueTime": "18:00",
@@ -40,8 +40,13 @@
       "breaks": [
         {
           "name": "spring break",
-          "start": "2027-03-08",
+          "start": "2027-03-06",
           "end": "2027-03-12"
+        },
+        {
+          "name": "Spring Carnival",
+          "start": "2027-04-15",
+          "end": "2027-04-17"
         }
       ]
     },
@@ -50,7 +55,7 @@
       "year": 2027,
       "name": "summer semester",
       "start": "2027-05-17",
-      "end": "2027-08-06",
+      "end": "2027-08-20",
       "mode": "request",
       "loanDays": 3,
       "dueTime": "18:00",

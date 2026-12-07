@@ -1,0 +1,26 @@
+name: Lending hours from IDeATe's calendar
+on:
+  schedule:
+    - cron: '17 10,22 * * *'   # about 5:17 am and 5:17 pm in Pittsburgh
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  hours:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/fetch_hours.py 150
+      - name: Save if anything changed
+        run: |
+          git config user.name "Room Locator hours"
+          git config user.email "actions@users.noreply.github.com"
+          git add hours.json
+          if git diff --cached --quiet -- hours.json; then echo "No change"; exit 0; fi
+          # the fetched time alone changing is not worth a commit
+          if [ "$(git diff --cached -- hours.json | grep '^[-+]"' | grep -v '"fetched"' | wc -l)" = "0" ]; then echo "Only the time changed"; git restore --staged hours.json; git checkout hours.json; exit 0; fi
+          git commit -m "Lending hours from IDeATe's calendar"
+          git push

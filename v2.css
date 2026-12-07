@@ -1042,3 +1042,10 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .problem-status { margin: 0; font-size: 13px; color: var(--muted, #666); }
 .problem-done { margin: 8px 0 0; }
 .fix-list button { margin-top: 2px; }
+.loan-h { font: 700 16px/1.3 var(--display); margin: 14px 0 6px; }
+.loan-cal-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 4px 0 8px; }
+.loan-cal-table td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.loan-cal-table td:first-child { white-space: nowrap; font-weight: 600; }
+.loan-fallback { margin: 8px 0 14px; }
+.loan-fallback > summary { font-weight: 600; cursor: pointer; }
+.hours-week tr.today td { font-weight: 700; }

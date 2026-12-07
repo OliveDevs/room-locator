@@ -2164,6 +2164,32 @@ let drawRepairs = () => {};
     $('loan-closures').innerHTML = closures.map((c, i) => '<div class="loan-grid loan-break"><label>Closed on<input type="date" data-c="date" data-i="' + i + '" value="' + esc(c.date) + '"></label><label>Why <span>(optional)</span><input data-c="note" data-i="' + i + '" value="' + esc(c.note || '') + '" placeholder="staff training" autocomplete="off"></label><p><button type="button" class="link-button" data-c-drop="' + i + '">Remove</button></p></div>').join('');
   };
   const sortTerms = () => terms.sort((a, b) => (a.start || a.year + '') < (b.start || b.year + '') ? -1 : 1);
+  // IDeATe's calendar (hours.json): the next two weeks, and where it disagrees with the semester dates here
+  let cal = null;
+  fetch('hours.json?v=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(h => { cal = h; drawCal(); drawStatus(); });
+  const kindOf = l => /clos/i.test(l) ? 'Closed' : /due back/i.test(l) ? 'Everything due back' : /pickups? only/i.test(l) ? 'Pickups only' : /returns? only/i.test(l) ? 'Returns only' : /by request/i.test(l) ? 'By request' : '';
+  const tw2 = v => { const [h, m] = v.split(':').map(Number); return h === 12 && !m ? 'noon' : (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' a.m.' : ' p.m.'); };
+  function drawCal() {
+    const el = $('loan-cal'); if (!el) return;
+    if (!cal || !cal.days) { el.innerHTML = '<p class="tool-note">IDeATe\u2019s calendar hasn\u2019t been read yet. Until it is, the usual hours below are used.</p>'; return; }
+    const old = Date.now() - Date.parse(cal.fetched) > 3 * 864e5, rows = [];
+    for (let i = 0; i < 14; i++) { const d = new Date(); d.setDate(d.getDate() + i); const k = iso(d), b = (cal.days[k] || []).filter(x => kindOf(x[2]) !== 'Closed');
+      if (!(k in cal.days)) break;
+      rows.push('<tr><td>' + esc(i === 0 ? 'Today' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + '</td><td>' + esc(b.length ? b.map(x => tw2(x[0]) + ' to ' + tw2(x[1])).join(', ') : 'Closed') + '</td><td>' + esc(b.length ? kindOf(b[0][2]) || (/DEADLINE/i.test(b[0][2]) ? b[0][2].replace(/^.*\(|\)$/g, '') : '') : '') + '</td></tr>'); }
+    el.innerHTML = '<p class="tool-note">' + (old ? '<strong>Not read since ' + esc(new Date(cal.fetched).toLocaleDateString()) + '.</strong> ' : '') + 'Hours come from <a href="https://ideate.cmu.edu/about/hours-of-operation.html" target="_blank" rel="noopener">IDeATe\u2019s calendar</a> (Lending Office Hours, A29), copied from it. To change them, change that calendar. Closed days you add below win over it.</p><table class="loan-cal-table"><tbody>' + rows.join('') + '</tbody></table>';
+  }
+  // the due-back days in IDeATe's calendar that fall inside a semester, to check its dates against
+  const calChecks = () => {
+    if (!cal || !cal.days) return [];
+    const due = Object.keys(cal.days).filter(k => (cal.days[k] || []).some(x => /due back/i.test(x[2]) && !/graduating/i.test(x[2]))).sort(), last = Object.keys(cal.days).sort().pop(), out = [];
+    for (const t of terms) {
+      if (!t.end || t.end > last || t.end < today()) continue;
+      const inT = due.filter(d => d >= t.start && d <= shift(t.end, 3)), end = inT[inT.length - 1];
+      if (end && end !== t.end) out.push(title(t) + ' ends ' + nice(t.end) + ' here, but IDeATe\u2019s calendar has everything due back ' + nice(end) + '.');
+      for (const b of t.breaks) { if (!b.start || b.start > last || b.start < today()) continue; const before = due.filter(d => d < b.start).pop(); if (before && before !== shift(b.start, -1)) out.push(b.name + ': IDeATe\u2019s calendar has everything due back ' + nice(before) + ', so the break here should start ' + nice(shift(before, 1)) + '.'); }
+    }
+    return out;
+  };
   function drawStatus() {
     const n = today(), now = terms.find(t => t.start && t.end && t.start <= n && n <= t.end), last = terms.slice().sort((a, b) => a.end < b.end ? -1 : 1).pop();
     const el = $('loan-status'); el.className = 'loan-status';
@@ -2175,6 +2201,7 @@ let drawRepairs = () => {};
     else if (left <= 120) { el.textContent = set + ' That ends in ' + left + ' days: add next school year.'; el.classList.add('warn'); }
     else el.textContent = set + (now ? ' ' + title(now) + ' is in use now.' : '');
     if (checks.length) { el.textContent += ' Check ' + checks.join(', ') + ' against CMU\u2019s calendar: the dates are copied from last year.'; el.classList.add('warn'); }
+    const off = calChecks(); if (off.length) { el.textContent += ' ' + off.join(' '); el.classList.add('warn'); }
   }
   function drawPick() {
     const n = today();
@@ -2188,7 +2215,7 @@ let drawRepairs = () => {};
       + '<label>First day<input data-k="start" type="date"></label><label>Last return day<input data-k="end" type="date"></label></div>'
       + '<div class="loan-grid"><label>Borrowing<select data-k="mode"><option value="loans">Normal loans</option><option value="request">By request only, for classes</option></select></label>'
       + '<label data-loan>Loan, in days<input data-k="loanDays" type="number" min="1" max="120" step="1"></label><label data-loan>Due at<input data-k="dueTime" type="time"></label></div>'
-      + '<p class="loan-breaks-head">Lending\u2019s hours <span>(leave a day empty if it\u2019s closed)</span></p><div class="loan-week">' + DAYS.map(([k, n]) => '<label class="loan-day"><span>' + n + '</span><input data-w="' + k + '" data-end="0" type="time" aria-label="' + n + ' opens"><span>to</span><input data-w="' + k + '" data-end="1" type="time" aria-label="' + n + ' closes"></label>').join('') + '</div>'
+      + '<details class="loan-fallback"><summary>Usual hours, if IDeATe\u2019s calendar can\u2019t be read</summary><p class="tool-note">The website takes each day\u2019s hours from IDeATe\u2019s calendar. These are only used past the end of that calendar, or if it can\u2019t be read. Leave a day empty if Lending is closed.</p><div class="loan-week">' + DAYS.map(([k, n]) => '<label class="loan-day"><span>' + n + '</span><input data-w="' + k + '" data-end="0" type="time" aria-label="' + n + ' opens"><span>to</span><input data-w="' + k + '" data-end="1" type="time" aria-label="' + n + ' closes"></label>').join('') + '</div></details>'
       + '<p class="loan-breaks-head">Breaks <span>(items come back the day before each one)</span></p><div data-breaks></div>'
       + '<p class="loan-term-tools"><button type="button" class="link-button" data-add-break>Add a break</button><button type="button" class="link-button" data-remove>Remove ' + esc(title(t)) + '</button></p></div>';
     const d = box.firstChild;

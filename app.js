@@ -4,22 +4,76 @@ const search = query => 'https://www.google.com/search?q=' + encodeURIComponent(
 let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS=[];
 // Loan rules staff can change on the staff page (policy.json): how long a loan is, what time it's due, and the last return day of the semester
 let POLICY={loanDays:3,dueTime:'18:00',semesterEnd:'',semesterName:'semester'};
-const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' a.m.':' p.m.')};
+const timeWords=t=>{const [h,m]=String(t||'18:00').split(':').map(Number);if(h===12&&!m)return 'noon';return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' a.m.':' p.m.')};
 // staff can set each semester's own rules ahead of time (policy.json terms); the one that holds today wins.
 // Between semesters there is no last return day and the everyday loan applies.
-// open or closed right now: one-off closed days, then breaks and between semesters, then the week's hours (set by staff)
+// Lending's hours come from IDeATe's own space calendar (hours.json, copied twice a day by a GitHub Action). Each day
+// has blocks [opens, closes, what the calendar says]; an empty day is closed. What a block says decides the kind of
+// day: normal loans, everything due back, pickups only, returns only, by request (summer and before a semester), closed.
+let HOURS=null;
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const minsOf=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+const hoursFresh=()=>!!(HOURS&&HOURS.days&&HOURS.fetched&&Date.now()-Date.parse(HOURS.fetched)<45*864e5);
+const dayKind=label=>/clos/i.test(label)?'closed':/due back/i.test(label)?'due':/pickups? only/i.test(label)?'pickups':/returns? only/i.test(label)?'returns':/by request/i.test(label)?'request':'open';
+function dayInfo(iso){
+  const shut=(POLICY.closures||[]).find(c=>c.date===iso);if(shut)return {blocks:[],kind:'closed',label:'',note:shut.note?'Closed for '+shut.note:'',staff:true};
+  if(!hoursFresh()||!Object.prototype.hasOwnProperty.call(HOURS.days,iso))return undefined;
+  const all=HOURS.days[iso]||[],blocks=all.filter(b=>dayKind(b[2])!=='closed'),label=(blocks[0]||all[0]||[])[2]||'';
+  const dl=(label.match(/DEADLINE:\s*([^)]*)/i)||[])[1],grad=/graduating/i.test(label);
+  const note=dl?'Last day to ask for gear for '+dl.replace(/\s*requests?$/i,'').toLowerCase().replace(/\bspring carnival\b/,'Spring Carnival'):grad?'Last day graduating students can borrow':'';
+  return {blocks,kind:blocks.length?dayKind(label):'closed',label,note,grad};
+}
+const KIND_WORDS={due:'Everything is due back today',pickups:'Pickups only today',returns:'Returns only today',request:'By request only: email help@ideate.cmu.edu two business days ahead'};
+const spanWords=b=>timeWords(b[0])+' to '+timeWords(b[1]);
+// the next day Lending opens, said the way people say it
+function nextOpening(from){
+  for(let i=1;i<=120;i++){const d=new Date(from);d.setDate(d.getDate()+i);const info=dayInfo(isoOf(d));if(info===undefined)return null;if(!info.blocks.length)continue;
+    const when=i===1?'tomorrow':i<7?d.toLocaleDateString([],{weekday:'long'}):d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+    return {i,text:'Opens '+when+' at '+timeWords(info.blocks[0][0])+(info.kind!=='open'&&info.kind!=='due'?' ('+({pickups:'pickups only',returns:'returns only',request:'by request'}[info.kind])+')':'')}}
+  return null;
+}
+// open or closed right now. Staff's own closed days come first, then IDeATe's calendar, then (if the calendar can't be
+// read) the week of hours and the semester dates staff set on the staff page.
 function todayLine(){
-  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),now=new Date(),today=iso(now);
-  const shut=(POLICY.closures||[]).find(c=>c.date===today);if(shut)return {open:false,text:'Closed today'+(shut.note?' for '+shut.note:'')+'.'};
+  const now=new Date(),today=isoOf(now),nowM=now.getHours()*60+now.getMinutes(),info=dayInfo(today);
+  if(info){
+    const cur=info.blocks.find(b=>nowM>=minsOf(b[0])&&nowM<minsOf(b[1])),later=info.blocks.find(b=>minsOf(b[0])>nowM),extra=[];
+    if(info.kind!=='open'&&info.kind!=='closed'&&(cur||later))extra.push(KIND_WORDS[info.kind]);
+    if(info.note&&(cur||later))extra.push(info.note);
+    let text,open=false;
+    if(cur){open=true;text='Open now until '+timeWords(cur[1])+(later?', then '+spanWords(later):'')}
+    else if(later)text=(info.blocks.some(b=>minsOf(b[1])<=nowM)?'Closed for a bit. Back at ':'Opens today at ')+timeWords(later[0]);
+    else{const n=nextOpening(now);text=(info.staff&&info.note?info.note+'. ':'Closed now. ')+(n?n.text:'')}
+    return {open,text:[text.trim().replace(/\.$/,'')].concat(extra).join('. ')};
+  }
   if(POLICY.now&&POLICY.now.kind!=='request')return {open:false,text:POLICY.now.text};
   const W=POLICY.week;if(!W||!Object.keys(W).length)return POLICY.now?{open:false,text:POLICY.now.text}:null;
-  const keys=['sun','mon','tue','wed','thu','fri','sat'],mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)},nowM=now.getHours()*60+now.getMinutes();
-  const hrs=W[keys[now.getDay()]];
-  if(hrs&&nowM>=mins(hrs[0])&&nowM<mins(hrs[1]))return {open:true,text:'Open now until '+timeWords(hrs[1])};
-  if(hrs&&nowM<mins(hrs[0]))return {open:false,text:'Opens today at '+timeWords(hrs[0])};
-  for(let i=1;i<=7;i++){const d=new Date(now);d.setDate(d.getDate()+i);const h=W[keys[d.getDay()]];if(!h||(POLICY.closures||[]).some(c=>c.date===iso(d)))continue;
+  const keys=['sun','mon','tue','wed','thu','fri','sat'],hrs=W[keys[now.getDay()]];
+  if(hrs&&nowM>=minsOf(hrs[0])&&nowM<minsOf(hrs[1]))return {open:true,text:'Open now until '+timeWords(hrs[1])};
+  if(hrs&&nowM<minsOf(hrs[0]))return {open:false,text:'Opens today at '+timeWords(hrs[0])};
+  for(let i=1;i<=7;i++){const d=new Date(now);d.setDate(d.getDate()+i);const h=W[keys[d.getDay()]];if(!h)continue;
     return {open:false,text:'Closed now. Opens '+(i===1?'tomorrow':d.toLocaleDateString([],{weekday:'long'}))+' at '+timeWords(h[0])}}
   return {open:false,text:'Closed now.'};
+}
+// the rules page: this week day by day, then what's coming (due-back days, breaks, returns-only and pickups-only days, deadlines)
+function hoursHtml(){
+  if(!dayInfo(isoOf(new Date())))return '';
+  const now=new Date(),rows=[],soon=[];
+  for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()+i);const info=dayInfo(isoOf(d));if(!info)break;
+    rows.push('<tr'+(i===0?' class="today"':'')+'><td>'+esc(i===0?'Today':d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}))+'</td><td>'+esc(info.blocks.length?info.blocks.map(spanWords).join(', '):'Closed')+'</td><td>'+esc(info.blocks.length&&info.kind!=='open'?{due:'Everything due back',pickups:'Pickups only',returns:'Returns only',request:'By request'}[info.kind]:info.staff?info.note:'')+'</td></tr>')}
+  let run=null;const flush=()=>{if(run){soon.push(run);run=null}};
+  const fmt=s=>new Date(s+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+  for(let i=1;i<=90;i++){const d=new Date(now);d.setDate(d.getDate()+i);const iso=isoOf(d),info=dayInfo(iso);if(!info)break;
+    const weekend=d.getDay()===0||d.getDay()===6,k=info.kind==='closed'?(weekend&&!run?null:'closed'):info.kind==='open'?null:info.kind;
+    if(info.note)soon.push({from:iso,to:iso,kind:'note',note:info.note});
+    if(k&&k!=='due'){if(run&&run.kind===k)run.to=iso;else{flush();run={from:iso,to:iso,kind:k}}}
+    else{if(!(weekend&&run&&run.kind==='closed'&&info.kind==='closed'))flush();if(k==='due'&&!info.grad)soon.push({from:iso,to:iso,kind:'due'})}}
+  flush();
+  const words={closed:'Closed',pickups:'Pickups only',returns:'Returns only',request:'By request only',due:'Everything due back'};
+  const list=soon.filter(x=>!(x.kind==='closed'&&x.from===x.to&&[0,6].includes(new Date(x.from+'T12:00').getDay()))).slice(0,10);
+  return '<table class="rules-dates hours-week"><tbody>'+rows.join('')+'</tbody></table>'
+    +(list.length?'<h3>Coming up</h3><table class="rules-dates"><tbody>'+list.map(x=>'<tr><td>'+esc(fmt(x.from)+(x.to!==x.from?' to '+fmt(x.to).replace(/^\w+, /,''):''))+'</td><td>'+esc(x.kind==='note'?x.note:words[x.kind])+'</td></tr>').join('')+'</tbody></table>':'')
+    +'<p class="tool-note">From IDeATe’s own calendar, checked twice a day.</p>';
 }
 function todayHtml(){const t=todayLine();return '<p class="today-line'+(t?(t.open?' is-open':' is-closed'):'')+'">'+(t?'<span>'+esc(t.text.replace(/\.$/,''))+'.</span> ':'')+'<a href="#rules">Hours and borrowing rules</a></p>'}
 function applyTerm(){
@@ -36,6 +90,13 @@ function applyTerm(){
   const dayBefore=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-1);return iso(d)};
   const cutoffs=(t.breaks||[]).filter(b=>b.start&&b.name).map(b=>({date:dayBefore(b.start),why:'the day before '+b.name})).concat([{date:t.end,why:'the end of the '+(t.name||'semester')}])
     .filter(c=>c.date>=today).sort((a,b)=>a.date<b.date?-1:1);
+  // IDeATe's calendar knows the real due-back days (the day before a break, the end of the semester): they win where it reaches
+  if(hoursFresh()){const days=Object.keys(HOURS.days).sort(),lastCal=days[days.length-1],cal=[];
+    for(const iso of days){if(iso<today)continue;const info=dayInfo(iso);if(!info||info.kind!=='due'||info.grad)continue;
+      const brk=(t.breaks||[]).find(b=>b.start&&b.start>iso&&(new Date(b.start+'T12:00')-new Date(iso+'T12:00'))/864e5<=10);
+      cal.push({date:iso,why:brk?'the day before '+brk.name:iso>=t.end||(new Date(t.end+'T12:00')-new Date(iso+'T12:00'))/864e5<=3?'the end of the '+(t.name||'semester'):'Lending’s due-back day'})}
+    if(cal.length){const rest=cutoffs.filter(c=>c.date>lastCal);cutoffs.splice(0,cutoffs.length,...cal.filter(c=>c.date<=(t.end>lastCal?lastCal:'9999')).concat(rest));}}
+  if(!cutoffs.length)cutoffs.push({date:t.end,why:'the end of the '+(t.name||'semester')});
   POLICY={...POLICY,loanDays:t.loanDays||POLICY.loanDays,dueTime:t.dueTime||POLICY.dueTime,semesterEnd:cutoffs[0].date,semesterName:t.name||'semester',cutoffWhy:cutoffs[0].why,cutoffs,now,hours:t.hours||'',week:t.week||null};
 }
 // how many loan days are really left: the usual loan, or fewer when the semester ends first
@@ -676,8 +737,8 @@ function rulesView(){
   document.title='Borrowing rules · IDeATe Lending';
   app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
-    '<section><h2>Hours</h2>'+(t=>t?'<p class="rules-now"><strong>'+esc(t.text.replace(/\.$/,''))+'.</strong></p>':'')(todayLine())+(POLICY.hours?'<p>'+esc(POLICY.hours.replace(/\.$/,''))+'.</p>':'<p>Lending hasn\u2019t posted its hours here yet. Check the <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">IDeATe Lending page\u00a0\u2197</a>.</p>')
-      +((POLICY.closures||[]).length?'<p>Also closed '+POLICY.closures.map(c=>new Date(c.date+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+(c.note?' ('+esc(c.note)+')':'')).join(', ')+'.</p>':'')
+    '<section><h2>Hours</h2>'+(t=>t?'<p class="rules-now"><strong>'+esc(t.text.replace(/\.$/,''))+'.</strong></p>':'')(todayLine())+(hoursHtml()||(POLICY.hours?'<p>'+esc(POLICY.hours.replace(/\.$/,''))+'.</p>':'<p>Lending hasn\u2019t posted its hours here yet. Check the <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">IDeATe Lending page\u00a0\u2197</a>.</p>')
+      )+((POLICY.closures||[]).length?'<p>Also closed '+POLICY.closures.map(c=>new Date(c.date+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+(c.note?' ('+esc(c.note)+')':'')).join(', ')+'.</p>':'')
       +'<p>Lending is inside Hunt Library, so Hunt has to be open too: '+external('Hunt Library hours','https://www.library.cmu.edu/about/hours/hunt')+' '+external('IDeATe hours','https://ideate.cmu.edu/about/hours-of-operation.html')+'</p></section>'+
     '<section><h2>Where and what to bring</h2><p>IDeATe Lending is in the Hunt Library basement, room A29, across from the elevator. Bring your CMU ID, and check the hours before you go.</p></section>'+
     '<section><h2>How long you can keep it</h2>'+(POLICY.now?'<p class="rules-now"><strong>'+esc(POLICY.now.text)+'</strong></p>':'')+'<p>During the semester the normal loan is '+(Number(POLICY.loanDays)||3)+((Number(POLICY.loanDays)||3)===1?' day':' days')+', due at '+timeWords(POLICY.dueTime).replace(/\.$/,'')+'. Weekends count; university holidays may move the due date. Item pages can put the return in your calendar.</p>'+(semesterEndDate()?'<p><strong>Everything comes back by '+dayWords(semesterEndDate())+'</strong>, '+esc(POLICY.cutoffWhy||'the end of the '+(POLICY.semesterName||'semester'))+', whatever the loan.</p>'+(loanDaysLeft()<(Number(POLICY.loanDays)||3)?'<p>That is '+(loanDaysLeft()===0?'today':loanDaysLeft()===1?'tomorrow':loanDaysLeft()+' days away')+', so anything borrowed today is due then instead of the usual '+(Number(POLICY.loanDays)||3)+' days.</p>':''):'')+((POLICY.cutoffs||[]).length>1?'<p>Later return-by days this '+esc(POLICY.semesterName||'semester')+': '+POLICY.cutoffs.slice(1).map(c=>dayWords(new Date(c.date+'T12:00')).replace(/,? at .*$/,'')+' ('+esc(c.why)+')').join('; ')+'.</p>':'')+'<p>Borrowing over a mid-semester break needs Lending\u2019s OK: email help@ideate.cmu.edu at least two weeks before.</p>'+'</section>'+
@@ -1446,6 +1507,6 @@ function route(){if(!DATA)return;savedCount();document.body.classList.remove('ha
   }
   window.scrollTo(0,0);
 }
-fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(p=>{if(p){POLICY={...POLICY,...p};applyTerm()}}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v='+Math.floor(Date.now()/60000)).then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layout.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits,layout])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
+Promise.all([fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('hours.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([p,h])=>{HOURS=h;if(p){POLICY={...POLICY,...p};applyTerm()}}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v='+Math.floor(Date.now()/60000)).then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layout.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits,layout])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
   if(kits&&Array.isArray(kits.kits)){const by=Object.fromEntries(ALL.map(k=>[k.n,k]));KITS=kits.kits.map(x=>({...x,parts:x.parts.map(p=>({...p,pick:p.pick.filter(n=>!by[n]||by[n].x!==0)}))}))}   /* a removed item drops out of its kits */
   PHOTO=photos;ROOM=room;if(layout&&layout.units){ROOM={...room,trueScale:true,desk:layout.desk,mannequin:layout.mannequin,units:room.units.map(u=>layout.units[u.code]?{...u,rect:layout.units[u.code]}:u)}}if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'}));
