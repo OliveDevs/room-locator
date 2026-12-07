@@ -47,7 +47,7 @@
     { act: task('audit'), sel: '#audit-panel .tool-note, #audit-panel', title: 'Audit', text: 'Walk a unit shelf by shelf and scan what’s on each one. At the end you see what’s missing or on the wrong shelf.' },
     { act: task('sync'), sel: '#tool-sync', title: 'Update the console', text: 'Changes go to the website at once. This is how they reach the console in the room.' },
     { act: openGroup('g-records', 'repairs'), sel: '#repairs', title: 'Repair list', text: 'Problems students report from an item’s page. Mark each one fixed when it is.' },
-    { title: 'On every item page too', text: 'While you’re signed in, every item page on the site has staff tools at the bottom: move it, edit it, or take it out.' },
+    { site: 'public', page: 'item', act: codeOpen(true), sel: '.pdp-staff', title: 'Staff tools on every item', text: 'While you’re signed in, every item page has these at the bottom: move it, edit its details or photo, or take it out of Lending. Next takes you back to the staff page.' },
     { act: openGroup('g-settings', 'this-device'), sel: '#this-device', title: 'Demo mode', text: 'Turn it on to practise. Everything looks real but nothing goes to the website or the console.' },
     { act: task('move'), title: 'That’s it', text: 'The staff manual is under Manuals. Take this tour again from Help.' }
   ];
@@ -94,6 +94,7 @@
     box = document.createElement('div'); box.className = 'tour-light'; box.setAttribute('aria-hidden', 'true');
     card = document.createElement('div'); card.className = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-live', 'polite'); card.tabIndex = -1;
     card.innerHTML = '<h2 class="tour-title"></h2><p class="tour-text"></p><div class="tour-row"><button type="button" class="link-button tour-end">End tour</button><span class="tour-count"></span><button type="button" class="link-button tour-back">Back</button><button type="button" class="tour-next">Next</button></div>';
+    card.style.visibility = 'hidden'; box.style.visibility = 'hidden';   // shown once the first stop is ready
     document.body.appendChild(box); document.body.appendChild(card);
     card.querySelector('.tour-end').onclick = end;
     card.querySelector('.tour-back').onclick = function () { show(i - 1, -1); };
@@ -113,13 +114,13 @@
     extra.forEach(function (e) { var q = e.getBoundingClientRect(); if (!q.width) return; o.left = Math.min(o.left, q.left); o.top = Math.min(o.top, q.top); o.right = Math.max(o.right, q.right); o.bottom = Math.max(o.bottom, q.bottom); });
     o.width = o.right - o.left; o.height = o.bottom - o.top; return o;
   }
-  function inFixed(el) { for (var e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return true; return false; }
+  function inFixed(el) { for (var e = el.parentElement; e && e !== document.body; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.position === 'fixed' || (cs.position === 'sticky' && /auto|scroll/.test(cs.overflowY))) return true; } return false; }
   function place() {
     if (!card) return;
     var phone = innerWidth <= 640, pad = 8;
     if (!target) { box.style.cssText = 'left:50%;top:50%;width:0;height:0'; card.className = 'tour-card tour-middle'; card.style.left = card.style.top = ''; return; }
     var r = rect();
-    box.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px' + (steps[i] && steps[i].follow ? ';transition:none' : '');
+    box.style.cssText = 'left:' + (r.left - pad) + 'px;top:' + (r.top - pad) + 'px;width:' + (r.width + pad * 2) + 'px;height:' + (r.height + pad * 2) + 'px' ;
     if (phone) {
       card.className = 'tour-card ' + (r.top + r.height / 2 > innerHeight * 0.55 ? 'tour-dock-top' : 'tour-dock-bottom');
       card.style.left = card.style.top = '';
@@ -142,9 +143,16 @@
     if (!card) return;
     if (n < 0 || n >= steps.length) return end();
     i = n; var s = steps[n], h = pageHash(s.page);
+    var site = s.site || (steps === STUDENT ? 'public' : 'staff'), onStaff = document.body.classList.contains('staff-page');
+    if ((site === 'staff') !== onStaff) {   // the step is on the other page: go there and pick the tour up again
+      try { sessionStorage.setItem('rl-tour', JSON.stringify({ which: which, at: n, dir: dir || 1 })); } catch (e) {}
+      location.href = site === 'staff' ? 'staff.html' : './'; return;
+    }
     function render(el) {
       if (!card || i !== n) return;
       if ((s.sel && !el) || (s.staff && !signedIn())) return show(n + (dir || 1), dir || 1);   // not here right now: skip it
+      card.style.visibility = box.style.visibility = '';
+      box.classList.add('tour-move'); clearTimeout(box._t); box._t = setTimeout(function () { if (box) box.classList.remove('tour-move'); }, 320);   // slide between stops, then follow instantly
       target = el || null; extra = (s.also || []).map(find).filter(Boolean); last = '';
       card.querySelector('.tour-title').textContent = s.title;
       card.querySelector('.tour-text').textContent = (innerWidth > 640 && s.wideText) || s.text;
@@ -152,7 +160,7 @@
       card.querySelector('.tour-back').hidden = n === 0;
       card.querySelector('.tour-next').textContent = n === steps.length - 1 ? 'Done' : 'Next';
       if (target && !s.follow && inFixed(target)) {
-        if (getComputedStyle(target).position !== 'fixed') target.scrollIntoView({ block: 'nearest' });
+        target.scrollIntoView({ block: 'nearest' });   // a panel that scrolls on its own (the item's side card)
       } else if (target && !s.follow) {
         var rr = rect(), smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
         var tall = rr.height > innerHeight * (innerWidth <= 640 ? 0.3 : 0.45), top0 = pinnedTop() + (innerWidth <= 640 ? 16 : 24);
@@ -162,16 +170,26 @@
       place(); card.focus({ preventScroll: true });
     }
     function go(moved) { if (s.act) try { s.act(); } catch (e) {} setTimeout(function () { waitFor(s.sel, render, moved || s.act ? 14 : 3); }, s.act ? 350 : 0); }
-    if (h !== null && h !== undefined && !here(h)) { location.hash = h; return setTimeout(function () { waitFor(s.sel || 'main', function () { go(true); }, 30); }, 200); }
+    if (h !== null && h !== undefined && !here(h)) { location.hash = h; return setTimeout(function () { waitFor(s.act ? 'main h1' : (s.sel || 'main'), function () { go(true); }, 30); }, 200); }
     go(false);
   }
-  window.startTour = function (which) {
-    end();
+  var which = 'student';
+  window.startTour = function (w, at, dir) {
+    end(); which = w;
     var mgr = false; try { mgr = localStorage.getItem('rl-role') === 'manager'; } catch (e) {}
-    steps = which === 'staff' ? (mgr ? MANAGER : STAFF) : STUDENT;
+    steps = w === 'staff' ? (mgr ? MANAGER : STAFF) : STUDENT;
     if (!signedIn()) steps = steps.filter(function (x) { return !x.staff; });   // students don't see the staff-only stops
-    build(); document.documentElement.classList.add('touring'); show(0, 1);
+    build(); document.documentElement.classList.add('touring'); show(at || 0, dir || 1);
   };
+  // a tour that crossed from one page to the other carries on here, once the item list has loaded
+  try {
+    var carry = JSON.parse(sessionStorage.getItem('rl-tour') || 'null');
+    if (carry) {
+      sessionStorage.removeItem('rl-tour');
+      var tries = 0, wait = function () { if ((typeof K !== 'undefined' && K && K.length) || (document.body.classList.contains('staff-page') && (document.querySelector('#signed:not([hidden])') || tries > 30) && tries > 4) || tries++ > 40) window.startTour(carry.which, carry.at, carry.dir); else { tries++; setTimeout(wait, 150); } };
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded', function () { setTimeout(wait, 300); }); else setTimeout(wait, 300);
+    }
+  } catch (e) {}
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-tour]');
     if (t) { e.preventDefault(); window.startTour(t.getAttribute('data-tour')); }

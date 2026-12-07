@@ -1049,7 +1049,8 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
   .site-header .brand .loki-run { flex: 1 1 auto; width: auto; min-width: 72px; margin-right: 6px; }
 }
 /* walk-through tour: the page dims except the part being explained, with a short card beside it */
-.tour-light { position: fixed; z-index: 9000; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .6); pointer-events: none; transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-light { position: fixed; z-index: 9000; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .6); pointer-events: none; }
+.tour-light.tour-move { transition: left .25s, top .25s, width .25s, height .25s; }
 .tour-card { position: fixed; z-index: 9001; width: min(360px, calc(100vw - 32px)); padding: 20px 22px 16px; background: var(--white, #fff); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); outline: none; }
 .tour-card.tour-middle { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); }
 .tour-card.tour-dock-bottom, .tour-card.tour-dock-top { left: 12px !important; right: 12px; width: auto; }
