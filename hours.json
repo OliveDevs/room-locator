@@ -1,15 +1,8 @@
 {
 "note":"IDeATe Lending's hours, copied twice a day from IDeATe's space calendar (Lending Office Hours, A29). Each day lists its blocks: [opens, closes, what the calendar says]. An empty day is closed. Change the hours in that calendar, not here.",
 "source":"https://ideate.cmu.edu/about/hours-of-operation.html",
-"fetched":"2026-12-07T02:39+00:00",
+"fetched":"2026-12-08T22:00+00:00",
 "days":{
-"2026-11-30":[
-[
-"10:00",
-"20:00",
-"Normal Operations (3-day loans, no renewals)"
-]
-],
 "2026-12-01":[
 [
 "11:00",
@@ -1515,6 +1508,7 @@
 "2027-09-29":[],
 "2027-09-30":[],
 "2027-10-01":[],
-"2027-10-02":[]
+"2027-10-02":[],
+"2027-10-03":[]
 }
 }
