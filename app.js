@@ -1289,6 +1289,21 @@ function codeToShelf(raw){const m=String(raw||'').trim().match(/(?:#shelf-|^LOC:
 function codeToItem(map,raw){let c=String(raw||'').trim().toUpperCase();if(!c)return null;
   let h=map[c];if(!h){const m=c.match(/^[A-D](\d{8,})[A-D]$/);if(m)h=map[m[1]]}   // library barcodes sometimes come back with Codabar's start and stop letters
   return h?ALL.find(k=>k.h===h)||null:null}
+// Codes that aren't an item's sticker: this site's own addresses (the console's screen, shared links), the console's
+// codes, and anything else, which gets a message saying what it is instead of silence
+function scanTarget(t){
+  let u=null;try{if(/^https?:\/\//i.test(t))u=new URL(t)}catch(e){}
+  const here=location.origin+location.pathname.replace(/[^\/]*$/,'');
+  if(u&&(u.origin+u.pathname.replace(/[^\/]*$/,''))===here){const i=u.searchParams.get('i');
+    if(i||u.hash.length>1)return {hash:i?'i'+i:u.hash.slice(1),href:u.search?u.href:''};
+    return {hash:''}}
+  if(u)return {msg:'<strong>That QR code goes to another website</strong> ('+esc(u.hostname)+'), not to anything in Lending.'};
+  const m=/^RL:KIT:([0-9a-f,]+)$/i.exec(t);
+  if(m){const hs=m[1].toLowerCase().split(',');if(hs.length===1&&ALL.some(k=>k.h===hs[0]))return {hash:'i'+hs[0]};
+    const kit=KITS.find(x=>kitCodeText(x).toLowerCase()==='rl:kit:'+m[1].toLowerCase());if(kit)return {hash:'kit-'+kit.id};
+    return {msg:'<strong>That’s a code for the console.</strong> Hold it up to the scanner on the console in Lending and it lights up the shelves.'}}
+  if(/^RL[:|]/i.test(t))return {msg:'<strong>That’s a staff code for the console.</strong> Scan it at the console in Lending, not here.'};
+  return null}
 let scanner=null;
 async function stopScan(){if(!scanner)return;const s=scanner;scanner=null;try{await s.stop();s.clear()}catch(e){}}
 async function startScan(box,onCode,status){
@@ -1328,8 +1343,10 @@ function scanView(arg){
   let handle;
   if(!check){handle=async raw=>{const sh=codeToShelf(raw);if(sh){location.hash='shelf-'+sh.u.code+'-'+sh.b;return}const k=codeToItem(await codesReady(),raw);
     if(k){await stopScan();status.textContent='Found: '+k.n+'. Opening it…';location.hash='i'+k.h;return}   // straight to its page: the shelf, the map, whether it's in
-    const miss=String(raw).trim();if(out.firstElementChild&&out.firstElementChild.dataset.code===miss)return;   // the same unknown sticker, seen again
-    out.innerHTML='<p class="scan-miss" data-code="'+esc(miss)+'"><strong>'+esc(miss)+'</strong> isn’t a sticker the site knows. Try the other barcode on it, or search for the item’s name.</p>'}}
+    const go=scanTarget(String(raw).trim());
+    if(go&&go.hash!=null){await stopScan();status.textContent='Opening it…';if(go.href)location.href=go.href;else location.hash=go.hash;return}
+    const miss=String(raw).trim();if(out.firstElementChild&&out.firstElementChild.dataset.code===miss)return;   // the same unknown code, seen again
+    out.innerHTML='<p class="scan-miss" data-code="'+esc(miss)+'">'+(go&&go.msg||'<strong>The site doesn’t know this code.</strong> It isn’t on any item in Lending. If it’s on something from Lending, try the other barcode on it, or search for the item’s name.')+'</p>'}}
   else{
     const us=document.getElementById('sc-unit'),ss=document.getElementById('sc-shelf');let seen=new Map(),stray=[],unknown=[];
     const [u0,s0]=arg.slice(6).split('-');if(u0&&units.some(u=>u.code===u0))us.value=u0;
