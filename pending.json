@@ -210,6 +210,876 @@
           5
         ]
       }
+    },
+    {
+      "id": "m183lao3of7xt",
+      "code": "RL:COUNT:0003e9:12",
+      "title": "Count of Cricut Grip Mat",
+      "what": "Lending now has 12 (was 16). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0003e9",
+          16
+        ]
+      }
+    },
+    {
+      "id": "mqbpltxwip2wo",
+      "code": "RL:COUNT:22282e:30",
+      "title": "Count of HDMI Cable",
+      "what": "Lending now has 30 (was 34). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "22282e",
+          34
+        ]
+      }
+    },
+    {
+      "id": "m3ynaxrgkur5n",
+      "code": "RL:COUNT:f9d6ef:5",
+      "title": "Count of Kinect2",
+      "what": "Lending now has 5 (was 9). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "f9d6ef",
+          9
+        ]
+      }
+    },
+    {
+      "id": "m2s0pwmm221f2",
+      "code": "RL:COUNT:61bb28:3",
+      "title": "Count of 1/4\" Audio Cable",
+      "what": "Lending now has 3 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "61bb28",
+          6
+        ]
+      }
+    },
+    {
+      "id": "m95agdmmvv0s0",
+      "code": "RL:COUNT:2029b0:18",
+      "title": "Count of 128GB SD Card",
+      "what": "Lending now has 18 (was 21). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "2029b0",
+          21
+        ]
+      }
+    },
+    {
+      "id": "m58ulbb7xqita",
+      "code": "RL:COUNT:be54ef:0",
+      "title": "Take out of Lending: Canon EOS Rebel T6i Camera",
+      "what": "None exist anymore (Andy, catalog check Dec 8). Was 4.",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "be54ef",
+          4
+        ]
+      }
+    },
+    {
+      "id": "mjiu9jfmstkcl",
+      "code": "RL:COUNT:cb7afe:59",
+      "title": "Count of Extension Cord",
+      "what": "Lending now has 59 (was 62). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "cb7afe",
+          62
+        ]
+      }
+    },
+    {
+      "id": "mf600256twaf4",
+      "code": "RL:COUNT:29ce48:1",
+      "title": "Count of Oculus Rift S",
+      "what": "Lending now has 1 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "29ce48",
+          4
+        ]
+      }
+    },
+    {
+      "id": "m6a6mmjypk9ia",
+      "code": "RL:COUNT:03b180:3",
+      "title": "Count of RCA Cable",
+      "what": "Lending now has 3 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "03b180",
+          6
+        ]
+      }
+    },
+    {
+      "id": "m6lf7zdsl8hvl",
+      "code": "RL:COUNT:75f61e:7",
+      "title": "Count of Sony a7 III Camera",
+      "what": "Lending now has 7 (was 10). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "75f61e",
+          10
+        ]
+      }
+    },
+    {
+      "id": "m08km7dn1k6uq",
+      "code": "RL:COUNT:9c78ed:2",
+      "title": "Count of Zoom H4nPro Field Audio Recorder",
+      "what": "Lending now has 2 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "9c78ed",
+          5
+        ]
+      }
+    },
+    {
+      "id": "mvrs3w8b72d8s",
+      "code": "RL:COUNT:382d7d:3",
+      "title": "Count of 1/8\" AUX",
+      "what": "Lending now has 3 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "382d7d",
+          5
+        ]
+      }
+    },
+    {
+      "id": "m5lsooqzpu7gh",
+      "code": "RL:COUNT:89b6f0:1",
+      "title": "Count of CAD 22 Handheld Cardioid Microphone",
+      "what": "Lending now has 1 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "89b6f0",
+          3
+        ]
+      }
+    },
+    {
+      "id": "m6e4k24bxpb98",
+      "code": "RL:COUNT:453895:2",
+      "title": "Count of Cricut Tool Set",
+      "what": "Lending now has 2 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "453895",
+          4
+        ]
+      }
+    },
+    {
+      "id": "m3yrhetu58cae",
+      "code": "RL:COUNT:d469fa:1",
+      "title": "Count of HTC VIVE Kit",
+      "what": "Lending now has 1 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "d469fa",
+          3
+        ]
+      }
+    },
+    {
+      "id": "mqrbcmkxrgywc",
+      "code": "RL:COUNT:f4351e:6",
+      "title": "Count of Keyboard USB",
+      "what": "Lending now has 6 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "f4351e",
+          8
+        ]
+      }
+    },
+    {
+      "id": "mot2ogpuz8uo7",
+      "code": "RL:COUNT:f8d1a0:3",
+      "title": "Count of Mini Tube Light",
+      "what": "Lending now has 3 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "f8d1a0",
+          5
+        ]
+      }
+    },
+    {
+      "id": "mcc7f4tjbw433",
+      "code": "RL:COUNT:deed0c:20",
+      "title": "Count of Power Strip",
+      "what": "Lending now has 20 (was 22). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "deed0c",
+          22
+        ]
+      }
+    },
+    {
+      "id": "md01llcqtnmjm",
+      "code": "RL:COUNT:6c85ba:3",
+      "title": "Count of USB Hub",
+      "what": "Lending now has 3 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "6c85ba",
+          5
+        ]
+      }
+    },
+    {
+      "id": "mdy8omase8r8y",
+      "code": "RL:COUNT:742fdc:6",
+      "title": "Count of 1/8\" to 1/4\" AUX",
+      "what": "Lending now has 6 (was 7). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "742fdc",
+          7
+        ]
+      }
+    },
+    {
+      "id": "mdbxfk4vxe2eo",
+      "code": "RL:COUNT:fe7f7f:4",
+      "title": "Count of 7-in-1 USB-C Dongle",
+      "what": "Lending now has 4 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "fe7f7f",
+          5
+        ]
+      }
+    },
+    {
+      "id": "modvltbfscyff",
+      "code": "RL:COUNT:d74f71:23",
+      "title": "Count of AKG Headphones",
+      "what": "Lending now has 23 (was 24). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "d74f71",
+          24
+        ]
+      }
+    },
+    {
+      "id": "mz40pi55vr9uf",
+      "code": "RL:COUNT:4121a0:1",
+      "title": "Count of Alesis Multimix4 4-Channel Mixer",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "4121a0",
+          2
+        ]
+      }
+    },
+    {
+      "id": "mhezxykqc9xza",
+      "code": "RL:COUNT:1259df:42",
+      "title": "Count of Apple USB C-C Cable - 2m",
+      "what": "Lending now has 42 (was 43). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "1259df",
+          43
+        ]
+      }
+    },
+    {
+      "id": "mxppbq839d34s",
+      "code": "RL:COUNT:5dfbac:3",
+      "title": "Count of Audio-Technica Condenser Shotgun Microphone",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "5dfbac",
+          4
+        ]
+      }
+    },
+    {
+      "id": "ml0scna9dwn9n",
+      "code": "RL:COUNT:00c976:5",
+      "title": "Count of Automatic Buttonhole Foot",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "00c976",
+          6
+        ]
+      }
+    },
+    {
+      "id": "m3xojtyqhvcsu",
+      "code": "RL:COUNT:bf3478:5",
+      "title": "Count of Canon EOS Rebel T7i Camera",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "bf3478",
+          6
+        ]
+      }
+    },
+    {
+      "id": "mc6h1kqsq8wuh",
+      "code": "RL:COUNT:085413:2",
+      "title": "Count of Collapsible Utility Wagon",
+      "what": "Lending now has 2 (was 3). Available count corrected; one was in \"unseen\" location (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "085413",
+          3
+        ]
+      }
+    },
+    {
+      "id": "muqfumtcx17mb",
+      "code": "RL:COUNT:38742a:3",
+      "title": "Count of Cricut Deep Housing",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "38742a",
+          4
+        ]
+      }
+    },
+    {
+      "id": "me9rntnx25qkr",
+      "code": "RL:COUNT:5a865d:7",
+      "title": "Count of Hemmer Foot",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "5a865d",
+          8
+        ]
+      }
+    },
+    {
+      "id": "m9bhss7lv5bm8",
+      "code": "RL:COUNT:696c55:5",
+      "title": "Count of Janome HD-3000 Sewing Machine",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "696c55",
+          6
+        ]
+      }
+    },
+    {
+      "id": "mv06mecu5bkjs",
+      "code": "RL:COUNT:f2a478:7",
+      "title": "Count of Janome MOD-19 Sewing Machine",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "f2a478",
+          8
+        ]
+      }
+    },
+    {
+      "id": "mmo5gqvdxjqs9",
+      "code": "RL:COUNT:b89f7c:3",
+      "title": "Count of Large Tripod",
+      "what": "Lending now has 3 (was 5). Only 3 exist (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "b89f7c",
+          5
+        ]
+      }
+    },
+    {
+      "id": "m9c47d88kihwg",
+      "code": "RL:COUNT:3259d9:16",
+      "title": "Count of Magic Arm Clamp",
+      "what": "Lending now has 16 (was 17). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "3259d9",
+          17
+        ]
+      }
+    },
+    {
+      "id": "m0wg48thvfck0",
+      "code": "RL:COUNT:8d7fec:17",
+      "title": "Count of Magic Arm Type 244",
+      "what": "Lending now has 17 (was 18). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "8d7fec",
+          18
+        ]
+      }
+    },
+    {
+      "id": "m1ersuo6lcjt3",
+      "code": "RL:COUNT:f925c4:2",
+      "title": "Count of Microphone Pop Filter",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "f925c4",
+          3
+        ]
+      }
+    },
+    {
+      "id": "muhf0if8dsxv8",
+      "code": "RL:COUNT:b6fe6d:1",
+      "title": "Count of Mini Flex Tripod B",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "b6fe6d",
+          2
+        ]
+      }
+    },
+    {
+      "id": "mkp4c2qdvslp8",
+      "code": "RL:COUNT:7d920d:5",
+      "title": "Count of Multi-Function Stand",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "7d920d",
+          6
+        ]
+      }
+    },
+    {
+      "id": "ma69vyfghzoeo",
+      "code": "RL:COUNT:73094a:1",
+      "title": "Count of Oculus Rift S VR Headset",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "73094a",
+          2
+        ]
+      }
+    },
+    {
+      "id": "mplfcrbyxjuf4",
+      "code": "RL:COUNT:5d84fe:5",
+      "title": "Count of Overedge Foot",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "5d84fe",
+          6
+        ]
+      }
+    },
+    {
+      "id": "mlp7w2m7esuq6",
+      "code": "RL:COUNT:bc4e7d:2",
+      "title": "Count of Panasonic HC-VX981 Camcorder",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "bc4e7d",
+          3
+        ]
+      }
+    },
+    {
+      "id": "m1pboasa5z5lx",
+      "code": "RL:COUNT:0e2621:1",
+      "title": "Count of Phone Mount M",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0e2621",
+          2
+        ]
+      }
+    },
+    {
+      "id": "mk4al38e4k7rk",
+      "code": "RL:COUNT:dc90c4:2",
+      "title": "Count of Projection Screen",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "dc90c4",
+          3
+        ]
+      }
+    },
+    {
+      "id": "m3h1qy5kh9wqg",
+      "code": "RL:COUNT:7c92ad:5",
+      "title": "Count of SD to USB A-C Adapter",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "7c92ad",
+          6
+        ]
+      }
+    },
+    {
+      "id": "mrc7m3ta86uvk",
+      "code": "RL:COUNT:3b2af4:4",
+      "title": "Count of Shure SM-58 Cardioid Dynamic Microphone",
+      "what": "Lending now has 4 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "3b2af4",
+          5
+        ]
+      }
+    },
+    {
+      "id": "mlf18s7x2h59j",
+      "code": "RL:COUNT:d86046:3",
+      "title": "Count of Sony A6000 Camera",
+      "what": "Lending now has 3 (was 4). Damaged was on different record - deleted (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "d86046",
+          4
+        ]
+      }
+    },
+    {
+      "id": "mdb8ymywjursr",
+      "code": "RL:COUNT:176511:30",
+      "title": "Count of Sony Headphones",
+      "what": "Lending now has 30 (was 31). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "176511",
+          31
+        ]
+      }
+    },
+    {
+      "id": "m7yca8unyulx2",
+      "code": "RL:COUNT:7b1b74:3",
+      "title": "Count of Sony HXR-NX100 Camcorder",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "7b1b74",
+          4
+        ]
+      }
+    },
+    {
+      "id": "mt2gzvvmccvmw",
+      "code": "RL:COUNT:6905ef:3",
+      "title": "Count of Steam Iron",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "6905ef",
+          4
+        ]
+      }
+    },
+    {
+      "id": "mxyt8srjagvf8",
+      "code": "RL:COUNT:983f9c:10",
+      "title": "Count of Tripod Phone Mount",
+      "what": "Lending now has 10 (was 11). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "983f9c",
+          11
+        ]
+      }
+    },
+    {
+      "id": "m982b46fcw7k8",
+      "code": "RL:COUNT:2456d9:7",
+      "title": "Count of USB Speakers",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "2456d9",
+          8
+        ]
+      }
+    },
+    {
+      "id": "m8qlznxiaze7p",
+      "code": "RL:COUNT:e2d595:20",
+      "title": "Count of Zipper Foot",
+      "what": "Lending now has 20 (was 21). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "e2d595",
+          21
+        ]
+      }
+    },
+    {
+      "id": "mpsu0u6yknuhg",
+      "code": "RL:COUNT:d4ab01:2",
+      "title": "Count of Zoom F3 Field Recorder",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "d4ab01",
+          3
+        ]
+      }
+    },
+    {
+      "id": "m49a7g68ypu2k",
+      "code": "RL:COUNT:3acde3:7",
+      "title": "Count of Zoom H1 Audio Recorder",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "3acde3",
+          8
+        ]
+      }
+    },
+    {
+      "id": "mkevtaxnwgfdb",
+      "code": "RL:COUNT:445f1f:2",
+      "title": "Count of Zoom H1n Audio Recorder",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "445f1f",
+          3
+        ]
+      }
+    },
+    {
+      "id": "mabddd2ui0nst",
+      "code": "RL:COUNT:341777:4",
+      "title": "Count of A7 IV Camera",
+      "what": "Lending now has 4 (was 3). Another was recently added (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "341777",
+          3
+        ]
+      }
+    },
+    {
+      "id": "m1x1fr5eemqnj",
+      "code": "RL:COUNT:4e8e18:2",
+      "title": "Count of Rode Wireless PRO Microphone",
+      "what": "Lending now has 2 (was 1). Another was recently added (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "4e8e18",
+          1
+        ]
+      }
+    },
+    {
+      "id": "myse1oko9mrtk",
+      "code": "RL:COUNT:382389:3",
+      "title": "Count of USB-C to Ethernet",
+      "what": "Lending now has 3 (was 1). Several were recently added (Andy, catalog check Dec 8).",
+      "at": "2026-12-09T12:55:14.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "382389",
+          1
+        ]
+      }
     }
   ],
   "history": [
@@ -310,7 +1180,413 @@
       "what": "No copies exist (Andy, catalog check Dec 5). Was 5.",
       "did": "saved",
       "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Cricut Grip Mat",
+      "what": "Lending now has 12 (was 16). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of HDMI Cable",
+      "what": "Lending now has 30 (was 34). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Kinect2",
+      "what": "Lending now has 5 (was 9). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of 1/4\" Audio Cable",
+      "what": "Lending now has 3 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of 128GB SD Card",
+      "what": "Lending now has 18 (was 21). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Take out of Lending: Canon EOS Rebel T6i Camera",
+      "what": "None exist anymore (Andy, catalog check Dec 8). Was 4.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Extension Cord",
+      "what": "Lending now has 59 (was 62). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Oculus Rift S",
+      "what": "Lending now has 1 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of RCA Cable",
+      "what": "Lending now has 3 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Sony a7 III Camera",
+      "what": "Lending now has 7 (was 10). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Zoom H4nPro Field Audio Recorder",
+      "what": "Lending now has 2 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of 1/8\" AUX",
+      "what": "Lending now has 3 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of CAD 22 Handheld Cardioid Microphone",
+      "what": "Lending now has 1 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Cricut Tool Set",
+      "what": "Lending now has 2 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of HTC VIVE Kit",
+      "what": "Lending now has 1 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Keyboard USB",
+      "what": "Lending now has 6 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Mini Tube Light",
+      "what": "Lending now has 3 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Power Strip",
+      "what": "Lending now has 20 (was 22). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of USB Hub",
+      "what": "Lending now has 3 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of 1/8\" to 1/4\" AUX",
+      "what": "Lending now has 6 (was 7). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of 7-in-1 USB-C Dongle",
+      "what": "Lending now has 4 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of AKG Headphones",
+      "what": "Lending now has 23 (was 24). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Alesis Multimix4 4-Channel Mixer",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Apple USB C-C Cable - 2m",
+      "what": "Lending now has 42 (was 43). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Audio-Technica Condenser Shotgun Microphone",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Automatic Buttonhole Foot",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Canon EOS Rebel T7i Camera",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Collapsible Utility Wagon",
+      "what": "Lending now has 2 (was 3). Available count corrected; one was in \"unseen\" location (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Cricut Deep Housing",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Hemmer Foot",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Janome HD-3000 Sewing Machine",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Janome MOD-19 Sewing Machine",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Large Tripod",
+      "what": "Lending now has 3 (was 5). Only 3 exist (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Magic Arm Clamp",
+      "what": "Lending now has 16 (was 17). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Magic Arm Type 244",
+      "what": "Lending now has 17 (was 18). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Microphone Pop Filter",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Mini Flex Tripod B",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Multi-Function Stand",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Oculus Rift S VR Headset",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Overedge Foot",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Panasonic HC-VX981 Camcorder",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Phone Mount M",
+      "what": "Lending now has 1 (was 2). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Projection Screen",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of SD to USB A-C Adapter",
+      "what": "Lending now has 5 (was 6). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Shure SM-58 Cardioid Dynamic Microphone",
+      "what": "Lending now has 4 (was 5). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Sony A6000 Camera",
+      "what": "Lending now has 3 (was 4). Damaged was on different record - deleted (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Sony Headphones",
+      "what": "Lending now has 30 (was 31). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Sony HXR-NX100 Camcorder",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Steam Iron",
+      "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Tripod Phone Mount",
+      "what": "Lending now has 10 (was 11). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of USB Speakers",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Zipper Foot",
+      "what": "Lending now has 20 (was 21). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Zoom F3 Field Recorder",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Zoom H1 Audio Recorder",
+      "what": "Lending now has 7 (was 8). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Zoom H1n Audio Recorder",
+      "what": "Lending now has 2 (was 3). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of A7 IV Camera",
+      "what": "Lending now has 4 (was 3). Another was recently added (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of Rode Wireless PRO Microphone",
+      "what": "Lending now has 2 (was 1). Another was recently added (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-09T12:55:14.000Z",
+      "title": "Count of USB-C to Ethernet",
+      "what": "Lending now has 3 (was 1). Several were recently added (Andy, catalog check Dec 8).",
+      "did": "saved",
+      "by": "Diana"
     }
   ],
-  "published": "2026-12-06T02:56:30.508Z"
+  "published": "2026-12-09T12:55:14.000Z"
 }
