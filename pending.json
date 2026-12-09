@@ -617,21 +617,6 @@
       }
     },
     {
-      "id": "mc6h1kqsq8wuh",
-      "code": "RL:COUNT:085413:3",
-      "title": "Count of Collapsible Utility Wagon",
-      "what": "Lending has 3. Andy corrected the catalog; one was in an \"unseen\" location (catalog check Dec 8). Was 3.",
-      "at": "2026-12-09T12:55:14.000Z",
-      "since": 0,
-      "sent": false,
-      "undo": {
-        "count": [
-          "085413",
-          3
-        ]
-      }
-    },
-    {
       "id": "muqfumtcx17mb",
       "code": "RL:COUNT:38742a:3",
       "title": "Count of Cricut Deep Housing",
@@ -913,21 +898,6 @@
         "count": [
           "176511",
           31
-        ]
-      }
-    },
-    {
-      "id": "m7yca8unyulx2",
-      "code": "RL:COUNT:7b1b74:4",
-      "title": "Count of Sony HXR-NX100 Camcorder",
-      "what": "Lending has 4, matching the library catalog as of Dec 9. Was 4.",
-      "at": "2026-12-09T12:55:14.000Z",
-      "since": 0,
-      "sent": false,
-      "undo": {
-        "count": [
-          "7b1b74",
-          4
         ]
       }
     },
@@ -1372,13 +1342,6 @@
     },
     {
       "at": "2026-12-09T12:55:14.000Z",
-      "title": "Count of Collapsible Utility Wagon",
-      "what": "Lending has 3. Andy corrected the catalog; one was in an \"unseen\" location (catalog check Dec 8). Was 3.",
-      "did": "saved",
-      "by": "Diana"
-    },
-    {
-      "at": "2026-12-09T12:55:14.000Z",
       "title": "Count of Cricut Deep Housing",
       "what": "Lending now has 3 (was 4). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
       "did": "saved",
@@ -1507,13 +1470,6 @@
       "at": "2026-12-09T12:55:14.000Z",
       "title": "Count of Sony Headphones",
       "what": "Lending now has 30 (was 31). Available count is correct; the rest were deleted from the catalog (Andy, catalog check Dec 8).",
-      "did": "saved",
-      "by": "Diana"
-    },
-    {
-      "at": "2026-12-09T12:55:14.000Z",
-      "title": "Count of Sony HXR-NX100 Camcorder",
-      "what": "Lending has 4, matching the library catalog as of Dec 9. Was 4.",
       "did": "saved",
       "by": "Diana"
     },
