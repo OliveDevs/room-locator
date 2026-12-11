@@ -405,3 +405,29 @@
 .staff-main .bs-cell label.bs-check{min-height:0;padding:3px 0;margin:0;gap:10px}
 .bs-cell fieldset{gap:2px}
 .staff-main .bs-cell label.bs-check input{min-height:0;height:20px;width:20px;margin:0;flex:none}
+
+/* Dec 11: Shelves is home. Find box, tap-to-edit names, whole-shelf jobs, and one bar for what's waiting for the console */
+.side-picks,.home-wait-line{display:none!important}
+.bs-find{margin:4px 0 14px;display:grid;gap:4px}
+.bs-find label{font-weight:700}
+.bs-find input{min-height:48px;padding:8px 14px;font:inherit;font-size:17px;border:2px solid var(--ink);border-radius:10px;background:var(--white);color:var(--ink)}
+.bs-find .bs-results{background:var(--soft);border-radius:10px;padding:2px 12px;margin-top:4px}
+.bs-find .bs-results li:first-child{border-top:0}
+.bs-edit{all:unset;font-weight:600;cursor:pointer;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bs-edit:hover,.bs-edit:focus-visible{text-decoration-color:var(--ink)}
+.bs-edit:focus-visible{outline:2px solid #0b6bcb;outline-offset:2px}
+.bs-list li.bs-hit{background:#fff3c4;border-radius:8px;padding-left:8px;padding-right:8px}
+.bs-jobs{margin:0 0 8px}
+.bs-jobs summary{cursor:pointer;color:var(--muted);font-size:14px}
+.bs-jobs div{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 0 2px}
+.back-shelves{display:inline-block;margin:0 0 12px}
+.task-more{display:flex;flex-wrap:wrap;gap:8px 20px}
+.task-more[hidden]{display:none}
+.wait-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);padding:10px 10px 10px 18px;border-radius:12px;background:#20201e;color:#fff;font-weight:600;font-size:15px}
+.wait-bar[hidden]{display:none}
+.wait-bar button{flex:none;min-height:38px;padding:6px 14px;border:0;border-radius:8px;background:#fff;color:#20201e;font:700 14px var(--body,inherit);cursor:pointer}
+body.has-wait-bar{padding-bottom:76px}
+@media(max-width:520px){.wait-bar{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:0;justify-content:space-between;font-size:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}.wait-bar button{min-height:36px}body.has-wait-bar{padding-bottom:64px}}
+
+body.staff-page .staff-tasks,.staff-tasks{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){.staff-tasks button{padding:14px 4px;text-align:center;font-size:15px}}

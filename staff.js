@@ -1259,7 +1259,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (typeof drawEmpty === 'function') drawEmpty();
   }
   async function saveChanges(list, button, opts = {}) {
-    window.rlCodeAsked = true;
+    window.rlCodeAsked = !keep.get('rl-key');   // signed in: the code waits behind the bar at the bottom until someone is at the console
     if (!keep.get('rl-key')) {
       if (opts.needKey) { afterKey = () => button && button.click(); askForKey('Saving to the website needs the staff passcode on this device, once.'); return false; }
       list.forEach((c, i) => showCode(c.code, c.title, c.what, c.extra, i === list.length - 1));
@@ -1292,8 +1292,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     if (r !== room) takeRoom(r);
     takeIn(d, out);
     if (added.length) {
-      status.textContent = 'Saved on the website (everyone sees it in about a minute). ' + (made.length === 1 ? 'Show the code below to the console when you are there.' : made.length + ' changes are waiting for the console: the code below has them all.') + (already ? ' One of them was already on the list.' : '');
-      $('code-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      status.textContent = 'Saved. Everyone sees it on the website in about a minute.' + (already ? ' One of the changes was already on the list.' : '');
+      $('code-out').hidden = true;
     }
     return true;
   }
@@ -1542,6 +1542,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   (() => {
     const box = $('bs-shelf'), qbox = $('bs-queue'), uSel = $('bs-unit'), sSel = $('bs-shelf-pick');
     let here = null, queue = [], photos = null, fresh = [], codes = null, cam = null, adding = false, draft = null, moving = null, query = '', note = '';
+    let hit = null, hitKeep = false;   // the item Find just jumped to
     let bins = { containers: [] }, cell = null, binForm = null, binNote = '';   // containers on shelves (containers.json): a drawer cabinet, a row of bins
     Promise.resolve(demo.get('containers.json') || fetch('containers.json?v=' + Date.now()).then(r => r.ok ? r.json() : null)).then(j => { if (j && Array.isArray(j.containers)) bins = j; draw(); }).catch(() => {});
     fetch('catalog-new.json?v=' + Date.now()).then(r => r.ok ? r.json() : { items: [] }).then(j => { fresh = j.items || []; draw(); }).catch(() => {});
@@ -1558,13 +1559,14 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     };
     const thumb = k => { const u = k && photoOf(k); return '<span class="bs-thumb">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>'; };
     const typeOptions = () => CAT_ORDER.map((c, ci) => '<optgroup label="' + esc(c) + '">' + types.map((t, i) => [t, i]).filter(([t]) => t[0] === ci && t[1]).map(([t, i]) => '<option value="' + i + '">' + esc(t[1]) + '</option>').join('') + '</optgroup>').join('');
-    unitOptions(uSel, lit, 'Choose a unit');
+    unitOptions(uSel, units, 'Choose a unit');
     uSel.addEventListener('change', () => { shelfOptions(sSel, uSel.value); if (unitBy[uSel.value]) open(uSel.value, Number(sSel.value)); });
     sSel.addEventListener('change', () => open(uSel.value, Number(sSel.value)));
     addEventListener('rl-byshelf-pick', e => open(e.detail.u, e.detail.n, true));
     function open(u, n, fromMap) {
       const unit = unitBy[u]; if (!unit) return;
       const b = unit.shelves ? boardBelow(unit, n || 1) : 0;
+      if (!hitKeep) hit = null; hitKeep = false;
       here = { u: unit, b }; adding = false; draft = null; moving = null; query = ''; note = ''; cell = null; binForm = null; binNote = ''; stopCam();
       if (uSel.value !== u) { uSel.value = u; shelfOptions(sSel, u); } if (b) sSel.value = String(b);
       if (view3d) { view3d.focus([u], b || null); view3d.mark(b ? [{ unit: u, shelf: b, kind: 'pick' }] : []); }
@@ -1574,7 +1576,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     // what will be on the shelf once the list is saved: what's there now (marked if it is moving away), plus what's coming
     function contents() {
       const k0 = key(here.u.code, here.b), away = new Map(queue.filter(q => q.kind === 'move').map(q => [q.k.h, q]));
-      const now = onShelf(here.u.code, here.b).map(k => { const q = away.get(k.h); return { k, leaving: q && key(q.u.code, q.b) !== k0 ? q : null }; });
+      const now = (here.b ? onShelf(here.u.code, here.b) : kinds.filter(k => !gone(k) && k.u === here.u.code)).map(k => { const q = away.get(k.h); return { k, leaving: q && key(q.u.code, q.b) !== k0 ? q : null }; });
       const coming = queue.filter(q => key(q.u.code, q.b) === k0 && !(q.kind === 'move' && now.some(x => x.k.h === q.k.h)));
       return { now, coming };
     }
@@ -1588,8 +1590,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     function draw() {
       if (!here) { box.innerHTML = '<p class="bs-empty">No shelf picked yet.</p>'; drawQueue(); return; }
       const { now, coming } = contents(), total = now.filter(x => !x.leaving).length + coming.length;
-      let html = '<h3>' + esc(placeOf(here.u, here.b)) + '</h3><p class="bs-count">' + (total ? total + (total === 1 ? ' thing' : ' things') + ' here' : 'Nothing here yet') + (here.b ? '' : '. This spot has no light: the site says to ask at the desk.') + '</p><ul class="bs-list">';
-      html += now.map(({ k, leaving }) => '<li' + (leaving ? ' class="bs-leaving"' : '') + '>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong>' + (k.x > 1 ? '<small>' + k.x + ' copies</small>' : '') + binTag(k) + (leaving ? '<small>Moving to ' + esc(placeOf(leaving.u, leaving.b)) + '</small>' : '') + '</span>'
+      let html = '<h3>' + esc(placeOf(here.u, here.b)) + '</h3><p class="bs-count">' + (total ? total + (total === 1 ? ' thing' : ' things') + ' here' : 'Nothing here yet') + (here.b ? '' : '. This spot has no light: the site says to ask at the desk.') + '</p>' + shelfActions() + '<ul class="bs-list">';
+      html += now.map(({ k, leaving }) => '<li' + (leaving ? ' class="bs-leaving"' : hit === k.h ? ' class="bs-hit"' : '') + '>' + thumb(k) + '<span class="bs-name">' + (allowed('edit') ? '<button type="button" class="bs-edit" data-edit="' + k.h + '" aria-label="Edit ' + esc(k.n) + '">' + esc(k.n) + '</button>' : '<strong>' + esc(k.n) + '</strong>') + (k.x > 1 ? '<small>' + k.x + ' copies</small>' : '') + binTag(k) + (leaving ? '<small>Moving to ' + esc(placeOf(leaving.u, leaving.b)) + '</small>' : '') + '</span>'
         + (leaving ? '<button type="button" class="link-button" data-undo="' + queue.indexOf(leaving) + '">Undo</button>' : allowed('move') ? '<button type="button" class="link-button" data-move="' + k.h + '">' + (moving === k.h ? 'Cancel' : 'Move') + '</button>' : '') + '</li>'
         + (moving === k.h ? '<li class="bs-where"><label>To unit<select data-to-unit>' + lit.map(u => '<option value="' + u.code + '"' + (u.code === here.u.code ? ' selected' : '') + '>' + esc(uName(u)) + '</option>').join('') + '</select></label><label>Shelf<select data-to-shelf></select></label><button type="button" data-move-ok="' + k.h + '">Move it</button><p class="tool-note">Or tap the shelf it goes to on the room map.</p></li>' : '')).join('');
       html += coming.map(q => '<li class="bs-coming">' + thumb(q.k) + '<span class="bs-name"><strong>' + esc(q.kind === 'add' ? q.name : q.k.n) + '</strong><small>' + (q.kind === 'add' ? 'New item, ' + q.copies + (q.copies === 1 ? ' copy' : ' copies') : 'Moving here from ' + esc(placeName(q.k.u, shelfOf(q.k)))) + '</small></span><button type="button" class="link-button" data-undo="' + queue.indexOf(q) + '">Undo</button></li>').join('');
@@ -1671,6 +1673,33 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       else if ('binCancel' in d) { binForm = null; draw(); }
       else if (d.binDel) { if (!binForm.del) { binForm.del = true; draw(); return; } const next = clone(), c = next.containers.find(x => x.id === d.binDel); next.containers = next.containers.filter(x => x.id !== d.binDel); await saveBins(next, 'Removed ' + c.name + ' from ' + placeOf(here.u, here.b), b); }
     });
+    // whole-shelf jobs, one tap from the shelf: each opens its tool with this shelf already chosen
+    function shelfActions() {
+      if (!here.b) return '';
+      const a = [], n = onShelf(here.u.code, here.b).length;
+      if (allowed('shelf') && n) a.push('<button type="button" class="link-button" data-job="shelf">Move everything on this shelf</button>');
+      if (allowed('units') && here.u.shelves > 1) { if (here.b > 1) a.push('<button type="button" class="link-button" data-job="board">Take this board out</button>'); a.push('<button type="button" class="link-button" data-job="swap">Swap this unit with another</button>'); }
+      return a.length ? '<details class="bs-jobs"><summary>More for this shelf</summary><div>' + a.join('') + '</div></details>' : '';
+    }
+    function job(what) {
+      const u = here.u.code, b = here.b;
+      if (what === 'shelf') { $('tab-shelf').click(); setPlace(sf.elements.fromUnit, sf.elements.fromShelf, u, b); shelfStep = 'to'; }
+      else { $('tab-units').click(); const radio = document.querySelector('[name=units-how][value=' + (what === 'board' ? 'board' : 'swap') + ']'); if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (what === 'board') { bf.elements.unit.value = u; fire(bf.elements.unit); bf.elements.groove.value = String(b); fire(bf.elements.groove); }
+        else { wf.elements.a.value = u; fire(wf.elements.a); shelfStep = 'to'; } }
+      refresh3d(); $('tool-' + (what === 'shelf' ? 'shelf' : 'units')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    // Find an item: type part of its name, tap it, and its shelf opens with it marked
+    const find = $('bs-find'), found = $('bs-found');
+    find.addEventListener('input', () => {
+      const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const list = words.length ? kinds.filter(k => !gone(k) && words.every(w => k.n.toLowerCase().includes(w))).slice(0, 7) : [];
+      found.hidden = !words.length;
+      found.innerHTML = list.map(k => '<li>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong><small>' + esc(placeName(k.u, shelfOf(k))) + '</small></span><button type="button" data-goto="' + k.h + '">Go to it</button></li>').join('') || '<li class="bs-sub">Nothing in Lending has that name.' + (allowed('add') ? ' Pick its shelf, press +, and add it there.' : '') + '</li>';
+    });
+    found.addEventListener('click', e => { const b = e.target.closest('[data-goto]'); if (!b) return; const k = kinds.find(x => x.h === b.dataset.goto); if (!k || !unitBy[k.u]) return;
+      hit = k.h; hitKeep = true; find.value = ''; found.hidden = true; found.innerHTML = ''; open(k.u, shelfOf(k), true);
+      setTimeout(() => { const li = box.querySelector('.bs-hit'); if (li) li.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); });
     function addForm() {
       const d = draft;
       return '<form class="bs-new" id="bs-new"><h4>Add a new item to ' + esc(placeOf(here.u, here.b)) + '</h4>'
@@ -1768,6 +1797,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       else if ('new' in d) addProperly(query.trim().slice(0, 39), 1, '');
       else if ('newCancel' in d) { draft = null; draw(); }
       else if (d.move) { moving = moving === d.move ? null : d.move; draw(); }
+      else if (d.job) job(d.job);
+      else if (d.edit) { const k = kinds.find(x => x.h === d.edit); if (k) { $('tab-edit').click(); selectEditItem(k); $('tool-edit').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
       else if (d.moveOk) { const k = kinds.find(x => x.h === d.moveOk), u = unitBy[box.querySelector('[data-to-unit]').value]; if (k && u) moveTo(k, u, Number(box.querySelector('[data-to-shelf]').value || 0)); }
       else if (d.undo !== undefined) { queue.splice(Number(d.undo), 1); draw(); }
       else if (b.id === 'bs-save') save(b);
@@ -1785,7 +1816,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     narrow.addEventListener('change', placeMap);
     document.querySelectorAll('.tool-tabs [role=tab]').forEach(t => t.addEventListener('click', () => setTimeout(placeMap, 0)));
     setTimeout(placeMap, 0);
-    $('tab-byshelf').addEventListener('click', () => { if (view3d && here) setTimeout(() => view3d.focus([here.u.code], here.b || null), 80); });
+    $('tab-byshelf').addEventListener('click', () => { draw(); if (view3d && here) setTimeout(() => view3d.focus([here.u.code], here.b || null), 80); });
+    addEventListener('rl-room-changed', () => { if (here && unitBy[here.u.code]) { here.u = unitBy[here.u.code]; draw(); } });
     document.querySelectorAll('.tool-tabs [role=tab]').forEach(t => t.addEventListener('click', () => { if (t.id !== 'tab-byshelf') stopCam(); }));
     draw();
   })();
@@ -1797,6 +1829,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const wait = pend.waiting.filter(e => !e.sent).length, sent = pend.waiting.length - wait;
     $('home-wait').textContent = wait ? wait + (wait === 1 ? ' change is' : ' changes are') + ' on the website, waiting for the console.' : sent ? 'The console took ' + sent + (sent === 1 ? ' change' : ' changes') + ' from the website. Sync the website so it knows.' : '';
     $('home-wait-show').hidden = !wait; $('home-wait').parentElement.hidden = !$('home-wait').textContent;
+    $('wait-bar').hidden = !wait; $('wait-bar-text').textContent = wait + ' waiting for the console'; document.body.classList.toggle('has-wait-bar', !!wait);
     const inNow = !!keep.get('rl-key');
     $('home-key').textContent = ''; $('home-key-set').hidden = true;
     $('signed').hidden = !inNow; $('signed-as').textContent = /^owner:/.test(keep.get('rl-slot')) ? 'Owner' : isManager() ? 'Manager' : 'Staff'; $('signed-name').textContent = keep.get('rl-name') || '';
@@ -2184,6 +2217,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     $('inventory-why').textContent = rows.length + (rows.length === 1 ? ' item, ' : ' items, ') + head.length + ' columns.' + (waiting ? ' It includes ' + waiting + (waiting === 1 ? ' change' : ' changes') + ' saved on the website that the console doesn’t have yet.' : '');
   });
   $('log-show').addEventListener('click', () => $('home-wait-show').click());
+  $('wait-bar-go').addEventListener('click', () => $('home-wait-show').click());
   $('home-wait-show').addEventListener('click', () => { window.rlCodeAsked = true; if (!made.length) return; madeAt = 0; drawCode(); $('code-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   syncMade(); drawLog(); drawHomeStatus(); if (made.length) { madeAt = 0; drawCode(); $('code-out').hidden = true; }   // folded until asked for: the line at the top says how many are waiting
   window.__rlSync = { readPage, apply: async lines => { await apply(lines); return { data: outData, room: outRoom }; } };   // (for testing)
@@ -2414,14 +2448,14 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   $('audit-scope').addEventListener('change', () => { $('audit-all').checked = false; drawGo(); });
   $('audit-go').addEventListener('click', () => { const all = $('audit-all').checked, p = picked(); if (!all && !p.length) return; location.href = './#audit-start=' + encodeURIComponent(all ? 'all' : p.join(',')); });
   // the buttons stand in for the old row of tabs: each opens its tool; Move has its own small switch for a shelf or several
-  const card = document.querySelector('.staff-tool-card'), MOVES = ['move', 'shelf', 'many', 'units'];
-  const taskOf = t => MOVES.includes(t) ? 'move' : t === 'kits' || t === 'lights' ? 'more' : t;
+  const card = document.querySelector('.staff-tool-card'), SHELF = ['byshelf', 'move', 'shelf', 'many', 'units', 'add', 'edit'];   // Dec 11: everything about items starts from Shelves
+  const taskOf = t => SHELF.includes(t) ? 'byshelf' : t === 'kits' || t === 'lights' ? 'more' : t;
   function mark(task) {
     document.querySelectorAll('.staff-tasks [data-task]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.task === task)));
     const tab = document.querySelector('.tool-tabs [aria-selected=true]'), now = tab ? tab.id.slice(4) : '';
-    $('move-kinds').hidden = task !== 'move';
+    $('move-kinds').hidden = true;
     document.querySelectorAll('#move-kinds [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now && (!x.dataset.how || x.dataset.how === (typeof how === 'string' ? how : 'name')))));
-    $('task-more').hidden = task !== 'more';
+    if (task !== 'more') $('task-more').hidden = true;
     document.querySelectorAll('#task-more [data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tab === now)));
     panel.hidden = task !== 'audit'; if (card) card.hidden = task === 'audit';
   }
@@ -2431,10 +2465,12 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const b = e.target.closest('[data-task]'); if (!b) return;
     const t = b.dataset.task;
     if (t === 'audit') { drawAudit(); mark('audit'); panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
-    if (t === 'more') { const cur = document.querySelector('.tool-tabs [aria-selected=true]'); if (!cur || taskOf(cur.id.slice(4)) !== 'more') openTab('kits'); mark('more'); return; }
+    if (t === 'more') { const m = $('task-more'); m.hidden = !m.hidden; b.setAttribute('aria-pressed', String(!m.hidden)); return; }
     openTab(t); mark(t);
   });
-  [$('move-kinds'), $('task-more')].forEach(g => g.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); }));
+  [$('move-kinds'), $('task-more')].forEach(g => g.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { openTab(b.dataset.tab); $('tool-' + b.dataset.tab).scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    const gr = e.target.closest('[data-more-group]'); if (gr) { const pick = document.querySelector('.side-picks [data-group="' + gr.dataset.moreGroup + '"]'), box = document.getElementById(gr.dataset.moreGroup); if (pick && box) { if (!box.open) pick.click(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }));
+  document.addEventListener('click', e => { if (e.target.closest('[data-back-shelves]')) { openTab('byshelf'); mark('byshelf'); } });
   // Move: one thing (step by step: what, then where) or put away a pile (scan a shelf, then everything on it)
   let how = 'name';
   const setHow = h => { how = h; $('scanmove').hidden = h !== 'scan'; $('move-form').hidden = h !== 'name'; mark('move'); };

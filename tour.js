@@ -38,13 +38,13 @@
   var STAFF = [
     { title: function () { return isMgr() ? 'Staff tools for managers' : 'Staff tools'; }, text: 'A quick look at what you can do here. Practise anything in demo mode first: nothing saves.' },
     { sel: '#connect:not([hidden]), #signed:not([hidden])', title: 'Signing in', text: 'Student staff scan the Staff page code in the console’s staff mode. Managers type their passcode. Your name goes next to every change.' },
-    { sel: '.staff-tasks', title: 'Seven buttons', text: 'Shelves is the quickest way in. Move, Add and Edit items. Audit shelves with your phone. Console keeps the console in step. More has project bundles and the wake-up lights.' },
-    { act: task('byshelf'), sel: '#tool-byshelf', title: 'Shelf by shelf', text: 'Tap a shelf on the room map and it zooms in, with everything on it listed. Press + and type or scan what goes there: things already in Lending move here, and new catalog items show up ready to add.' },
-    { act: task('move'), sel: '#move-kinds', title: 'Moving things', text: 'One item, a pile you’re putting away (scan each sticker), a whole shelf, several at once, or a unit or board. Pick where it goes on the map.' },
-    { act: task('sync'), sel: '#tool-sync', title: 'Keep the console in step', text: 'Changes save to the website at once. Show this code at the console’s scanner and it catches up. The number by the title says how many are waiting.' },
-    { sel: '.side-picks', title: 'Records, settings and help', text: function () { return 'Records: change history (with Undo), the repair list' + (isMgr() ? ', gear requests' : '') + ' and the inventory spreadsheet. Settings: demo mode, stand-ins' + (isMgr() ? ', student staff access' : '') + '. Plus the manuals.'; } },
+    { act: task('byshelf'), sel: '.staff-tasks', title: 'Four buttons', text: 'Shelves is where items get moved, added and edited. Audit checks shelves with your phone. Console keeps the console in step. More has adding an item, project bundles, the wake-up lights, records, settings and manuals.' },
+    { act: task('byshelf'), sel: '.bs-find', title: 'Find anything', text: 'Type part of a name and tap Go to it. Its shelf opens with the item marked, and the room map zooms in on it.' },
+    { act: task('byshelf'), sel: '#tool-byshelf', title: 'Shelf by shelf', text: 'Or tap a shelf on the room map. Tap an item’s name to edit it, Move to send it somewhere else, and + to put something here by typing or scanning. New catalog items show up ready to add.' },
+    { act: task('sync'), sel: '#tool-sync', title: 'Keep the console in step', text: 'Changes save to the website at once. The bar at the bottom counts what’s waiting. When you’re at the console, show it the code and it catches up.' },
+    { act: function () { var m = document.getElementById('task-more'); if (m && m.hidden) { var b = document.querySelector('.staff-tasks [data-task=more]'); if (b) b.click(); } }, sel: '#task-more', title: 'Everything else', text: function () { return 'Records: change history (with Undo), the repair list' + (isMgr() ? ', gear requests' : '') + ' and the inventory spreadsheet. Settings: demo mode, stand-ins' + (isMgr() ? ', student staff access' : '') + '. Plus the manuals.'; } },
     { site: 'public', page: 'item', act: codeOpen(true), sel: '.pdp-staff', title: 'On every item page too', text: 'While you’re signed in, every item page has these: move it, edit it, or take it out of Lending. Next takes you back.' },
-    { act: task('move'), title: 'That’s it', text: 'The staff manual has every step. To show someone the console and the website together, use the showcase tour.' }
+    { act: task('byshelf'), title: 'That’s it', text: 'The staff manual has every step. To show someone the console and the website together, use the showcase tour.' }
   ];
 
   // The showcase: the console and the website together, in the order a new person would use them. Console stops show
