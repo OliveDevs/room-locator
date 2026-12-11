@@ -335,3 +335,47 @@
 @media (min-width: 841px) {
   .staff-dashboard:has(#lights[open]) { grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr); }
 }
+
+/* Shelves (Dec 10): one shelf at a time, what's on it, and a + to put something there */
+.bs-pick{display:flex;flex-wrap:wrap;gap:10px 14px}
+.bs-pick label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:150px;flex:1}
+.bs-map-link{margin:6px 0 4px}
+.bs-shelf{margin-top:14px}
+.bs-shelf h3{margin:0;font-size:22px}
+.bs-count{margin:2px 0 10px;color:var(--muted)}
+.bs-empty{color:var(--muted)}
+.bs-list,.bs-results,.bs-queue ul{list-style:none;margin:0;padding:0}
+.bs-list li,.bs-results li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--soft)}
+.bs-thumb{flex:none;width:44px;height:44px;border-radius:8px;background:var(--soft);overflow:hidden;display:grid;place-items:center}
+.bs-thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+.bs-name{flex:1;min-width:0;display:grid}
+.bs-name strong{font-weight:600;overflow-wrap:anywhere}
+.bs-name small{color:var(--muted);font-size:13px}
+.bs-list li.bs-leaving strong{text-decoration:line-through}
+.bs-list li.bs-coming small{color:#1f7a45;font-weight:600}
+.bs-list li.bs-where{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;background:var(--soft);border-radius:10px;padding:12px;border-top:0;margin:2px 0 6px}
+.bs-where label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.bs-where .tool-note{flex-basis:100%;margin:0}
+.bs-plus{margin-top:12px;width:100%;min-height:52px;font-size:17px;font-weight:700;border-radius:12px}
+.bs-plus span{font-size:24px;line-height:0;margin-right:6px;vertical-align:-3px}
+.bs-add{margin-top:14px;background:var(--soft);border-radius:12px;padding:14px}
+.bs-add > label{font-weight:700}
+.bs-add-row{display:flex;gap:8px;margin:6px 0 4px}
+.bs-add-row input{flex:1;min-width:0;min-height:44px;padding:8px 12px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
+.bs-results li{border-top-color:var(--line)}
+.bs-results li.bs-sub{display:block;font-size:13px;font-weight:700;color:var(--muted);padding-top:14px}
+.bs-note{margin:6px 0;font-weight:600}
+.bs-cam:empty{display:none}
+.bs-cam{margin:8px 0;max-width:420px;border-radius:10px;overflow:hidden}
+.bs-new{display:grid;gap:10px;margin-top:14px;background:var(--soft);border-radius:12px;padding:14px}
+.bs-new h4{margin:0}
+.bs-new label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.bs-new input,.bs-new select{min-height:42px;padding:6px 10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
+.bs-queue{margin-top:18px}
+.bs-queue h3{margin:0 0 6px;font-size:17px}
+.bs-queue li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--soft)}
+.bs-add-row button,.bs-results button,.bs-where button,.bs-new button[type=submit]{min-height:40px;padding:6px 14px;border:0;border-radius:8px;background:var(--ink);color:var(--white);font:600 14px var(--body,inherit);cursor:pointer;white-space:nowrap}
+.bs-add-row button{min-height:44px}
+#bs-map-slot .room3d-card{margin:12px 0 0}
+#bs-map-slot .room3d-card > summary{font-size:15px}
+#bs-map-slot .room3d-key{display:none}

@@ -407,7 +407,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     }; i.onerror = () => no(Error('unreadable')); i.src = URL.createObjectURL(file); });
   }
   // ---- tabs
-  const tabs = ['move', 'shelf', 'many', 'units', 'add', 'edit', 'kits', 'sync', 'lights'];
+  const tabs = ['byshelf', 'move', 'shelf', 'many', 'units', 'add', 'edit', 'kits', 'sync', 'lights'];
   tabs.forEach(t => $('tab-' + t).addEventListener('click', () => {
     if ($('tab-' + t).getAttribute('aria-selected') === 'false' && playTimer) stopPlay(false);
     if (t !== 'sync' && stream) stopCamera();
@@ -1447,10 +1447,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   });
   // ---- the 3D room: click a shelf instead of using the two menus
   const card = $('room3d-card'), help = $('room3d-help');
-  let activeTab = 'move', shelfStep = 'from';
+  let activeTab = 'byshelf', shelfStep = 'from';
   const fire = el => el.dispatchEvent(new Event('change', { bubbles: true }));
   const setPlace = (unitSel, shelfSel, u, n) => { unitSel.value = u; fire(unitSel); shelfSel.value = String(n); fire(shelfSel); };
   const make3d = () => window.Room3D && Room3D.init($('room3d'), Room3D.measure(room, LAYOUT), (u, n) => onShelf(u, boardBelow(unitBy[u], n)).length, (u, n) => {
+    if (activeTab === 'byshelf') { if (!(window.__bsPick && window.__bsPick(u, n))) dispatchEvent(new CustomEvent('rl-byshelf-pick', { detail: { u, n } })); return; }
     if (activeTab === 'move') { setPlace(mf.elements.unit, mf.elements.shelf, u, n); dispatchEvent(new CustomEvent('rl-shelf-pick', { detail: { u, n } })); }
     else if (activeTab === 'add') setPlace(af.elements.unit, af.elements.shelf, u, n);
     else if (activeTab === 'shelf') {
@@ -1498,6 +1499,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   function refresh3d() {
     if (!view3d) return;
     const marks = [];
+    if (activeTab === 'byshelf') { help.textContent = 'Tap a shelf to see everything on it. Tap another to switch.'; view3d.mark(window.__bsMarks ? window.__bsMarks() : []); return; }
     if (activeTab === 'move') {
       const k = pickedItem(); if (k && unitBy[k.u] && unitBy[k.u].shelves) marks.push({ unit: k.u, shelf: boardBelow(unitBy[k.u], k.s), kind: 'now' });
       marks.push({ unit: mf.elements.unit.value, shelf: Number(mf.elements.shelf.value), kind: 'pick' });
@@ -1529,10 +1531,193 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     const wide = window.matchMedia('(min-width: 841px)');
     card.open = wide.matches;                                 // on a wide screen the map sits beside the tool, open; on a phone it waits until asked
     card.addEventListener('toggle', () => { if (card.open && !card.hidden) { view3d.resize(); refresh3d(); } });
-    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['move', 'shelf', 'many', 'units', 'add'].includes(t); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
+    tabs.forEach(t => $('tab-' + t).addEventListener('click', () => { activeTab = t; shelfStep = 'from'; card.hidden = !['byshelf', 'move', 'shelf', 'many', 'units', 'add'].includes(t); if (t !== 'byshelf' && view3d.focus) view3d.focus(null); if (!card.hidden && card.open) { view3d.resize(); refresh3d(); } }));
     [mf, sf, yf, af, wf, bf].forEach(f => { f.addEventListener('change', refresh3d); f.addEventListener('input', refresh3d); });
     refresh3d();
   }
+  // ---- Shelves (Dec 10): start from a shelf. Tap it on the room map (the map zooms in on it) or pick it from the two
+  // menus, see everything on it, and press + to put something there by typing or scanning it. Something already in
+  // Lending moves here; anything else is added as a new item, with the catalog's records that aren't on the website yet
+  // (catalog-new.json) offered first. Changes collect in a list and save together, like Scan to move.
+  (() => {
+    const box = $('bs-shelf'), qbox = $('bs-queue'), uSel = $('bs-unit'), sSel = $('bs-shelf-pick');
+    let here = null, queue = [], photos = null, fresh = [], codes = null, cam = null, adding = false, draft = null, moving = null, query = '', note = '';
+    fetch('catalog-new.json?v=' + Date.now()).then(r => r.ok ? r.json() : { items: [] }).then(j => { fresh = j.items || []; draw(); }).catch(() => {});
+    fetch('photos.json?v=' + Date.now()).then(r => r.json()).then(j => { photos = j; draw(); }).catch(() => {});
+    const codesReady = () => codes || (codes = fetch('codes.json?v=' + Date.now()).then(r => r.ok ? r.json() : { codes: {} }).then(j => j.codes || {}).catch(() => ({})));
+    const uName = u => u.code === 'UND' ? 'Under the Desk' : u.name;
+    const key = (u, b) => u + '-' + b;
+    const shelfOf = k => { const u = unitBy[k.u]; return u && u.shelves ? boardBelow(u, k.s) : 0; };
+    const photoOf = k => {
+      if (k.p && k.p.none) return ''; if (k.p && k.p.url) return k.p.url;
+      const own = photos && photos.lending && photos.lending[k.n]; if (own) return own.url;
+      const im = photos && photos.images && photos.images[(photos.items || {})[k.n]]; if (!im) return '';
+      return im.thumb || (/\/\d+px-/.test(im.url) ? im.url.replace(/\/\d+px-/, '/120px-') : im.url);
+    };
+    const thumb = k => { const u = k && photoOf(k); return '<span class="bs-thumb">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>'; };
+    const typeOptions = () => CAT_ORDER.map((c, ci) => '<optgroup label="' + esc(c) + '">' + types.map((t, i) => [t, i]).filter(([t]) => t[0] === ci && t[1]).map(([t, i]) => '<option value="' + i + '">' + esc(t[1]) + '</option>').join('') + '</optgroup>').join('');
+    unitOptions(uSel, lit, 'Choose a unit');
+    uSel.addEventListener('change', () => { shelfOptions(sSel, uSel.value); if (unitBy[uSel.value]) open(uSel.value, Number(sSel.value)); });
+    sSel.addEventListener('change', () => open(uSel.value, Number(sSel.value)));
+    addEventListener('rl-byshelf-pick', e => open(e.detail.u, e.detail.n, true));
+    function open(u, n, fromMap) {
+      const unit = unitBy[u]; if (!unit) return;
+      const b = unit.shelves ? boardBelow(unit, n || 1) : 0;
+      here = { u: unit, b }; adding = false; draft = null; moving = null; query = ''; note = ''; stopCam();
+      if (uSel.value !== u) { uSel.value = u; shelfOptions(sSel, u); } if (b) sSel.value = String(b);
+      if (view3d) { view3d.focus([u], b || null); view3d.mark(b ? [{ unit: u, shelf: b, kind: 'pick' }] : []); }
+      draw();
+      if (fromMap && innerWidth < 841) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    // what will be on the shelf once the list is saved: what's there now (marked if it is moving away), plus what's coming
+    function contents() {
+      const k0 = key(here.u.code, here.b), away = new Map(queue.filter(q => q.kind === 'move').map(q => [q.k.h, q]));
+      const now = onShelf(here.u.code, here.b).map(k => { const q = away.get(k.h); return { k, leaving: q && key(q.u.code, q.b) !== k0 ? q : null }; });
+      const coming = queue.filter(q => key(q.u.code, q.b) === k0 && !(q.kind === 'move' && now.some(x => x.k.h === q.k.h)));
+      return { now, coming };
+    }
+    function matches(q) {
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return { have: [], cat: fresh.filter(f => !queue.some(x => x.m === f.m)).slice(0, 6), exact: false };
+      const hit = t => words.every(w => t.toLowerCase().includes(w));
+      return { have: kinds.filter(k => !gone(k) && hit(k.n)).slice(0, 6), cat: fresh.filter(f => hit(f.n) && !queue.some(x => x.m === f.m)).slice(0, 4), exact: kinds.some(k => k.n.toLowerCase() === q.trim().toLowerCase()) };
+    }
+    const placeOf = (u, b) => b ? uName(u) + ', shelf ' + b : uName(u);
+    function draw() {
+      if (!here) { box.innerHTML = '<p class="bs-empty">No shelf picked yet.</p>'; drawQueue(); return; }
+      const { now, coming } = contents(), total = now.filter(x => !x.leaving).length + coming.length;
+      let html = '<h3>' + esc(placeOf(here.u, here.b)) + '</h3><p class="bs-count">' + (total ? total + (total === 1 ? ' thing' : ' things') + ' here' : 'Nothing here yet') + (here.b ? '' : '. This spot has no light: the site says to ask at the desk.') + '</p><ul class="bs-list">';
+      html += now.map(({ k, leaving }) => '<li' + (leaving ? ' class="bs-leaving"' : '') + '>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong>' + (k.x > 1 ? '<small>' + k.x + ' copies</small>' : '') + (leaving ? '<small>Moving to ' + esc(placeOf(leaving.u, leaving.b)) + '</small>' : '') + '</span>'
+        + (leaving ? '<button type="button" class="link-button" data-undo="' + queue.indexOf(leaving) + '">Undo</button>' : allowed('move') ? '<button type="button" class="link-button" data-move="' + k.h + '">' + (moving === k.h ? 'Cancel' : 'Move') + '</button>' : '') + '</li>'
+        + (moving === k.h ? '<li class="bs-where"><label>To unit<select data-to-unit>' + lit.map(u => '<option value="' + u.code + '"' + (u.code === here.u.code ? ' selected' : '') + '>' + esc(uName(u)) + '</option>').join('') + '</select></label><label>Shelf<select data-to-shelf></select></label><button type="button" data-move-ok="' + k.h + '">Move it</button><p class="tool-note">Or tap the shelf it goes to on the room map.</p></li>' : '')).join('');
+      html += coming.map(q => '<li class="bs-coming">' + thumb(q.k) + '<span class="bs-name"><strong>' + esc(q.kind === 'add' ? q.name : q.k.n) + '</strong><small>' + (q.kind === 'add' ? 'New item, ' + q.copies + (q.copies === 1 ? ' copy' : ' copies') : 'Moving here from ' + esc(placeName(q.k.u, shelfOf(q.k)))) + '</small></span><button type="button" class="link-button" data-undo="' + queue.indexOf(q) + '">Undo</button></li>').join('');
+      html += '</ul>';
+      if (allowed('move') || allowed('add')) {
+        if (!adding) html += '<button type="button" class="bs-plus" data-plus><span aria-hidden="true">+</span> Put something on this shelf</button>';
+        else if (draft) html += addForm();
+        else {
+          const m = matches(query);
+          html += '<div class="bs-add"><label for="bs-q">What goes here?</label><div class="bs-add-row"><input id="bs-q" type="search" autocomplete="off" placeholder="Type its name" value="' + esc(query) + '"><button type="button" data-scan>' + (cam ? 'Stop scanning' : 'Scan it') + '</button></div><div id="bs-cam" class="bs-cam"></div>'
+            + (note ? '<p class="bs-note" role="status">' + esc(note) + '</p>' : '') + '<ul class="bs-results">'
+            + (allowed('move') ? m.have.map(k => { const on = k.u === here.u.code && shelfOf(k) === here.b; return '<li>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong><small>' + (on ? 'Already on this shelf' : 'Now on ' + esc(placeName(k.u, shelfOf(k)))) + '</small></span>' + (on ? '' : '<button type="button" data-take="' + k.h + '">Move here</button>') + '</li>'; }).join('') : '')
+            + (allowed('add') ? (m.cat.length ? '<li class="bs-sub">' + (query.trim() ? 'In the library catalog, not on the website yet' : 'New in the library catalog, not on the website yet') + '</li>' : '')
+              + m.cat.map(f => '<li>' + thumb(null) + '<span class="bs-name"><strong>' + esc(f.n) + '</strong><small>' + f.x + (f.x === 1 ? ' copy' : ' copies') + ' in the catalog</small></span><button type="button" data-new-cat="' + f.m + '">Add here</button></li>').join('')
+              + (query.trim() && !m.exact ? '<li>' + thumb(null) + '<span class="bs-name"><strong>' + esc(query.trim()) + '</strong><small>Something new</small></span><button type="button" data-new>Add as new</button></li>' : '') : '')
+            + '</ul>' + (query.trim() && !m.have.length && !allowed('add') ? '<p class="tool-note">Nothing in Lending has that name.</p>' : '')
+            + '<button type="button" class="link-button" data-done>Done adding</button></div>';
+        }
+      }
+      box.innerHTML = html;
+      if (moving) { const us = box.querySelector('[data-to-unit]'), ss = box.querySelector('[data-to-shelf]'); const fill = () => shelfOptions(ss, us.value); us.addEventListener('change', fill); fill(); }
+      if (adding && !draft) { const i = $('bs-q'); i.addEventListener('input', () => { query = i.value; note = ''; const pos = i.selectionStart; draw(); const j = $('bs-q'); j.focus(); j.setSelectionRange(pos, pos); }); }
+      if (cam) { const holder = $('bs-cam'); if (holder && cam.el.parentNode !== holder) holder.appendChild(cam.el); }
+      drawQueue();
+    }
+    function addForm() {
+      const d = draft;
+      return '<form class="bs-new" id="bs-new"><h4>Add a new item to ' + esc(placeOf(here.u, here.b)) + '</h4>'
+        + '<label>Name<input name="name" value="' + esc(d.name) + '" maxlength="39" required></label>'
+        + '<label>What kind of thing<select name="type" required><option value="">Choose</option>' + typeOptions() + '</select></label>'
+        + '<label>Copies<input name="copies" type="number" min="1" max="250" value="' + d.copies + '" required></label>'
+        + (d.m ? '<p class="tool-note">From the library catalog, so its count stays in step with the catalog.</p>' : '')
+        + '<p class="bs-note" id="bs-new-note" role="status"></p><div class="sync-actions"><button type="submit">Add to the list</button><button type="button" class="link-button" data-new-cancel>Cancel</button></div></form>';
+    }
+    function checkNew(name, type, copies) {
+      if (!name) return 'Enter the item name.';
+      if (/[|\r\n]/.test(name) || /[^\x20-\x7e]/.test(name)) return 'Use plain letters, numbers and punctuation (no | and no accents), so the scanner reads it exactly.';
+      const same = kinds.find(k => k.n.toLowerCase() === name.toLowerCase());
+      if (same && gone(same)) return 'That item was taken out of Lending. To bring it back, use Edit an item.';
+      if (same) return 'That item is already in Lending. Search for it and press Move here instead.';
+      if (queue.some(q => q.kind === 'add' && q.name.toLowerCase() === name.toLowerCase())) return 'That one is already on the list.';
+      if (kinds.some(k => k.h === nameCode(name))) return 'That name clashes with another item’s code. Add a word to the name.';
+      if (type === '') return 'Choose what kind of thing it is.';
+      if (!Number.isInteger(copies) || copies < 1 || copies > 250) return 'Copies must be a whole number from 1 to 250.';
+      if (('RL:ADD:' + type + '|' + here.u.code + '-' + here.b + '|' + copies + '|' + name).length >= MAX_CODE) return 'The name is too long for the console’s code. Shorten it.';
+      return '';
+    }
+    function take(k) {
+      queue = queue.filter(q => !(q.kind === 'move' && q.k.h === k.h));
+      if (k.u === here.u.code && shelfOf(k) === here.b) { note = k.n + ' is already on this shelf.'; draw(); return; }
+      queue.push({ kind: 'move', k, u: here.u, b: here.b }); note = k.n + ' goes here.'; query = ''; draw();
+    }
+    async function scanned(raw) {
+      const t = String(raw || '').trim(), sh = t.match(/(?:#shelf-|^LOC:)([A-Za-z0-9]+)-(\d+)\s*$/i);
+      if (sh && unitBy[sh[1].toUpperCase()]) { const keepCam = cam; cam = null; open(sh[1].toUpperCase(), Number(sh[2])); adding = true; cam = keepCam; note = placeOf(here.u, here.b) + '. Scan what goes here.'; draw(); return; }
+      const page = t.match(/[?&]i=([0-9a-f]{6})|#i([0-9a-f]{6})\b/i);
+      let k = page ? kinds.find(x => x.h === (page[1] || page[2]).toLowerCase()) : null;
+      if (!k) { const map = await codesReady(); let c = t.toUpperCase(), h = map[c]; if (!h) { const m = c.match(/^[A-D](\d{8,})[A-D]$/); if (m) h = map[m[1]]; } k = h ? kinds.find(x => x.h === h && !gone(x)) : null; }
+      if (!k) { note = t + ' isn’t a sticker the site knows. Type its name instead.'; draw(); return; }
+      if (!allowed('move')) { note = 'Moving things is turned off for student staff.'; draw(); return; }
+      take(k);
+    }
+    async function startCam() {
+      try {
+        if (!window.Html5Qrcode) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+        const el = document.createElement('div'); el.id = 'bs-cam-view'; $('bs-cam').appendChild(el);
+        const F = Html5QrcodeSupportedFormats, sc = new Html5Qrcode('bs-cam-view', { formatsToSupport: [F.QR_CODE, F.CODE_128, F.CODE_39, F.CODABAR, F.EAN_13, F.UPC_A, F.ITF], verbose: false });
+        let last = '', at = 0; cam = { sc, el };
+        await sc.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.min(w * .85, 340), height: Math.min(h * .5, 180) }) }, text => { const n = Date.now(); if (text === last && n - at < 4000) { at = n; return; } last = text; at = n; navigator.vibrate && navigator.vibrate(40); scanned(text); }, () => {});
+        note = 'Point the camera at an item’s sticker, or at a shelf label to switch shelves.'; draw();
+      } catch (err) { stopCam(); note = /Permission|NotAllowed/i.test(String(err)) ? 'The camera is blocked. Allow it for this site, or type the name.' : 'The camera didn’t start. Type the name instead.'; draw(); }
+    }
+    function stopCam() { if (!cam) return; const c = cam; cam = null; Promise.resolve().then(() => c.sc.stop()).then(() => c.sc.clear()).catch(() => {}).finally(() => c.el.remove()); }
+    function drawQueue() {
+      qbox.hidden = !queue.length; if (!queue.length) { qbox.innerHTML = ''; return; }
+      qbox.innerHTML = '<h3>Ready to save</h3><ul>' + queue.map((q, i) => '<li><span>' + (q.kind === 'add' ? 'Add <strong>' + esc(q.name) + '</strong> to ' : '<strong>' + esc(q.k.n) + '</strong> to ') + esc(placeOf(q.u, q.b)) + '</span><button type="button" class="link-button" data-undo="' + i + '">Undo</button></li>').join('') + '</ul>'
+        + '<div class="sync-actions"><button type="button" id="bs-save">Save ' + queue.length + (queue.length === 1 ? ' change' : ' changes') + '</button><button type="button" class="button-secondary" id="bs-clear">Clear</button></div>';
+    }
+    async function save(button) {
+      const list = queue.map(q => {
+        const where = placeName(q.u.code, q.b);
+        if (q.kind === 'move') return { code: 'RL:MOVE:' + q.k.h + ':' + q.u.code + '-' + q.b, title: 'Move ' + q.k.n, what: 'From ' + placeName(q.k.u, shelfOf(q.k)) + ' to ' + where + '.' };
+        const t = types[q.type], item = { n: q.name, c: CAT_ORDER[t[0]], t: t[1], x: q.copies, w: where, in: true, d: '', h: nameCode(q.name), u: q.u.code, s: q.b };
+        return { code: 'RL:ADD:' + q.type + '|' + q.u.code + '-' + q.b + '|' + q.copies + '|' + q.name, item, title: 'Add ' + q.name, what: t[1] + ', ' + q.copies + (q.copies === 1 ? ' copy' : ' copies') + ', goes to ' + where + '.', extra: 'On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.' };
+      });
+      const adds = queue.filter(q => q.kind === 'add');
+      if (!(await saveChanges(list, button, { needKey: adds.length > 0 }))) return;
+      for (const q of adds) if (q.m) await Links.save(nameCode(q.name), q.name, q.m, []).catch(() => { status.textContent = q.name + ' is added, but its catalog link did not save. Add it under Edit.'; });
+      fresh = fresh.filter(f => !adds.some(q => q.m === f.m));
+      queue = []; note = ''; draw(); dispatchEvent(new Event('rl-room-changed'));
+    }
+    box.addEventListener('submit', e => {
+      if (e.target.id !== 'bs-new') return; e.preventDefault();
+      const f = e.target.elements, name = f.name.value.trim(), type = f.type.value, copies = Number(f.copies.value);
+      const problem = checkNew(name, type, copies); if (problem) { $('bs-new-note').textContent = problem; return; }
+      queue.push({ kind: 'add', name, type: Number(type), copies, u: here.u, b: here.b, m: draft.m || '' });
+      draft = null; query = ''; note = name + ' goes here as a new item.'; draw();
+    });
+    const moveTo = (k, u, n) => { queue = queue.filter(q => !(q.kind === 'move' && q.k.h === k.h)); const b = u.shelves ? boardBelow(u, n) : 0; if (!(u.code === k.u && b === shelfOf(k))) queue.push({ kind: 'move', k, u, b }); moving = null; draw(); };
+    const onClick = e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if ('plus' in d) { adding = true; draw(); const i = $('bs-q'); if (i) i.focus(); }
+      else if ('done' in d) { adding = false; query = ''; note = ''; stopCam(); draw(); }
+      else if ('scan' in d) { if (cam) { stopCam(); note = ''; draw(); } else startCam(); }
+      else if (d.take) { const k = kinds.find(x => x.h === d.take); if (k) take(k); }
+      else if (d.newCat) { const f = fresh.find(x => x.m === d.newCat); if (f) { draft = { name: f.n.replace(/[^\x20-\x7e]/g, '').slice(0, 39), copies: f.x, m: f.m }; stopCam(); draw(); } }
+      else if ('new' in d) { draft = { name: query.trim().slice(0, 39), copies: 1, m: '' }; stopCam(); draw(); }
+      else if ('newCancel' in d) { draft = null; draw(); }
+      else if (d.move) { moving = moving === d.move ? null : d.move; draw(); }
+      else if (d.moveOk) { const k = kinds.find(x => x.h === d.moveOk), u = unitBy[box.querySelector('[data-to-unit]').value]; if (k && u) moveTo(k, u, Number(box.querySelector('[data-to-shelf]').value || 0)); }
+      else if (d.undo !== undefined) { queue.splice(Number(d.undo), 1); draw(); }
+      else if (b.id === 'bs-save') save(b);
+      else if (b.id === 'bs-clear') { queue = []; draw(); }
+    };
+    box.addEventListener('click', onClick); qbox.addEventListener('click', onClick);
+    // while a Move is open, tapping a shelf on the map says where it goes instead of opening that shelf
+    window.__bsMarks = () => here && here.b ? [{ unit: here.u.code, shelf: here.b, kind: 'pick' }] : [];
+    window.__bsPick = (u, n) => { if (!moving || activeTab !== 'byshelf') return false; const k = kinds.find(x => x.h === moving); if (!k || !unitBy[u]) return false; moveTo(k, unitBy[u], n); return true; };
+    // on a phone the map lives at the bottom of the page; on Shelves it comes up under the menus, open, so tapping a shelf zooms in right there
+    const mapCard = $('room3d-card'), mapHome = mapCard && mapCard.parentNode, mapNext = mapCard && mapCard.nextSibling, slot = $('bs-map-slot'), narrow = matchMedia('(max-width: 840px)');
+    const placeMap = () => { if (!mapCard || !view3d) return; const want = narrow.matches && activeTab === 'byshelf';
+      if (want && mapCard.parentNode !== slot) { slot.appendChild(mapCard); mapCard.open = true; $('bs-shelf').previousElementSibling.previousElementSibling.hidden = true; setTimeout(() => { view3d.resize(); if (here) view3d.focus([here.u.code], here.b || null); }, 60); }
+      else if (!want && mapCard.parentNode === slot) { mapHome.insertBefore(mapCard, mapNext); $('bs-shelf').previousElementSibling.previousElementSibling.hidden = false; setTimeout(() => view3d.resize(), 60); } };
+    narrow.addEventListener('change', placeMap);
+    document.querySelectorAll('.tool-tabs [role=tab]').forEach(t => t.addEventListener('click', () => setTimeout(placeMap, 0)));
+    setTimeout(placeMap, 0);
+    $('tab-byshelf').addEventListener('click', () => { if (view3d && here) setTimeout(() => view3d.focus([here.u.code], here.b || null), 80); });
+    document.querySelectorAll('.tool-tabs [role=tab]').forEach(t => t.addEventListener('click', () => { if (t.id !== 'tab-byshelf') stopCam(); }));
+    draw();
+  })();
   // opened by pointing a phone camera at the console's "To the website" code: go straight to that tab and take the page in
   // ---- the status line at the top: is the website in step with the console, and can this device save
   const drawHomeStatus = () => {

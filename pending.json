@@ -1050,6 +1050,66 @@
           1
         ]
       }
+    },
+    {
+      "id": "m11yl1mmn56q8",
+      "code": "RL:COUNT:0afac3:3",
+      "title": "Count of FX3 Full-Frame Cinema Camera",
+      "what": "Lending now has 3 (was 4), matching the library catalog on Dec 10.",
+      "at": "2026-12-11T04:37:26.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0afac3",
+          4
+        ]
+      }
+    },
+    {
+      "id": "mz2j1mv6iaivx",
+      "code": "RL:COUNT:0606d5:9",
+      "title": "Count of HDMI Cable Mini",
+      "what": "Lending now has 9 (was 10), matching the library catalog on Dec 10.",
+      "at": "2026-12-11T04:37:26.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "0606d5",
+          10
+        ]
+      }
+    },
+    {
+      "id": "mcv102r2slgco",
+      "code": "RL:COUNT:2be22f:2",
+      "title": "Count of PartyBox Bluetooth Speaker",
+      "what": "Lending now has 2 (was 1), matching the library catalog on Dec 10.",
+      "at": "2026-12-11T04:37:26.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "2be22f",
+          1
+        ]
+      }
+    },
+    {
+      "id": "msjw621mxxzdq",
+      "code": "RL:COUNT:bce3b5:4",
+      "title": "Count of SD to USB A Adapter",
+      "what": "Lending now has 4 (was 5), matching the library catalog on Dec 10.",
+      "at": "2026-12-11T04:37:26.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "count": [
+          "bce3b5",
+          5
+        ]
+      }
     }
   ],
   "history": [
@@ -1542,7 +1602,35 @@
       "what": "Lending now has 3 (was 1). Several were recently added (Andy, catalog check Dec 8).",
       "did": "saved",
       "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T04:37:26.000Z",
+      "title": "Count of FX3 Full-Frame Cinema Camera",
+      "what": "Lending now has 3 (was 4), matching the library catalog on Dec 10.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T04:37:26.000Z",
+      "title": "Count of HDMI Cable Mini",
+      "what": "Lending now has 9 (was 10), matching the library catalog on Dec 10.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T04:37:26.000Z",
+      "title": "Count of PartyBox Bluetooth Speaker",
+      "what": "Lending now has 2 (was 1), matching the library catalog on Dec 10.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T04:37:26.000Z",
+      "title": "Count of SD to USB A Adapter",
+      "what": "Lending now has 4 (was 5), matching the library catalog on Dec 10.",
+      "did": "saved",
+      "by": "Diana"
     }
   ],
-  "published": "2026-12-09T12:55:14.000Z"
+  "published": "2026-12-11T04:37:26.000Z"
 }
