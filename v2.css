@@ -916,11 +916,14 @@ dialog.staff-confirm button.danger { background: #c41230; color: #fff; }
 .staff-banner .name-ask div { max-width: 360px; }
 
 /* staff page: the tool and the room map side by side; manuals, records, settings and help along the bottom */
-body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr) minmax(340px, 460px); gap: 24px; }
-.staff-mapside { align-self: start; min-width: 0; }
+/* Dec 10: the map on the left, the tool on the right; the map stays in view while the tool scrolls */
+body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(360px, 5fr) minmax(0, 6fr); gap: 32px; }
+.staff-mapside { align-self: start; min-width: 0; order: -1; position: sticky; top: calc(var(--rl-head, 122px) + 16px); }
+@media (min-width: 841px) { .bs-map-link { display: none; } }
+.staff-dashboard:has(.staff-mapside > #room3d-card[hidden]) .staff-mapside { display: none; }
 @media (max-width: 840px) {
   body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minmax(0, 1fr); }
-  .staff-mapside { position: static; }
+  .staff-mapside { position: static; order: 0; }
 }
 /* side map: no box, quieter type so it doesn't crowd the column */
 .staff-page .staff-main .staff-mapside .room3d-card { margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }

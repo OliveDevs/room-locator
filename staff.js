@@ -1601,8 +1601,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
             + (note ? '<p class="bs-note" role="status">' + esc(note) + '</p>' : '') + '<ul class="bs-results">'
             + (allowed('move') ? m.have.map(k => { const on = k.u === here.u.code && shelfOf(k) === here.b; return '<li>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong><small>' + (on ? 'Already on this shelf' : 'Now on ' + esc(placeName(k.u, shelfOf(k)))) + '</small></span>' + (on ? '' : '<button type="button" data-take="' + k.h + '">Move here</button>') + '</li>'; }).join('') : '')
             + (allowed('add') ? (m.cat.length ? '<li class="bs-sub">' + (query.trim() ? 'In the library catalog, not on the website yet' : 'New in the library catalog, not on the website yet') + '</li>' : '')
-              + m.cat.map(f => '<li>' + thumb(null) + '<span class="bs-name"><strong>' + esc(f.n) + '</strong><small>' + f.x + (f.x === 1 ? ' copy' : ' copies') + ' in the catalog</small></span><button type="button" data-new-cat="' + f.m + '">Add here</button></li>').join('')
-              + (query.trim() && !m.exact ? '<li>' + thumb(null) + '<span class="bs-name"><strong>' + esc(query.trim()) + '</strong><small>Something new</small></span><button type="button" data-new>Add as new</button></li>' : '') : '')
+              + m.cat.map(f => '<li>' + thumb(null) + '<span class="bs-name"><strong>' + esc(f.n) + '</strong><small>' + f.x + (f.x === 1 ? ' copy' : ' copies') + ' in the catalog</small></span><button type="button" data-new-cat="' + f.m + '">Add it</button></li>').join('')
+              + (query.trim() && !m.exact ? '<li>' + thumb(null) + '<span class="bs-name"><strong>' + esc(query.trim()) + '</strong><small>Something new</small></span><button type="button" data-new>Add it</button></li>' : '') : '')
             + '</ul>' + (query.trim() && !m.have.length && !allowed('add') ? '<p class="tool-note">Nothing in Lending has that name.</p>' : '')
             + '<button type="button" class="link-button" data-done>Done adding</button></div>';
         }
@@ -1686,6 +1686,19 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       queue.push({ kind: 'add', name, type: Number(type), copies, u: here.u, b: here.b, m: draft.m || '' });
       draft = null; query = ''; note = name + ' goes here as a new item.'; draw();
     });
+    // a new item gets its full page: the Add tool, filled in with what we know (name, copies, catalog link, this shelf)
+    // and its guide-page details open, so the photo, description, manual and checklists go in at the same time
+    function addProperly(name, copies, m) {
+      stopCam(); adding = false; query = ''; note = ''; draw();
+      const f = af.elements, set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+      const btn = document.querySelector('.staff-tasks [data-task="add"]'); if (btn) btn.click(); else $('tab-add').click();
+      if (m) set(f.catalog, 'https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma' + m + '&vid=01CMU_INST:01CMU');
+      set(f.name, name); set(f.copies, String(copies || 1));
+      set(f.unit, here.u.code); shelfOptions(f.shelf, here.u.code); if (here.b) set(f.shelf, String(here.b));
+      const extra = document.querySelector('.add-extra'); if (extra) extra.open = true;
+      status.textContent = 'Filling in ' + name + ' for ' + placeOf(here.u, here.b) + '. Pick its category and type, add whatever else you know, then save.';
+      $('tool-add').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => f.category.focus({ preventScroll: true }), 400);
+    }
     const moveTo = (k, u, n) => { queue = queue.filter(q => !(q.kind === 'move' && q.k.h === k.h)); const b = u.shelves ? boardBelow(u, n) : 0; if (!(u.code === k.u && b === shelfOf(k))) queue.push({ kind: 'move', k, u, b }); moving = null; draw(); };
     const onClick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -1693,8 +1706,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       else if ('done' in d) { adding = false; query = ''; note = ''; stopCam(); draw(); }
       else if ('scan' in d) { if (cam) { stopCam(); note = ''; draw(); } else startCam(); }
       else if (d.take) { const k = kinds.find(x => x.h === d.take); if (k) take(k); }
-      else if (d.newCat) { const f = fresh.find(x => x.m === d.newCat); if (f) { draft = { name: f.n.replace(/[^\x20-\x7e]/g, '').slice(0, 39), copies: f.x, m: f.m }; stopCam(); draw(); } }
-      else if ('new' in d) { draft = { name: query.trim().slice(0, 39), copies: 1, m: '' }; stopCam(); draw(); }
+      else if (d.newCat) { const f = fresh.find(x => x.m === d.newCat); if (f) addProperly(f.n.replace(/[^\x20-\x7e]/g, '').slice(0, 39), f.x, f.m); }
+      else if ('new' in d) addProperly(query.trim().slice(0, 39), 1, '');
       else if ('newCancel' in d) { draft = null; draw(); }
       else if (d.move) { moving = moving === d.move ? null : d.move; draw(); }
       else if (d.moveOk) { const k = kinds.find(x => x.h === d.moveOk), u = unitBy[box.querySelector('[data-to-unit]').value]; if (k && u) moveTo(k, u, Number(box.querySelector('[data-to-shelf]').value || 0)); }
@@ -2500,3 +2513,6 @@ $('sync-send-go').addEventListener('click', () => $('home-wait-show').click());
     if (g.open) { const r = g.getBoundingClientRect(); if (r.top > innerHeight - 120) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
   draw();
 })();
+
+// the room map beside the tools stays in view just under the red header, whatever height the header is
+(() => { const h = document.querySelector('.site-header'); if (!h) return; const set = () => document.documentElement.style.setProperty('--rl-head', h.offsetHeight + 'px'); set(); addEventListener('resize', set); })();
