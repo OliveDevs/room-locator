@@ -1,7 +1,7 @@
 const app = document.getElementById('app');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const search = query => 'https://www.google.com/search?q=' + encodeURIComponent(query);
-let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS=[];
+let DATA, K, ALL=[], PHOTO={}, ROOM={units:[]}, HOWTO={guides:{},items:{}}, KITS=[], BINS=[];
 // Loan rules: how long a loan is, what time it's due (always 6 p.m.), and the last return day of the semester
 // the last resort if IDeATe's calendar was never read or doesn't reach a day: Lending's usual week
 let POLICY={loanDays:3,dueTime:'18:00',semesterEnd:'',semesterName:'semester',week:{mon:['10:00','20:00'],tue:['10:00','20:00'],wed:['10:00','20:00'],thu:['10:00','20:00'],fri:['10:00','20:00'],sat:['12:00','20:00'],sun:['12:00','20:00']},hours:'Usually weekdays 10 a.m. to 8 p.m. and weekends noon to 8 p.m. Check IDeATe\u2019s calendar for breaks'};
@@ -498,11 +498,25 @@ function shelfStackHtml(unit,shelf,colour){
   const boards=(unit.boards&&unit.boards.length?unit.boards:[...Array(unit.shelves)].map((_,i)=>i+1)).slice().sort((x,y)=>y-x);
   return '<div class="mini-stack" aria-hidden="true">'+boards.map(b=>'<span class="mini-shelf'+(b===shelf?' lit':'')+'"'+(b===shelf?' style="--glow:'+colour+'"':'')+'>'+(b===shelf?'Shelf '+b:'')+'</span>').join('')+'</div>';
 }
+// Containers on a shelf (containers.json): a drawer cabinet or a row of bins. Which drawer an item is in, in words and as
+// a small picture of the cabinet with that drawer lit. Rows count from the top, drawers from the left, as you face it.
+const ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+function binsFor(k){const unit=(ROOM.units||[]).find(u=>u.code===k.u);return BINS.map(b=>({b,cells:b.cells.map((c,i)=>i).filter(i=>(b.cells[i].items||[]).includes(k.h))})).filter(x=>x.cells.length&&x.b.unit===k.u&&unit&&x.b.shelf===boardFor(unit,k.s))}
+const isBin=b=>/\bbins?\b/i.test(b.name);
+// "second row from the top: drawers 1, 2 and 3 from the left", grouped by row
+function binWords(b,cells){const word=isBin(b)?'bin':'drawer',rows={};cells.forEach(i=>{(rows[Math.floor(i/b.cols)]=rows[Math.floor(i/b.cols)]||[]).push(i%b.cols)});
+  const rowName=r=>b.rows===1?'':(r===0?'top row':r===b.rows-1?'bottom row':ORD[r]+' row from the top');
+  const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  return Object.entries(rows).map(([r,cs])=>{r=Number(r);const where=b.cols===1?'':cs.length===1?(ORD[cs[0]]||cs[0]+1)+' '+word+' from the left':word+'s '+and(cs.map(c=>c+1))+' from the left';return [rowName(r),where].filter(Boolean).join(', ')}).join('; ')}
+function binsHtml(k,c){const hits=binsFor(k);if(!hits.length)return '';
+  return hits.map(({b,cells})=>{const lbl=b.cells[cells[0]].label;
+    return '<div class="bin-where"><p><strong>In the '+esc(b.name.toLowerCase())+'</strong>'+(b.side?' on the '+esc(b.side)+' of the shelf':'')+': '+esc(binWords(b,cells))+(lbl?'. The label says <strong>'+esc(lbl)+'</strong>.':'.')+'</p>'
+      +'<div class="bin-grid" style="--cols:'+b.cols+';--c:'+esc(c)+'" role="img" aria-label="'+esc(b.name)+', '+b.cols+' across and '+b.rows+' down, with this item’s '+(cells.length>1?'spots':'spot')+' lit">'+b.cells.map((x,i)=>'<span'+(cells.includes(i)?' class="on"':'')+'>'+esc(x.label||'')+'</span>').join('')+'</div></div>'}).join('')}
 function whereHtml(k,live){
   const code=live?live.u:k.u,unit=(ROOM.units||[]).find(u=>u.code===code);
   if(!unit||!unit.rect||!unit.shelves)return '';
   const shelf=live&&live.s?live.s:boardFor(unit,k.s),c=catColor(k.c);
-  return '<div class="where-map"><p><strong>'+esc(unit.name)+', shelf '+shelf+'</strong> lit up on the room map. Shelf 1 is the lowest.</p><div class="where-row">'+miniRoomHtml([{u:unit.code}],c)+shelfStackHtml(unit,shelf,c)+'</div><button type="button" class="where-3d-go" data-u="'+esc(unit.code)+'" data-s="'+shelf+'" data-c="'+esc(c)+'">See the shelf in 3D</button><div class="where-3d room3d" hidden></div></div>';
+  return '<div class="where-map"><p><strong>'+esc(unit.name)+', shelf '+shelf+'</strong> lit up on the room map. Shelf 1 is the lowest.</p><div class="where-row">'+miniRoomHtml([{u:unit.code}],c)+shelfStackHtml(unit,shelf,c)+'</div>'+(live?'':binsHtml(k,c))+'<button type="button" class="where-3d-go" data-u="'+esc(unit.code)+'" data-s="'+shelf+'" data-c="'+esc(c)+'">See the shelf in 3D</button><div class="where-3d room3d" hidden></div></div>';
 }
 // The same 3D room the staff page uses, loaded only when someone asks for it (it is a big download for a phone)
 // ---------- Smart project search: a small language model (all-MiniLM-L6-v2, about 23 MB, free) runs in the visitor's
@@ -1604,6 +1618,6 @@ function route(){if(!DATA)return;savedCount();document.body.classList.remove('ha
   }
   window.scrollTo(0,0);
 }
-Promise.all([fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('hours.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([p,h])=>{HOURS=h;if(p)POLICY={...POLICY,...p};if(hoursFresh()){const cal=calTerms(),reach=Object.keys(HOURS.days).sort().pop(),first=Object.keys(HOURS.days).sort()[0];for(const t of cal)if(t.fromCal){const was=(POLICY.terms||[]).find(x=>x.season===t.season&&x.start<=first&&x.end>=first);if(was)t.start=was.start}POLICY.terms=cal.concat((POLICY.terms||[]).filter(t=>t.end>reach&&!cal.some(c=>c.season===t.season&&c.year===Number(t.year||t.start.slice(0,4)))));POLICY.dueTime='18:00'}applyTerm()}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v='+Math.floor(Date.now()/60000)).then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layout.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits,layout])=>{DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
+Promise.all([fetch('policy.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('hours.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([p,h])=>{HOURS=h;if(p)POLICY={...POLICY,...p};if(hoursFresh()){const cal=calTerms(),reach=Object.keys(HOURS.days).sort().pop(),first=Object.keys(HOURS.days).sort()[0];for(const t of cal)if(t.fromCal){const was=(POLICY.terms||[]).find(x=>x.season===t.season&&x.start<=first&&x.end>=first);if(was)t.start=was.start}POLICY.terms=cal.concat((POLICY.terms||[]).filter(t=>t.end>reach&&!cal.some(c=>c.season===t.season&&c.year===Number(t.year||t.start.slice(0,4)))));POLICY.dueTime='18:00'}applyTerm()}).catch(()=>{}).then(()=>Promise.all([fetch('data.json?v='+Math.floor(Date.now()/60000)).then(r=>{if(!r.ok)throw Error('Inventory unavailable');return r.json()}),fetch('photos.json?v=lending-archive-7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('room.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():{units:[]}).catch(()=>({units:[]})),fetch('howto.json?v=20261116b').then(r=>r.ok?r.json():null).catch(()=>null),fetch('kits.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('layout.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),fetch('containers.json?v='+Math.floor(Date.now()/60000)).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([data,photos,room,howto,kits,layout,bins])=>{if(bins&&Array.isArray(bins.containers))BINS=bins.containers;DATA=data;ALL=data.kinds;K=ALL.filter(k=>k.x!==0);   /* a count of 0 = taken out of Lending: only its own page still answers */
   if(kits&&Array.isArray(kits.kits)){const by=Object.fromEntries(ALL.map(k=>[k.n,k]));KITS=kits.kits.map(x=>({...x,parts:x.parts.map(p=>({...p,pick:p.pick.filter(n=>!by[n]||by[n].x!==0)}))}))}   /* a removed item drops out of its kits */
   PHOTO=photos;ROOM=room;if(layout&&layout.units){ROOM={...room,trueScale:true,desk:layout.desk,mannequin:layout.mannequin,units:room.units.map(u=>layout.units[u.code]?{...u,rect:layout.units[u.code]}:u)}}if(howto&&howto.guides&&howto.items)HOWTO=howto;route();addEventListener('hashchange',route)}).catch(()=>{app.innerHTML='<h1>Item guide unavailable</h1><p>Please try reloading this page.</p>'}));

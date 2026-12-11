@@ -1110,6 +1110,346 @@
           5
         ]
       }
+    },
+    {
+      "id": "mzahoh2qb27hm",
+      "code": "RL:ADD:15|AUD-1|2|INZONE H3 Wired Headset",
+      "title": "Add INZONE H3 Wired Headset",
+      "what": "Headphones, 2 copies, goes to Audio, shelf 1. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "INZONE H3 Wired Headset",
+        "c": "Audio",
+        "t": "Headphones",
+        "x": 2,
+        "w": "Audio, shelf 1",
+        "in": true,
+        "d": "Wired gaming headset with a boom mic",
+        "h": "91bf44",
+        "u": "AUD",
+        "s": 1
+      },
+      "undo": {
+        "added": "91bf44"
+      }
+    },
+    {
+      "id": "mh6mevybv8yt5",
+      "code": "RL:ADD:2|PV-3|4|HERO13",
+      "title": "Add HERO13",
+      "what": "Camcorders, 4 copies, goes to Photo/Video, shelf 3. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "HERO13",
+        "c": "Photo & Video",
+        "t": "Camcorders",
+        "x": 4,
+        "w": "Photo/Video, shelf 3",
+        "in": true,
+        "d": "GoPro HERO13 action camera",
+        "h": "e20b91",
+        "u": "PV",
+        "s": 3
+      },
+      "undo": {
+        "added": "e20b91"
+      }
+    },
+    {
+      "id": "megk6mns7rtsk",
+      "code": "RL:ADD:6|PV-4|1|28-75mm F/2.8 Di III VXD G2 Lens",
+      "title": "Add 28-75mm F/2.8 Di III VXD G2 Lens",
+      "what": "Lenses, 1 copy, goes to Photo/Video, shelf 4. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "28-75mm F/2.8 Di III VXD G2 Lens",
+        "c": "Photo & Video",
+        "t": "Lenses",
+        "x": 1,
+        "w": "Photo/Video, shelf 4",
+        "in": true,
+        "d": "Standard zoom lens",
+        "h": "6ccd0c",
+        "u": "PV",
+        "s": 4
+      },
+      "undo": {
+        "added": "6ccd0c"
+      }
+    },
+    {
+      "id": "mt3zs349ngkvs",
+      "code": "RL:ADD:1|PV-5|2|TT685IIC Flash for Canon Cameras",
+      "title": "Add TT685IIC Flash for Canon Cameras",
+      "what": "Accessories, 2 copies, goes to Photo/Video, shelf 5. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "TT685IIC Flash for Canon Cameras",
+        "c": "Photo & Video",
+        "t": "Accessories",
+        "x": 2,
+        "w": "Photo/Video, shelf 5",
+        "in": true,
+        "d": "On-camera flash for Canon cameras",
+        "h": "d62a17",
+        "u": "PV",
+        "s": 5
+      },
+      "undo": {
+        "added": "d62a17"
+      }
+    },
+    {
+      "id": "mbg82we7fbmgh",
+      "code": "RL:ADD:1|PV-5|2|TT685IIS Flash for Sony Cameras",
+      "title": "Add TT685IIS Flash for Sony Cameras",
+      "what": "Accessories, 2 copies, goes to Photo/Video, shelf 5. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "TT685IIS Flash for Sony Cameras",
+        "c": "Photo & Video",
+        "t": "Accessories",
+        "x": 2,
+        "w": "Photo/Video, shelf 5",
+        "in": true,
+        "d": "On-camera flash for Sony cameras",
+        "h": "1b8983",
+        "u": "PV",
+        "s": 5
+      },
+      "undo": {
+        "added": "1b8983"
+      }
+    },
+    {
+      "id": "mh9rghhpvw82p",
+      "code": "RL:ADD:18|AUDW-5|2|SM58 Wireless Mic",
+      "title": "Add SM58 Wireless Mic",
+      "what": "Microphones, 2 copies, goes to Audio Rack, shelf 5. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "SM58 Wireless Mic",
+        "c": "Audio",
+        "t": "Microphones",
+        "x": 2,
+        "w": "Audio Rack, shelf 5",
+        "in": true,
+        "d": "Wireless handheld vocal microphone",
+        "h": "d76503",
+        "u": "AUDW",
+        "s": 5
+      },
+      "undo": {
+        "added": "d76503"
+      }
+    },
+    {
+      "id": "meomhs7bbg7ds",
+      "code": "RL:ADD:67|SHOP-2|3|Precision Screwdriver Set",
+      "title": "Add Precision Screwdriver Set",
+      "what": "Screwdrivers, 3 copies, goes to Shop, shelf 2. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "Precision Screwdriver Set",
+        "c": "Shop & Tools",
+        "t": "Screwdrivers",
+        "x": 3,
+        "w": "Shop, shelf 2",
+        "in": true,
+        "d": "Small screwdrivers for electronics",
+        "h": "1d0315",
+        "u": "SHOP",
+        "s": 2
+      },
+      "undo": {
+        "added": "1d0315"
+      }
+    },
+    {
+      "id": "mh1mnbuswsiq9",
+      "code": "RL:ADD:70|DOO-1|4|USB-C Mic Splitter + Headphone Adapter",
+      "title": "Add USB-C Mic Splitter + Headphone Adapter",
+      "what": "Audio Adapters, 4 copies, goes to Doodads, shelf 1. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "USB-C Mic Splitter + Headphone Adapter",
+        "c": "Cables & More",
+        "t": "Audio Adapters",
+        "x": 4,
+        "w": "Doodads, shelf 1",
+        "in": true,
+        "d": "Plugs a mic and headphones into one USB-C port",
+        "h": "ae209d",
+        "u": "DOO",
+        "s": 1
+      },
+      "undo": {
+        "added": "ae209d"
+      }
+    },
+    {
+      "id": "m23y4lzsxl4xk",
+      "code": "RL:ADD:69|CBL-3|2|USB Ethernet Adapter",
+      "title": "Add USB Ethernet Adapter",
+      "what": "Adapters, 2 copies, goes to Cables, shelf 3. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "USB Ethernet Adapter",
+        "c": "Cables & More",
+        "t": "Adapters",
+        "x": 2,
+        "w": "Cables, shelf 3",
+        "in": true,
+        "d": "Adds a wired network port over USB",
+        "h": "fb38eb",
+        "u": "CBL",
+        "s": 3
+      },
+      "undo": {
+        "added": "fb38eb"
+      }
+    },
+    {
+      "id": "m6v4ppfhfrjeh",
+      "code": "RL:ADD:51|ST1-2|3|Janome Large Spool Cap",
+      "title": "Add Janome Large Spool Cap",
+      "what": "Sewing Accessories, 3 copies, goes to Soft Tech 1, shelf 2. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "extra": "On the console: scan this, type the PIN, scan the item’s barcode sticker (or skip), then press Select.",
+      "item": {
+        "n": "Janome Large Spool Cap",
+        "c": "Soft Tech",
+        "t": "Sewing Accessories",
+        "x": 3,
+        "w": "Soft Tech 1, shelf 2",
+        "in": true,
+        "d": "Holds large thread spools on Janome machines",
+        "h": "62285d",
+        "u": "ST1",
+        "s": 2
+      },
+      "undo": {
+        "added": "62285d"
+      }
+    },
+    {
+      "id": "mxkhoywc590pq",
+      "code": "RL:MOVE:38742a:ST1-2",
+      "title": "Move Cricut Deep Housing",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "items": [
+          [
+            "38742a",
+            "ST2",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mroztzyuq1sax",
+      "code": "RL:MOVE:a5dd20:ST1-2",
+      "title": "Move Cricut Fine Housing",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "items": [
+          [
+            "a5dd20",
+            "ST2",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mffqigwt7vxh8",
+      "code": "RL:MOVE:7bb8b3:ST1-2",
+      "title": "Move Cricut Rotary Blade with Housing",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "items": [
+          [
+            "7bb8b3",
+            "ST2",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mulf9gh8pj8kq",
+      "code": "RL:MOVE:66696d:ST1-2",
+      "title": "Move Cricut XL Scraper",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "items": [
+          [
+            "66696d",
+            "ST2",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mjh2tzlnk9qzf",
+      "code": "RL:MOVE:1eefb6:ST1-2",
+      "title": "Move Cricut Pen",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "at": "2026-12-11T05:04:57.000Z",
+      "since": 0,
+      "sent": false,
+      "undo": {
+        "items": [
+          [
+            "1eefb6",
+            "ST2",
+            1
+          ]
+        ]
+      }
     }
   ],
   "history": [
@@ -1630,7 +1970,112 @@
       "what": "Lending now has 4 (was 5), matching the library catalog on Dec 10.",
       "did": "saved",
       "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add INZONE H3 Wired Headset",
+      "what": "Headphones, 2 copies, goes to Audio, shelf 1. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add HERO13",
+      "what": "Camcorders, 4 copies, goes to Photo/Video, shelf 3. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add 28-75mm F/2.8 Di III VXD G2 Lens",
+      "what": "Lenses, 1 copy, goes to Photo/Video, shelf 4. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add TT685IIC Flash for Canon Cameras",
+      "what": "Accessories, 2 copies, goes to Photo/Video, shelf 5. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add TT685IIS Flash for Sony Cameras",
+      "what": "Accessories, 2 copies, goes to Photo/Video, shelf 5. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add SM58 Wireless Mic",
+      "what": "Microphones, 2 copies, goes to Audio Rack, shelf 5. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add Precision Screwdriver Set",
+      "what": "Screwdrivers, 3 copies, goes to Shop, shelf 2. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add USB-C Mic Splitter + Headphone Adapter",
+      "what": "Audio Adapters, 4 copies, goes to Doodads, shelf 1. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add USB Ethernet Adapter",
+      "what": "Adapters, 2 copies, goes to Cables, shelf 3. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Add Janome Large Spool Cap",
+      "what": "Sewing Accessories, 3 copies, goes to Soft Tech 1, shelf 2. New in the library catalog; the spot is a best guess, so fix it if it lives somewhere else.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Move Cricut Deep Housing",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Move Cricut Fine Housing",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Move Cricut Rotary Blade with Housing",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Move Cricut XL Scraper",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "did": "saved",
+      "by": "Diana"
+    },
+    {
+      "at": "2026-12-11T05:04:57.000Z",
+      "title": "Move Cricut Pen",
+      "what": "From Soft Tech 2, shelf 1 to Soft Tech 1, shelf 2. Your Dec 11 photo shows it in the sewing accessories cabinet.",
+      "did": "saved",
+      "by": "Diana"
     }
   ],
-  "published": "2026-12-11T04:37:26.000Z"
+  "published": "2026-12-11T05:04:57.000Z"
 }

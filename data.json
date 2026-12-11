@@ -221,6 +221,18 @@
       ]
     },
     {
+      "n": "28-75mm F/2.8 Di III VXD G2 Lens",
+      "c": "Photo & Video",
+      "t": "Lenses",
+      "x": 1,
+      "w": "Photo/Video, shelf 4",
+      "in": true,
+      "d": "Standard zoom lens",
+      "h": "6ccd0c",
+      "u": "PV",
+      "s": 4
+    },
+    {
       "n": "3-Pin XLR Adapter",
       "c": "Cables & More",
       "t": "Audio Adapters",
@@ -1367,13 +1379,13 @@
       "c": "Soft Tech",
       "t": "Cricut Accessories",
       "x": 3,
-      "w": "Soft Tech 2, shelf 1",
+      "w": "Soft Tech 1, shelf 2",
       "in": true,
       "g": "thick materials, Cricut cutting",
       "d": "",
       "h": "38742a",
-      "u": "ST2",
-      "s": 1
+      "u": "ST1",
+      "s": 2
     },
     {
       "n": "Cricut Explore",
@@ -1399,13 +1411,13 @@
       "c": "Soft Tech",
       "t": "Cricut Accessories",
       "x": 3,
-      "w": "Soft Tech 2, shelf 1",
+      "w": "Soft Tech 1, shelf 2",
       "in": true,
       "g": "vinyl, paper, Cricut cutting",
       "d": "",
       "h": "a5dd20",
-      "u": "ST2",
-      "s": 1
+      "u": "ST1",
+      "s": 2
     },
     {
       "n": "Cricut Grip Mat",
@@ -1463,26 +1475,26 @@
       "c": "Soft Tech",
       "t": "Cricut Accessories",
       "x": 6,
-      "w": "Soft Tech 2, shelf 1",
+      "w": "Soft Tech 1, shelf 2",
       "in": true,
       "g": "Cricut drawing, cards, labels",
       "d": "",
       "h": "1eefb6",
-      "u": "ST2",
-      "s": 1
+      "u": "ST1",
+      "s": 2
     },
     {
       "n": "Cricut Rotary Blade with Housing",
       "c": "Soft Tech",
       "t": "Cricut Accessories",
       "x": 2,
-      "w": "Soft Tech 2, shelf 1",
+      "w": "Soft Tech 1, shelf 2",
       "in": true,
       "g": "fabric, felt, Cricut cutting",
       "d": "",
       "h": "7bb8b3",
-      "u": "ST2",
-      "s": 1
+      "u": "ST1",
+      "s": 2
     },
     {
       "n": "Cricut Tool Set",
@@ -1515,13 +1527,13 @@
       "c": "Soft Tech",
       "t": "Cricut Accessories",
       "x": 1,
-      "w": "Soft Tech 2, shelf 1",
+      "w": "Soft Tech 1, shelf 2",
       "in": true,
       "g": "cleaning Cricut mats, vinyl",
       "d": "",
       "h": "66696d",
-      "u": "ST2",
-      "s": 1
+      "u": "ST1",
+      "s": 2
     },
     {
       "n": "Crochet Hook",
@@ -2850,6 +2862,18 @@
       "s": 2
     },
     {
+      "n": "HERO13",
+      "c": "Photo & Video",
+      "t": "Camcorders",
+      "x": 4,
+      "w": "Photo/Video, shelf 3",
+      "in": true,
+      "d": "GoPro HERO13 action camera",
+      "h": "e20b91",
+      "u": "PV",
+      "s": 3
+    },
+    {
       "n": "HTC VIVE Kit",
       "c": "Virtual Reality",
       "t": "Other",
@@ -2939,6 +2963,18 @@
       "s": 3
     },
     {
+      "n": "INZONE H3 Wired Headset",
+      "c": "Audio",
+      "t": "Headphones",
+      "x": 2,
+      "w": "Audio, shelf 1",
+      "in": true,
+      "d": "Wired gaming headset with a boom mic",
+      "h": "91bf44",
+      "u": "AUD",
+      "s": 1
+    },
+    {
       "n": "iPad Mini",
       "c": "Computing",
       "t": "Other",
@@ -3007,6 +3043,18 @@
       ],
       "u": "ST1",
       "s": 1
+    },
+    {
+      "n": "Janome Large Spool Cap",
+      "c": "Soft Tech",
+      "t": "Sewing Accessories",
+      "x": 3,
+      "w": "Soft Tech 1, shelf 2",
+      "in": true,
+      "d": "Holds large thread spools on Janome machines",
+      "h": "62285d",
+      "u": "ST1",
+      "s": 2
     },
     {
       "n": "Janome MOD-19 Sewing Machine",
@@ -4363,6 +4411,18 @@
       "s": 1
     },
     {
+      "n": "Precision Screwdriver Set",
+      "c": "Shop & Tools",
+      "t": "Screwdrivers",
+      "x": 3,
+      "w": "Shop, shelf 2",
+      "in": true,
+      "d": "Small screwdrivers for electronics",
+      "h": "1d0315",
+      "u": "SHOP",
+      "s": 2
+    },
+    {
       "n": "Projection Screen",
       "c": "Lighting",
       "t": "Projector Screens",
@@ -4861,6 +4921,18 @@
       "s": 5
     },
     {
+      "n": "SM58 Wireless Mic",
+      "c": "Audio",
+      "t": "Microphones",
+      "x": 2,
+      "w": "Audio Rack, shelf 5",
+      "in": true,
+      "d": "Wireless handheld vocal microphone",
+      "h": "d76503",
+      "u": "AUDW",
+      "s": 5
+    },
+    {
       "n": "Small Tripod",
       "c": "Photo & Video",
       "t": "Tripods",
@@ -5293,6 +5365,30 @@
       "s": 5
     },
     {
+      "n": "TT685IIC Flash for Canon Cameras",
+      "c": "Photo & Video",
+      "t": "Accessories",
+      "x": 2,
+      "w": "Photo/Video, shelf 5",
+      "in": true,
+      "d": "On-camera flash for Canon cameras",
+      "h": "d62a17",
+      "u": "PV",
+      "s": 5
+    },
+    {
+      "n": "TT685IIS Flash for Sony Cameras",
+      "c": "Photo & Video",
+      "t": "Accessories",
+      "x": 2,
+      "w": "Photo/Video, shelf 5",
+      "in": true,
+      "d": "On-camera flash for Sony cameras",
+      "h": "1b8983",
+      "u": "PV",
+      "s": 5
+    },
+    {
       "n": "U-PHORIA UMC202HD",
       "c": "Audio",
       "t": "Interfaces",
@@ -5481,6 +5577,18 @@
       "s": 4
     },
     {
+      "n": "USB Ethernet Adapter",
+      "c": "Cables & More",
+      "t": "Adapters",
+      "x": 2,
+      "w": "Cables, shelf 3",
+      "in": true,
+      "d": "Adds a wired network port over USB",
+      "h": "fb38eb",
+      "u": "CBL",
+      "s": 3
+    },
+    {
       "n": "USB Extension Cable",
       "c": "Computing",
       "t": "Cables",
@@ -5596,6 +5704,18 @@
       "h": "9ebaa6",
       "u": "DOO",
       "s": 3
+    },
+    {
+      "n": "USB-C Mic Splitter + Headphone Adapter",
+      "c": "Cables & More",
+      "t": "Audio Adapters",
+      "x": 4,
+      "w": "Doodads, shelf 1",
+      "in": true,
+      "d": "Plugs a mic and headphones into one USB-C port",
+      "h": "ae209d",
+      "u": "DOO",
+      "s": 1
     },
     {
       "n": "USB-C to Ethernet",
@@ -6077,5 +6197,5 @@
       "Soft Tech/Cricut Accessories"
     ]
   },
-  "published": "2026-12-06T02:56:30.508Z"
+  "published": "2026-12-11T05:04:57.000Z"
 }

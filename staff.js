@@ -1542,6 +1542,8 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
   (() => {
     const box = $('bs-shelf'), qbox = $('bs-queue'), uSel = $('bs-unit'), sSel = $('bs-shelf-pick');
     let here = null, queue = [], photos = null, fresh = [], codes = null, cam = null, adding = false, draft = null, moving = null, query = '', note = '';
+    let bins = { containers: [] }, cell = null, binForm = null, binNote = '';   // containers on shelves (containers.json): a drawer cabinet, a row of bins
+    Promise.resolve(demo.get('containers.json') || fetch('containers.json?v=' + Date.now()).then(r => r.ok ? r.json() : null)).then(j => { if (j && Array.isArray(j.containers)) bins = j; draw(); }).catch(() => {});
     fetch('catalog-new.json?v=' + Date.now()).then(r => r.ok ? r.json() : { items: [] }).then(j => { fresh = j.items || []; draw(); }).catch(() => {});
     fetch('photos.json?v=' + Date.now()).then(r => r.json()).then(j => { photos = j; draw(); }).catch(() => {});
     const codesReady = () => codes || (codes = fetch('codes.json?v=' + Date.now()).then(r => r.ok ? r.json() : { codes: {} }).then(j => j.codes || {}).catch(() => ({})));
@@ -1563,7 +1565,7 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
     function open(u, n, fromMap) {
       const unit = unitBy[u]; if (!unit) return;
       const b = unit.shelves ? boardBelow(unit, n || 1) : 0;
-      here = { u: unit, b }; adding = false; draft = null; moving = null; query = ''; note = ''; stopCam();
+      here = { u: unit, b }; adding = false; draft = null; moving = null; query = ''; note = ''; cell = null; binForm = null; binNote = ''; stopCam();
       if (uSel.value !== u) { uSel.value = u; shelfOptions(sSel, u); } if (b) sSel.value = String(b);
       if (view3d) { view3d.focus([u], b || null); view3d.mark(b ? [{ unit: u, shelf: b, kind: 'pick' }] : []); }
       draw();
@@ -1587,11 +1589,11 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       if (!here) { box.innerHTML = '<p class="bs-empty">No shelf picked yet.</p>'; drawQueue(); return; }
       const { now, coming } = contents(), total = now.filter(x => !x.leaving).length + coming.length;
       let html = '<h3>' + esc(placeOf(here.u, here.b)) + '</h3><p class="bs-count">' + (total ? total + (total === 1 ? ' thing' : ' things') + ' here' : 'Nothing here yet') + (here.b ? '' : '. This spot has no light: the site says to ask at the desk.') + '</p><ul class="bs-list">';
-      html += now.map(({ k, leaving }) => '<li' + (leaving ? ' class="bs-leaving"' : '') + '>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong>' + (k.x > 1 ? '<small>' + k.x + ' copies</small>' : '') + (leaving ? '<small>Moving to ' + esc(placeOf(leaving.u, leaving.b)) + '</small>' : '') + '</span>'
+      html += now.map(({ k, leaving }) => '<li' + (leaving ? ' class="bs-leaving"' : '') + '>' + thumb(k) + '<span class="bs-name"><strong>' + esc(k.n) + '</strong>' + (k.x > 1 ? '<small>' + k.x + ' copies</small>' : '') + binTag(k) + (leaving ? '<small>Moving to ' + esc(placeOf(leaving.u, leaving.b)) + '</small>' : '') + '</span>'
         + (leaving ? '<button type="button" class="link-button" data-undo="' + queue.indexOf(leaving) + '">Undo</button>' : allowed('move') ? '<button type="button" class="link-button" data-move="' + k.h + '">' + (moving === k.h ? 'Cancel' : 'Move') + '</button>' : '') + '</li>'
         + (moving === k.h ? '<li class="bs-where"><label>To unit<select data-to-unit>' + lit.map(u => '<option value="' + u.code + '"' + (u.code === here.u.code ? ' selected' : '') + '>' + esc(uName(u)) + '</option>').join('') + '</select></label><label>Shelf<select data-to-shelf></select></label><button type="button" data-move-ok="' + k.h + '">Move it</button><p class="tool-note">Or tap the shelf it goes to on the room map.</p></li>' : '')).join('');
       html += coming.map(q => '<li class="bs-coming">' + thumb(q.k) + '<span class="bs-name"><strong>' + esc(q.kind === 'add' ? q.name : q.k.n) + '</strong><small>' + (q.kind === 'add' ? 'New item, ' + q.copies + (q.copies === 1 ? ' copy' : ' copies') : 'Moving here from ' + esc(placeName(q.k.u, shelfOf(q.k)))) + '</small></span><button type="button" class="link-button" data-undo="' + queue.indexOf(q) + '">Undo</button></li>').join('');
-      html += '</ul>';
+      html += '</ul>' + binsPanel();
       if (allowed('move') || allowed('add')) {
         if (!adding) html += '<button type="button" class="bs-plus" data-plus><span aria-hidden="true">+</span> Put something on this shelf</button>';
         else if (draft) html += addForm();
@@ -1613,6 +1615,62 @@ Promise.all([fetch('data.json?v=' + Date.now()).then(r => r.json()), fetch('room
       if (cam) { const holder = $('bs-cam'); if (holder && cam.el.parentNode !== holder) holder.appendChild(cam.el); }
       drawQueue();
     }
+    // ---- containers: each one on this shelf as a grid of its drawers; tap a drawer to label it and say what's in it
+    const shelfBins = () => bins.containers.filter(c => here && c.unit === here.u.code && c.shelf === here.b);
+    const binTag = k => { for (const c of shelfBins()) { const i = c.cells.findIndex(x => (x.items || []).includes(k.h)); if (i >= 0) return '<small>' + esc(c.name) + ', row ' + (Math.floor(i / c.cols) + 1) + ', ' + (/\bbins?\b/i.test(c.name) ? 'bin ' : 'drawer ') + (i % c.cols + 1) + '</small>'; } return ''; };
+    const canBins = () => allowed('edit') || allowed('move');
+    function binsPanel() {
+      if (!here || !here.b) return '';
+      const list = shelfBins(), onIt = onShelf(here.u.code, here.b);
+      let html = list.map(c => '<div class="bs-bin" data-bin="' + esc(c.id) + '"><div class="bs-bin-head"><h4>' + esc(c.name) + '</h4><small>' + c.cols + ' across, ' + c.rows + ' down' + (c.side ? ', ' + esc(c.side) + ' of the shelf' : '') + '</small>' + (canBins() ? '<button type="button" class="link-button" data-bin-edit="' + esc(c.id) + '">Change</button>' : '') + '</div>'
+        + '<div class="bin-grid bs-bin-grid" style="--cols:' + c.cols + '">' + c.cells.map((x, i) => '<button type="button" data-cell="' + esc(c.id) + ':' + i + '"' + (cell && cell.id === c.id && cell.i === i ? ' class="on"' : (x.items || []).length ? ' class="full"' : '') + ' aria-label="Row ' + (Math.floor(i / c.cols) + 1) + ', drawer ' + (i % c.cols + 1) + ': ' + esc(x.label || 'no label') + '">' + esc(x.label || '') + '</button>').join('') + '</div>'
+        + (cell && cell.id === c.id ? cellForm(c, cell.i, onIt) : '') + (binForm && binForm.id === c.id ? binEditForm(c) : '') + '</div>').join('');
+      if (canBins()) html += binForm && binForm.id === '' ? binEditForm(null) : '<button type="button" class="link-button bs-bin-add" data-bin-new>Add a drawer cabinet or bins to this shelf</button>';
+      if (binNote) html += '<p class="bs-note" role="status">' + esc(binNote) + '</p>';
+      return html ? '<div class="bs-bins">' + html + '</div>' : '';
+    }
+    function cellForm(c, i, onIt) {
+      const x = c.cells[i], r = Math.floor(i / c.cols) + 1, col = i % c.cols + 1;
+      return '<form class="bs-cell" id="bs-cell"><h4>Row ' + r + ', ' + col + ' from the left</h4><label>Label on it<input name="label" maxlength="40" value="' + esc(x.label || '') + '" placeholder="What the label says"></label>'
+        + '<fieldset><legend>What’s in it</legend>' + (onIt.length ? onIt.map(k => '<label class="bs-check"><input type="checkbox" name="it" value="' + k.h + '"' + ((x.items || []).includes(k.h) ? ' checked' : '') + '> ' + esc(k.n) + '</label>').join('') : '<p class="tool-note">Nothing is on this shelf yet. Put things on the shelf first, then into a drawer.</p>') + '</fieldset>'
+        + '<div class="sync-actions"><button type="submit">Save this ' + (/\bbins?\b/i.test(c.name) ? 'bin' : 'drawer') + '</button><button type="button" class="link-button" data-cell-cancel>Cancel</button></div></form>';
+    }
+    function binEditForm(c) {
+      const v = c || { name: 'Drawer cabinet', cols: 4, rows: 6, side: '' };
+      return '<form class="bs-cell" id="bs-binform"><h4>' + (c ? 'Change ' + esc(c.name) : 'A new container on ' + esc(placeOf(here.u, here.b))) + '</h4>'
+        + '<label>Name<input name="name" maxlength="30" value="' + esc(v.name) + '" required></label><div class="bs-two"><label>Drawers across<input name="cols" type="number" min="1" max="10" value="' + v.cols + '" required></label><label>Drawers down<input name="rows" type="number" min="1" max="12" value="' + v.rows + '" required></label></div>'
+        + '<label>Where on the shelf<select name="side"><option value="">Anywhere</option>' + ['left', 'middle', 'right'].map(x => '<option' + (v.side === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>'
+        + '<div class="sync-actions"><button type="submit">' + (c ? 'Save' : 'Add it') + '</button><button type="button" class="link-button" data-bin-cancel>Cancel</button>' + (c ? '<button type="button" class="link-button bs-danger" data-bin-del="' + esc(c.id) + '">' + (binForm.del ? 'Tap again to remove it' : 'Remove this container') + '</button>' : '') + '</div></form>';
+    }
+    async function saveBins(next, msg, button) {
+      next.note = next.note || 'Containers on shelves (drawer cabinets, bins): which drawer or bin each item is in. Rows go from the top, drawers from the left. Website only; the console still lights the whole shelf. Edited on the staff page under Shelves.';
+      if (!(await publish({ 'containers.json': next }, msg + ' (staff page)', button))) return false;
+      bins = next; cell = null; binForm = null; binNote = 'Saved. Item pages show the drawer in about a minute.'; draw(); return true;
+    }
+    const clone = () => JSON.parse(JSON.stringify(bins));
+    box.addEventListener('submit', async e => {
+      if (e.target.id === 'bs-cell') { e.preventDefault();
+        const f = e.target, next = clone(), c = next.containers.find(x => x.id === cell.id), x = c.cells[cell.i];
+        x.label = f.elements.label.value.trim(); x.items = [...f.querySelectorAll('input[name=it]:checked')].map(i => i.value);
+        await saveBins(next, c.name + ' on ' + placeOf(here.u, here.b) + ': ' + (x.label || 'a drawer'), e.submitter); }
+      else if (e.target.id === 'bs-binform') { e.preventDefault();
+        const f = e.target.elements, name = f.name.value.trim(), cols = Math.max(1, Math.min(10, Number(f.cols.value) || 1)), rows = Math.max(1, Math.min(12, Number(f.rows.value) || 1)), side = f.side.value, next = clone();
+        if (!name) return;
+        if (binForm.id) { const c = next.containers.find(x => x.id === binForm.id), old = c.cells, oc = c.cols, cells = [];
+          for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) cells.push(r < c.rows && q < oc ? old[r * oc + q] : { label: '', items: [] });   // the drawers keep their place when it grows or shrinks
+          Object.assign(c, { name, cols, rows, side, cells }); }
+        else next.containers.push({ id: here.u.code.toLowerCase() + '-' + here.b + '-' + Date.now().toString(36), unit: here.u.code, shelf: here.b, name, side, cols, rows, cells: Array.from({ length: cols * rows }, () => ({ label: '', items: [] })) });
+        await saveBins(next, (binForm.id ? 'Changed ' : 'Added ') + name + ' on ' + placeOf(here.u, here.b), e.submitter); }
+    });
+    box.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+      if (d.cell) { const [id, i] = d.cell.split(':'); cell = cell && cell.id === id && cell.i === Number(i) ? null : { id, i: Number(i) }; binForm = null; binNote = ''; if (!canBins()) cell = null; draw(); const f = $('bs-cell'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      else if ('cellCancel' in d) { cell = null; draw(); }
+      else if ('binNew' in d) { binForm = { id: '' }; cell = null; draw(); }
+      else if (d.binEdit) { binForm = binForm && binForm.id === d.binEdit ? null : { id: d.binEdit }; cell = null; draw(); }
+      else if ('binCancel' in d) { binForm = null; draw(); }
+      else if (d.binDel) { if (!binForm.del) { binForm.del = true; draw(); return; } const next = clone(), c = next.containers.find(x => x.id === d.binDel); next.containers = next.containers.filter(x => x.id !== d.binDel); await saveBins(next, 'Removed ' + c.name + ' from ' + placeOf(here.u, here.b), b); }
+    });
     function addForm() {
       const d = draft;
       return '<form class="bs-new" id="bs-new"><h4>Add a new item to ' + esc(placeOf(here.u, here.b)) + '</h4>'

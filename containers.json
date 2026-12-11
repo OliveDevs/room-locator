@@ -1,0 +1,195 @@
+{
+ "note": "Containers on shelves (drawer cabinets, bins): which drawer or bin each item is in. Rows go from the top, drawers from the left. Website only; the console still lights the whole shelf. Edited on the staff page under Shelves.",
+ "containers": [
+  {
+   "id": "st1-2-drawers",
+   "unit": "ST1",
+   "shelf": 2,
+   "name": "Drawer cabinet",
+   "side": "left",
+   "cols": 4,
+   "rows": 6,
+   "cells": [
+    {
+     "label": "Thread: White",
+     "items": []
+    },
+    {
+     "label": "Thread: Black",
+     "items": []
+    },
+    {
+     "label": "Thread: Misc. Colors",
+     "items": []
+    },
+    {
+     "label": "Sewing Machine Needles",
+     "items": []
+    },
+    {
+     "label": "Automatic Button Hole Foot",
+     "items": [
+      "00c976"
+     ]
+    },
+    {
+     "label": "Automatic Button Hole Foot",
+     "items": [
+      "00c976"
+     ]
+    },
+    {
+     "label": "Automatic Button Hole Foot",
+     "items": [
+      "00c976"
+     ]
+    },
+    {
+     "label": "Blind Stitch Foot",
+     "items": [
+      "1b24c7"
+     ]
+    },
+    {
+     "label": "Blind Stitch Foot",
+     "items": [
+      "1b24c7"
+     ]
+    },
+    {
+     "label": "Bobbin Set",
+     "items": [
+      "8f028d"
+     ]
+    },
+    {
+     "label": "Bobbin Set",
+     "items": [
+      "8f028d"
+     ]
+    },
+    {
+     "label": "Button Sewing Foot",
+     "items": [
+      "b8b8e4"
+     ]
+    },
+    {
+     "label": "Embroidery Foot",
+     "items": [
+      "466c8f"
+     ]
+    },
+    {
+     "label": "Hemmer Foot",
+     "items": [
+      "5a865d"
+     ]
+    },
+    {
+     "label": "Invisible Zipper Foot",
+     "items": []
+    },
+    {
+     "label": "Zipper Foot",
+     "items": [
+      "e2d595"
+     ]
+    },
+    {
+     "label": "Overedge Foot",
+     "items": [
+      "5d84fe"
+     ]
+    },
+    {
+     "label": "Thimbles",
+     "items": [
+      "c6902d"
+     ]
+    },
+    {
+     "label": "Transparent Button Hole Foot",
+     "items": [
+      "7e90e5"
+     ]
+    },
+    {
+     "label": "Janome Large Spool Cap",
+     "items": [
+      "62285d"
+     ]
+    },
+    {
+     "label": "Cricut Deep Housing",
+     "items": [
+      "38742a"
+     ]
+    },
+    {
+     "label": "Cricut Fine Housing",
+     "items": [
+      "a5dd20"
+     ]
+    },
+    {
+     "label": "Cricut Rotary Blade",
+     "items": [
+      "7bb8b3"
+     ]
+    },
+    {
+     "label": "Cricut XL Scraper",
+     "items": [
+      "66696d"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "st1-2-bins",
+   "unit": "ST1",
+   "shelf": 2,
+   "name": "Bins",
+   "side": "right",
+   "cols": 3,
+   "rows": 2,
+   "cells": [
+    {
+     "label": "Walking Foot",
+     "items": [
+      "dcadec"
+     ]
+    },
+    {
+     "label": "Cricut Tool Ring",
+     "items": []
+    },
+    {
+     "label": "Crochet Hooks",
+     "items": [
+      "73ceea"
+     ]
+    },
+    {
+     "label": "Pinking Shears",
+     "items": [
+      "3783fb"
+     ]
+    },
+    {
+     "label": "Cricut Pens",
+     "items": [
+      "1eefb6"
+     ]
+    },
+    {
+     "label": "Seam Rippers",
+     "items": [
+      "c89c8f"
+     ]
+    }
+   ]
+  }
+ ]
+}
