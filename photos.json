@@ -3479,6 +3479,13 @@
       "w": 250,
       "h": 250,
       "catalog": true
+    },
+    "Janome Large Spool Cap": {
+      "url": "https://resources.ideate.cmu.edu/lending-images/JanomeLargeSpoolCap.PNG",
+      "page": "https://cmu.primo.exlibrisgroup.com/discovery/fulldisplay?docid=alma991020226791804436&vid=01CMU_INST:01CMU",
+      "w": 126,
+      "h": 97,
+      "catalog": true
     }
   },
   "references": {
