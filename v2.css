@@ -1118,26 +1118,6 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 .lg-final-score { font: 800 64px/1 var(--display, system-ui); letter-spacing: -.02em; color: #1d1d1b; font-variant-numeric: tabular-nums; }
 .lg-rank { margin: 0 !important; font-size: 16px; color: #1d1d1b; }
 .lg-rank strong { color: var(--red, #c41230); }
-.lg-board { justify-self: center; width: min(400px, 100%); color: #1d1d1b; }
-.lg-board-empty { margin: 0; text-align: center; }
-.lg-podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; margin: 10px 0 6px; }
-.lg-pod { display: grid; justify-items: center; gap: 2px; }
-.lg-pod img { display: block; width: 66px; height: auto; margin-bottom: -2px; }
-.lg-pod-name { font: 800 22px/1.1 var(--display, system-ui); letter-spacing: .1em; }
-.lg-pod-score { font: 700 14px/1.2 system-ui, sans-serif; color: #55554f; font-variant-numeric: tabular-nums; }
-.lg-pod-step { display: grid; place-items: center; width: 100%; margin-top: 6px; border-radius: 10px 10px 0 0; color: #fff; }
-.lg-pod-step b { font: 800 26px/1 var(--display, system-ui); }
-.lg-pod-1 .lg-pod-step { height: 92px; background: #d9a514; }
-.lg-pod-2 .lg-pod-step { height: 66px; background: #9aa2ab; }
-.lg-pod-3 .lg-pod-step { height: 48px; background: #b9773f; }
-.lg-pod-open .lg-pod-name { color: #b7b4ab; }
-.lg-pod.lg-me .lg-pod-name { color: var(--red, #c41230); }
-.lg-rest { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: lgr 3; border-top: 2px solid #1d1d1b; }
-.lg-rest li { counter-increment: lgr; display: grid; grid-template-columns: 2.2em 1fr auto; align-items: baseline; padding: 6px 4px; border-bottom: 1px solid #e3e0d8; font-size: 16px; }
-.lg-rest li::before { content: counter(lgr); color: #8a877e; font-weight: 700; font-variant-numeric: tabular-nums; }
-.lg-rest li span { font-weight: 800; letter-spacing: .1em; }
-.lg-rest li b { font-variant-numeric: tabular-nums; }
-.lg-rest li.lg-me { color: var(--red, #c41230); }
 .lg-name { display: flex; flex-wrap: wrap; justify-content: center; align-items: end; gap: 8px; color: #1d1d1b; }
 .lg-name label { display: grid; gap: 4px; font-size: 14px; font-weight: 650; text-align: left; }
 .lg-name input { width: 5.5em; min-height: 42px; padding: 6px 10px; font: 800 22px/1 inherit; letter-spacing: .15em; text-transform: uppercase; text-align: center; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #1d1d1b; }
@@ -1245,7 +1225,7 @@ html, body { overflow-x: clip; }
 }
 .lg-start h3 { margin: 0; color: inherit; }
 .lg-start p, .lg-start .lg-link, .lg-final-score, .lg-board, .lg-name { color: inherit; }
-.lg-start .lg-lede, .lg-pod-score { color: var(--lg-muted); }
+.lg-start .lg-lede { color: var(--lg-muted); }
 .lg-start .lg-rank strong { color: var(--lg-accent); }
 .lg-rules, .lg-lb { width: min(100%, 420px); }
 .lg-rules li { grid-template-columns: 72px 1fr; gap: 8px; }
@@ -1289,3 +1269,96 @@ html, body { overflow-x: clip; }
 .hero-loki-art { transform-origin: center 88%; }
 .catalog-intro .play-loki { margin: 10px 0 0 12px; }
 @media (max-width: 480px) { .catalog-intro .play-loki { display: block; margin-left: 0; } }
+
+/* The leaderboard has its own scrolling area so the play controls stay in reach. */
+.loki-game[data-screen="leaderboard"] { width: min(560px, 94vw); overflow: hidden; }
+.loki-game[data-screen="leaderboard"] .lg-arena { min-height: 0; }
+.loki-game[data-screen="leaderboard"] canvas { display: none; }
+.loki-game[data-screen="leaderboard"] .lg-start {
+  position: static;
+  max-height: calc(94dvh - 64px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-content: stretch;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.loki-game[data-screen="leaderboard"] .lg-lb {
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 4vw, 28px);
+}
+.loki-game[data-screen="leaderboard"] .lg-lb:focus-visible {
+  outline: 2px solid var(--lg-accent);
+  outline-offset: -3px;
+}
+.loki-game[data-screen="leaderboard"] .lg-actions {
+  width: 100%;
+  border-top: 1px solid var(--lg-line);
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+}
+.lg-board { width: 100%; text-align: left; }
+.lg-board h3 {
+  margin: 0 0 14px;
+  font: 800 clamp(26px, 6vw, 34px)/1.07 var(--display, system-ui);
+  letter-spacing: -.025em;
+  text-align: left;
+}
+.lg-board-empty {
+  min-height: 94px;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 14px 16px;
+  border: 1px dashed var(--lg-line);
+  border-radius: 12px;
+}
+.lg-start .lg-board-empty { color: var(--lg-muted); }
+.lg-board-list { list-style: none; margin: 0; padding: 0; }
+.lg-leader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 14px clamp(14px, 4vw, 24px);
+  margin-bottom: 8px;
+  border: 1px solid #7c2e3d;
+  border-radius: 14px;
+  background-color: #60222e;
+  background-image: repeating-linear-gradient(90deg, transparent 0 27px, #ffdc9b10 27px 29px, transparent 29px 39px, #2910162e 39px 50px), repeating-linear-gradient(0deg, transparent 0 27px, #ffdc9b12 27px 29px, transparent 29px 39px, #29101632 39px 50px);
+  color: #fff5e8;
+}
+.lg-leader-info { display: grid; align-items: start; gap: 2px; min-width: 0; }
+.lg-leader-place { width: fit-content; color: #ffda98; font-weight: 750; font-size: .82rem; }
+.lg-leader-name { font-size: 1rem; font-weight: 700; }
+.lg-leader .lg-board-score { justify-content: flex-start; }
+.lg-leader .lg-board-score strong {
+  font: 800 clamp(30px, 7vw, 46px)/1 var(--display, system-ui);
+  letter-spacing: -.025em;
+}
+.lg-leader .lg-board-score span { color: #ffda98; }
+.lg-leader img { display: block; width: clamp(58px, 21vw, 108px); height: auto; flex: none; }
+.lg-board-row {
+  min-height: 46px;
+  display: grid;
+  grid-template-columns: 2.15rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--lg-line);
+}
+.lg-board-row:last-child { border-bottom: 0; }
+.lg-board-place { color: var(--lg-muted); font-size: .82rem; font-weight: 750; }
+.lg-board-player { min-width: 0; font-weight: 700; }
+.lg-board-score { display: flex; justify-content: flex-end; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+.lg-board-score span { color: var(--lg-muted); font-size: .75rem; }
+.lg-board-you { color: var(--lg-accent); font-weight: 650; font-size: .74rem; }
+.lg-leader .lg-board-you { color: #ffda98; }
+.lg-board-current { border-radius: 8px; box-shadow: inset 3px 0 var(--lg-accent); }
+@media (max-width: 380px) {
+  .loki-game[data-screen="leaderboard"] .lg-actions { gap: 4px 12px; }
+  .loki-game[data-screen="leaderboard"] .lg-go { min-width: 112px; }
+  .lg-leader { padding-inline: 10px; }
+  .lg-leader .lg-board-score strong { font-size: clamp(24px, 7vw, 32px); }
+}
