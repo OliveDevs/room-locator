@@ -32,17 +32,28 @@
       return fetch(c.formUrl, { method: 'POST', mode: 'no-cors', body: f }).then(function () { return true; }).catch(function () { return false; });
     });
   }
-  // the top 10: a podium for the first three (Loki sits on first place), then the rest
-  function boardHtml(rows, me) {
-    if (!rows) return '<div class="lg-board"><p class="lg-board-empty">The leaderboard couldn’t load. Try again in a minute.</p></div>';
-    if (!rows.length) return '<div class="lg-board"><h3>Top fetchers</h3><p class="lg-board-empty">No scores yet. Be the first!</p></div>';
-    var isMe = function (r) { return me && r.name === me.name && r.score === me.score; };
-    var spot = function (r, place) {
-      if (!r) return '<div class="lg-pod lg-pod-' + place + ' lg-pod-open"><span class="lg-pod-name">–</span><span class="lg-pod-step"><b>' + place + '</b></span></div>';
-      return '<div class="lg-pod lg-pod-' + place + (isMe(r) ? ' lg-me' : '') + '">' + (place === 1 ? '<img src="dog/thanks.png" alt="" width="66" height="60">' : '') + '<span class="lg-pod-name">' + esc(r.name) + '</span><span class="lg-pod-score">' + fmt(r.score) + '</span><span class="lg-pod-step"><b>' + place + '</b></span></div>';
-    };
-    return '<div class="lg-board"><h3>Top fetchers</h3><div class="lg-podium">' + spot(rows[1], 2) + spot(rows[0], 1) + spot(rows[2], 3) + '</div>'
-      + (rows.length > 3 ? '<ol class="lg-rest" start="4">' + rows.slice(3).map(function (r) { return '<li' + (isMe(r) ? ' class="lg-me"' : '') + '><span>' + esc(r.name) + '</span><b>' + fmt(r.score) + '</b></li>'; }).join('') + '</ol>' : '') + '</div>';
+  function boardHtml(rows, submitted, retry) {
+    var heading = '<section class="lg-board" aria-labelledby="lg-board-heading"><h3 id="lg-board-heading">Top fetchers</h3>';
+    if (rows === null) {
+      return heading + '<div class="lg-board-empty"><p>Scores couldn’t load.</p>'
+        + (retry ? '<button type="button" class="lg-link lg-retry">Try again</button>' : '') + '</div></section>';
+    }
+    if (!rows.length) return heading + '<div class="lg-board-empty"><p>No scores yet. Play a round to put your name on the board.</p></div></section>';
+
+    var entries = rows.map(function (row, index) {
+      var place = index + 1;
+      var player = esc(row.name === '???' ? 'Guest' : row.name);
+      var you = row === submitted ? ' <span class="lg-board-you">You</span>' : '';
+      var points = '<span class="lg-board-score"><strong>' + fmt(row.score) + '</strong><span>pts</span></span>';
+      if (place === 1) {
+        return '<li class="lg-leader"><div class="lg-leader-info"><span class="lg-leader-place">1st place</span>'
+          + '<span class="lg-leader-name">' + player + you + '</span>' + points + '</div>'
+          + '<img src="dog/thanks.png" width="108" height="96" alt=""></li>';
+      }
+      return '<li class="lg-board-row' + (you ? ' lg-board-current' : '') + '"><span class="lg-board-place">#' + place
+        + '</span><span class="lg-board-player">' + player + you + '</span>' + points + '</li>';
+    });
+    return heading + '<ol class="lg-board-list" role="list">' + entries.join('') + '</ol></section>';
   }
 
   function open(opts) {
@@ -51,8 +62,8 @@
     var opener = document.activeElement;
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var d = document.createElement('dialog'); d.className = 'loki-game'; d.setAttribute('aria-labelledby', 'lg-title');
-    d.innerHTML = '<div class="lg-top"><h2 id="lg-title">Fetch, Loki!</h2><p class="lg-stats">Best <b class="lg-best">' + fmt(best()) + '</b></p><button type="button" class="lg-close" aria-label="Close the game">✕</button></div>'
-      + '<div class="lg-arena"><canvas width="640" height="420" tabindex="0" aria-label="Fetch game. Use the arrows to move, Up to jump, and Space to use a bone."></canvas>'
+    d.innerHTML = '<div class="lg-top"><h2 id="lg-title">Fetch, Loki!</h2><p class="lg-stats">Your best <b class="lg-best">' + (best() ? fmt(best()) : '—') + '</b></p><button type="button" class="lg-close" aria-label="Close the game">✕</button></div>'
+      + '<div class="lg-arena"><canvas width="640" height="420" tabindex="-1" aria-label="Fetch game. Use the arrows to move, Up to jump, and Space to use a bone."></canvas>'
       + '<div class="lg-start"></div></div>'
       + '<div class="lg-controls" hidden><button type="button" class="lg-pause">Pause</button><button type="button" class="lg-bone" disabled>Slow-mo</button><button type="button" class="lg-jump">Jump</button></div>';
     document.body.appendChild(d); d.showModal();
@@ -74,7 +85,15 @@
       });
     } catch (e) {}
     if (!pics.length) pics = Object.keys(CAT).map(function (c) { return { img: null, color: CAT[c], name: c }; });
-    var board = null; lbLoad().then(function (r) { board = r; });   // for the "next to beat" target while playing
+    var board = null, boardRequest;
+    function loadBoard() {
+      if (!boardRequest) {
+        boardRequest = lbLoad().then(function (rows) { board = rows; return rows; })
+          .finally(function () { boardRequest = null; });
+      }
+      return boardRequest;
+    }
+    if (!opts.board) loadBoard();
 
     var x = W / 2, aim = null, keys = new Set(), drops = [], pops = [], running = false, paused = false;
     var raf = 0, last = 0, facing = 1, stride = 0, pace = 0, airtime = -1, lift = 0, reaction = 0;
@@ -280,23 +299,43 @@
         + '</ul></div>';
     }
     function showStart() {
+      delete d.dataset.screen;
       panel.hidden = false;
       panel.innerHTML = rulesHtml() + '<div class="lg-actions"><button type="button" class="lg-go">Play</button><button type="button" class="lg-link lg-show-board">See the leaderboard</button></div>';
       panel.querySelector('.lg-go').onclick = start; panel.querySelector('.lg-show-board').onclick = function () { showBoard(); };
       panel.querySelector('.lg-go').focus();
     }
-    function showBoard(me) {
-      panel.hidden = false; panel.innerHTML = '<div class="lg-lb"><p class="lg-board-empty">Loading the leaderboard…</p></div><div class="lg-actions"><button type="button" class="lg-go">Play</button><button type="button" class="lg-link lg-show-rules">How to play</button></div>';
-      panel.querySelector('.lg-go').onclick = start; panel.querySelector('.lg-show-rules').onclick = showStart; panel.querySelector('.lg-go').focus();
-      lbLoad().then(function (rows) { board = rows; var el = panel.querySelector('.lg-lb'); if (el) el.innerHTML = boardHtml(rows, me); });
+    function showBoard() {
+      d.dataset.screen = 'leaderboard';
+      panel.hidden = false;
+      panel.innerHTML = '<div class="lg-lb" tabindex="0" role="region" aria-label="Leaderboard scores"></div>'
+        + '<div class="lg-actions"><button type="button" class="lg-go">Play</button>'
+        + '<button type="button" class="lg-link lg-show-rules">How to play</button></div>';
+      var results = panel.querySelector('.lg-lb'), playButton = panel.querySelector('.lg-go');
+      playButton.onclick = start;
+      panel.querySelector('.lg-show-rules').onclick = showStart;
+      d.querySelector('.lg-close').focus();
+      function refresh() {
+        results.innerHTML = '<section class="lg-board"><h3>Top fetchers</h3><p class="lg-board-empty" role="status">Loading scores…</p></section>';
+        loadBoard().then(function (rows) {
+          if (!results.isConnected || !panel.contains(results) || panel.hidden) return;
+          results.innerHTML = boardHtml(rows, null, true);
+          var retry = results.querySelector('.lg-retry');
+          if (retry) retry.onclick = function () { results.focus(); refresh(); };
+        });
+      }
+      refresh();
     }
     function resume() {
+      delete d.dataset.screen;
+      cv.tabIndex = 0;
       running = true; paused = false; last = 0; panel.hidden = true; controls.hidden = false;
       cv.focus(); draw(); schedule();
     }
     function start() { reset(); resume(); }
     function pause() {
       if (!running) return;
+      cv.tabIndex = -1;
       running = false; paused = true; keys.clear(); aim = null;
       cancelAnimationFrame(raf); raf = 0; last = 0; controls.hidden = true;
       panel.hidden = false;
@@ -305,6 +344,7 @@
       resumeButton.onclick = resume; panel.querySelector('.lg-link').onclick = start; resumeButton.focus();
     }
     function end() {
+      cv.tabIndex = -1;
       running = false; controls.hidden = true; var b = best(), isBest = score > b; if (isBest) best(score);
       d.querySelector('.lg-best').textContent = fmt(best());
       var mine = score, saved = myName();
@@ -316,14 +356,19 @@
       var form = panel.querySelector('.lg-name'), rank = panel.querySelector('.lg-rank'), lb = panel.querySelector('.lg-lb');
       panel.querySelector('.lg-go').onclick = start;
       panel.querySelector('.lg-go').focus();
-      Promise.all([lbConfig(), lbLoad()]).then(function (res) {
-        var cfg = res[0], rows = res[1];
+      loadBoard().then(function (rows) {
         if (!panel.contains(lb) || !d.isConnected) return;
-        if (!cfg || !rows) { lb.innerHTML = boardHtml(null); return; }
-        board = rows;
+        if (!rows) { lb.innerHTML = boardHtml(null); return; }
         var place = rows.filter(function (r) { return r.score >= mine; }).length + 1, makes = mine > 0 && place <= 10;
         var me = { name: saved, score: mine }, submitted = false;
-        var show = function () { var list = submitted ? rows.concat([me]).sort(function (a, c) { return c.score - a.score; }).slice(0, 10) : rows; lb.innerHTML = boardHtml(list, submitted ? me : null); };
+        function show() {
+          var list = rows;
+          if (submitted) {
+            list = rows.filter(function (row) { return row.name !== me.name || row.score !== mine; })
+              .concat(me).sort(function (a, b) { return b.score - a.score; }).slice(0, 10);
+          }
+          lb.innerHTML = boardHtml(list, submitted ? me : null);
+        }
         if (makes) rank.innerHTML = '<strong>This score could take #' + place + ' on the leaderboard.</strong>';
         else if (mine > 0 && rows.length) { var need = rows[rows.length - 1].score - mine + 1; rank.textContent = fmt(need) + (need === 1 ? ' more point' : ' more points') + ' to make the top 10.'; }
         show();
