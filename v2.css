@@ -1170,3 +1170,122 @@ body.staff-page .staff-dashboard, .staff-dashboard { grid-template-columns: minm
 
 /* Loki walks to the very edge of the header: never let that widen the page */
 html, body { overflow-x: clip; }
+
+/* Loki uses the same drawings in the header, catalog and game. */
+.loki-sprite {
+  position: absolute;
+  inset: auto auto 0 0;
+  width: min(72px, 100%);
+  aspect-ratio: 6 / 5;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  background: transparent no-repeat;
+  transform-origin: center 90%;
+  cursor: pointer;
+  appearance: none;
+}
+.catalog-hero .hero-loki {
+  display: block;
+  width: clamp(76px, 19vw, 208px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  align-self: center;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.hero-loki-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("loki-hero-atlas-v2.png") no-repeat;
+  background-size: 400% 200%;
+}
+.loki-sprite:focus-visible, .hero-loki:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.loki-game {
+  --lg-paper: #f8f6f0;
+  --lg-ink: #241f1b;
+  --lg-muted: #625a51;
+  --lg-line: #ded8ca;
+  --lg-accent: #a6192e;
+  max-height: 96dvh;
+  overflow: auto;
+  background: var(--lg-paper);
+  color: var(--lg-ink);
+  box-shadow: 0 18px 68px #0007;
+}
+:root[data-theme=dark] .loki-game {
+  --lg-paper: #262421;
+  --lg-ink: #f8f2e9;
+  --lg-muted: #d1c7b9;
+  --lg-line: #534d46;
+  --lg-accent: #ffb3ac;
+}
+.lg-top { border-bottom: 1px solid var(--lg-line); }
+.lg-top h2 { color: inherit; font-family: var(--display, system-ui); }
+.lg-stats { color: var(--lg-muted); gap: .35em; font-variant-numeric: tabular-nums; }
+.lg-close { color: inherit; min-width: 38px; min-height: 38px; }
+.lg-arena { position: relative; min-height: min(420px, 57dvh); background: var(--lg-paper); }
+.loki-game canvas { width: 100%; max-height: 72dvh; object-fit: fill; }
+.loki-game canvas:focus-visible { outline: 2px solid #a6192e; outline-offset: -3px; }
+.lg-start {
+  inset: 0;
+  justify-content: stretch;
+  justify-items: center;
+  color: var(--lg-ink);
+  background: var(--lg-paper);
+}
+.lg-start h3 { margin: 0; color: inherit; }
+.lg-start p, .lg-start .lg-link, .lg-final-score, .lg-board, .lg-name { color: inherit; }
+.lg-start .lg-lede, .lg-pod-score { color: var(--lg-muted); }
+.lg-start .lg-rank strong { color: var(--lg-accent); }
+.lg-rules, .lg-lb { width: min(100%, 420px); }
+.lg-rules li { grid-template-columns: 72px 1fr; gap: 8px; }
+.lg-pics img { width: 34px; height: 34px; }
+.lg-go { background: #a6192e; min-height: 44px; }
+.lg-link { min-height: 40px; font: inherit; }
+.lg-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--lg-line);
+}
+.lg-controls[hidden], .lg-name[hidden] { display: none; }
+.lg-controls button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--lg-line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lg-controls .lg-jump { min-width: 92px; border-color: #a6192e; background: #a6192e; color: #fff; }
+.lg-controls button:disabled { opacity: .47; cursor: default; }
+@media (max-width: 420px) {
+  .lg-start { padding: 14px; }
+  .lg-rules li { grid-template-columns: 58px 1fr; }
+  .lg-pics img { width: 28px; height: 28px; }
+}
+
+.public-site .catalog-hero.is-home .hero-loki { width: 132px; justify-self: center; }
+.site-footer .link-button { color: inherit !important; }
+#loki-load-status:not(:empty) { display: block; margin-top: 6px; }
+@media (max-width: 600px) {
+  .public-site .catalog-hero.is-home .hero-loki { width: 80px; }
+}
+
+.hero-loki-art { transform-origin: center 88%; }
+.catalog-intro .play-loki { margin: 10px 0 0 12px; }
+@media (max-width: 480px) { .catalog-intro .play-loki { display: block; margin-left: 0; } }

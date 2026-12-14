@@ -32,59 +32,71 @@
       drop.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; shut = setTimeout(function () { hovered = false; set(false); }, 220); });
     });
 
-    // Large catalog Loki: replace the old morphing WebP with discrete, matching drawings.
-    var heroHost = document.getElementById('app'), heroReady = false, heroStop = null, heroNode = null;
+    var heroHost = document.getElementById('app'), heroReady = false, heroNode = null;
     var heroAtlas = new Image();
+    var idle = [[0, 2250], [1, 135], [0, 1500], [2, 490], [0, 1150], [5, 280], [0, 900]];
+    var greetings = [
+      { name: 'wave', steps: [[3, 140], [4, 210], [3, 120], [4, 235], [0, 160]] },
+      { name: 'double-hop', steps: [[5, 130], [6, 350, .12], [7, 100], [6, 410, .17], [7, 125], [1, 120]] },
+      { name: 'play-bow', steps: [[2, 185], [5, 380, 0, .03, 5, .89], [5, 290, 0, -.03, -5, .89], [1, 135], [0, 150]] },
+      { name: 'side-hop', steps: [[5, 170], [6, 420, .12, .08, 8], [7, 130], [6, 420, .12, -.08, -8], [1, 145], [0, 150]] }
+    ];
     function installHero() {
-      if (heroNode && heroNode.isConnected) return;
-      if (heroStop) { heroStop(); heroStop = null; }
-      var original = heroHost && heroHost.querySelector('.catalog-hero > img[src*="dog/hero."]');
+      if (!heroReady || (heroNode && heroNode.isConnected)) return;
+      var original = heroHost.querySelector('.catalog-hero > img[src*="dog/hero."]');
       if (!original) return;
-      // Use a still while the sheet loads, and keep it as the failure fallback.
-      if (original.getAttribute('src').indexOf('hero.webp') !== -1) original.src = 'dog/hero.png?v=2';
-      if (!heroReady) return;
-      var box = document.createElement('span'), art = document.createElement('span');
-      box.className = 'hero-loki'; box.setAttribute('aria-hidden', 'true');
-      box.style.cssText = 'display:block;position:relative;width:clamp(76px,19vw,208px);max-width:100%;aspect-ratio:1;align-self:center;pointer-events:none;';
-      art.className = 'hero-loki-art';
-      art.style.cssText = 'display:block;width:100%;height:100%;background-image:url("loki-hero-atlas-v2.png");background-size:400% 200%;background-repeat:no-repeat;transform-origin:center bottom;will-change:transform;';
+      var box = document.createElement('button'), art = document.createElement('span');
+      box.type = 'button'; box.className = 'hero-loki'; box.setAttribute('aria-label', 'Say hi to Loki');
+      art.className = 'hero-loki-art'; art.setAttribute('aria-hidden', 'true');
       box.appendChild(art); original.replaceWith(box); heroNode = box;
-      var preference = matchMedia('(prefers-reduced-motion: reduce)'), raf = 0, last = 0, elapsed = 0;
-      function draw(frame, lift) {
+      var motion = matchMedia('(prefers-reduced-motion: reduce)');
+      var steps = idle, step = 0, started = 0, timer = 0, raf = 0, greeting = 0, pausedAt = 0;
+      function paint(frame, lift, sway, tilt, squeeze) {
         art.style.backgroundPosition = (frame % 4) / 3 * 100 + '% ' + Math.floor(frame / 4) * 100 + '%';
-        art.style.transform = 'translateY(' + (-(lift || 0)).toFixed(2) + 'px)';
-        box.setAttribute('data-pose', String(frame));
+        art.style.transform = 'translate(' + (sway || 0) + 'px,' + -(lift || 0) + 'px) rotate(' + (tilt || 0) + 'deg) scaleY(' + (squeeze || 1) + ')';
+        box.dataset.pose = frame;
       }
-      function tick(now) {
-        raf = 0;
-        if (!box.isConnected) { stop(); return; }
-        if (document.hidden || preference.matches) return;
-        elapsed += last ? Math.min(50, now - last) : 0; last = now;
-        var t = elapsed % 22000, frame = 0, lift = 0;
-        if (t >= 2600 && t < 2780) frame = 1;
-        else if (t >= 6500 && t < 7700) frame = [0,2,2,0][Math.min(3, Math.floor((t - 6500) / 300))];
-        else if (t >= 10000 && t < 12100) frame = [0,3,4,3,4,3,0][Math.min(6, Math.floor((t - 10000) / 300))];
-        else if (t >= 16000 && t < 16940) {
-          var hop = t - 16000;
-          if (hop < 160) frame = 5;
-          else if (hop < 760) { frame = 6; var p = (hop - 160) / 600; lift = box.clientWidth * .1 * 4 * p * (1 - p); }
-          else frame = 7;
-        }
-        draw(frame, lift); raf = requestAnimationFrame(tick);
+      function clear() { clearTimeout(timer); cancelAnimationFrame(raf); }
+      function play() {
+        clear();
+        if (!box.isConnected || document.hidden || motion.matches) return;
+        var pose = steps[step], t = Math.min(1, (performance.now() - started) / pose[1]);
+        var arc = 4 * t * (1 - t), w = box.clientWidth;
+        paint(pose[0], (pose[2] || 0) * w * arc, (pose[3] || 0) * w * arc, (pose[4] || 0) * arc, 1 + ((pose[5] || 1) - 1) * arc);
+        if (t >= 1) {
+          step++;
+          if (step >= steps.length) { steps = idle; step = 0; box.dataset.reaction = 'idle'; }
+          started = performance.now();
+          play();
+        } else if (pose.length > 2) raf = requestAnimationFrame(play);
+        else timer = setTimeout(play, Math.max(1, pose[1] * (1 - t)));
       }
-      function resume() {
-        cancelAnimationFrame(raf); raf = 0; last = 0;
-        if (preference.matches) draw(0, 0);
-        else if (!document.hidden) raf = requestAnimationFrame(tick);
+      function sync() {
+        if (motion.matches) { clear(); steps = idle; step = 0; box.dataset.reaction = 'idle'; paint(0); return; }
+        if (document.hidden) { clear(); pausedAt = performance.now(); return; }
+        started = pausedAt ? started + performance.now() - pausedAt : performance.now();
+        pausedAt = 0; play();
       }
-      function stop() { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', resume); preference.removeEventListener('change', resume); }
-      heroStop = stop; draw(0, 0);
-      document.addEventListener('visibilitychange', resume); preference.addEventListener('change', resume); resume();
+      box.addEventListener('click', function () {
+        var choice = greetings[greeting++ % greetings.length];
+        box.dataset.reaction = choice.name;
+        if (motion.matches) { paint([4, 6, 5, 2][(greeting - 1) % greetings.length]); return; }
+        steps = choice.steps; step = 0; started = performance.now(); play();
+      });
+      box.stopLoki = function () {
+        clear(); motion.removeEventListener('change', sync); document.removeEventListener('visibilitychange', sync);
+      };
+      motion.addEventListener('change', sync);
+      document.addEventListener('visibilitychange', sync);
+      paint(0, 0); sync();
     }
     if (heroHost) {
-      new MutationObserver(installHero).observe(heroHost, {childList:true});
+      new MutationObserver(function () {
+        if (heroNode && !heroNode.isConnected) { heroNode.stopLoki(); heroNode = null; }
+        installHero();
+      }).observe(heroHost, { childList: true });
       heroAtlas.onload = function () { heroReady = true; installHero(); };
-      heroAtlas.src = 'loki-hero-atlas-v2.png'; installHero();
+      heroAtlas.src = 'loki-hero-atlas-v2.png';
     }
 
     // One matching illustration atlas: six walk frames, sit/blink, two tilts and two wave poses.
@@ -99,17 +111,21 @@
       run.removeAttribute('aria-hidden');
       var bowArt = new Image(); bowArt.src = 'loki-hero-atlas-v2.png';
       var squishArt = new Image(); squishArt.src = 'loki-squish.png';   // crouched down, eyes shut, when someone taps him
-      sprite.style.cssText = 'position:absolute;left:0;bottom:0;width:72px;height:60px;background-image:url("loki-header-atlas-v2.png");background-size:288px 180px;background-repeat:no-repeat;transform-origin:center bottom;will-change:transform;pointer-events:auto;cursor:pointer;border:0;padding:0;border-radius:8px;background-color:transparent;appearance:none;';
+
       run.appendChild(sprite); fallback.hidden = true; fallback.style.display = 'none'; run.style.overflow = 'hidden';
-      var x = 2, left = false, resting = true, elapsed = 0, last = 0, raf = 0, trips = 0, reaction = -1;
-      var width = function () { return Math.max(0, run.clientWidth - 76); };
-      var endpoint = width(), from = 2, to = endpoint, duration = 0;
-      function draw(frame, bow) {
-        if (bow === 'squish') { sprite.style.backgroundImage = 'url("loki-squish.png")'; sprite.style.backgroundSize = '72px 60px'; sprite.style.backgroundPosition = '0 0'; sprite.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (left ? ' scaleX(-1)' : ''); return; }
-        sprite.style.backgroundImage = bow ? 'url("loki-hero-atlas-v2.png")' : 'url("loki-header-atlas-v2.png")';
-        sprite.style.backgroundSize = bow ? '288px 120px' : '288px 180px';
-        sprite.style.backgroundPosition = -(frame % 4) * 72 + 'px ' + -Math.floor(frame / 4) * 60 + 'px';
-        sprite.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)' + (left ? ' scaleX(-1)' : '');
+      var x = 0, left = false, resting = true, elapsed = 0, last = 0, raf = 0, trips = 0, reaction = -1, taps = [], greeting = 0;
+      var width = function () { return Math.max(0, run.clientWidth - sprite.offsetWidth); };
+      var endpoint = width(), from = 0, to = endpoint, duration = 0;
+      var previousFrame, previousSheet;
+      function draw(frame, sheet, lift, stretch) {
+        if (previousFrame !== frame || previousSheet !== sheet) {
+          var asset = sheet === 'squish' ? 'loki-squish.png' : sheet === 'hero' ? 'loki-hero-atlas-v2.png' : 'loki-header-atlas-v2.png';
+          sprite.style.backgroundImage = 'url("' + asset + '")';
+          sprite.style.backgroundSize = sheet === 'squish' ? '100% 100%' : sheet === 'hero' ? '400% 200%' : '400% 300%';
+          sprite.style.backgroundPosition = sheet === 'squish' ? 'center' : (frame % 4) / 3 * 100 + '% ' + Math.floor(frame / 4) * (sheet === 'hero' ? 100 : 50) + '%';
+          previousFrame = frame; previousSheet = sheet;
+        }
+        sprite.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + -(lift || 0) + 'px,0) scale(' + (left ? -1 : 1) + ',' + (stretch || 1) + ')';
       }
       function tick(now) {
         raf = 0;
@@ -118,54 +134,68 @@
         last = now;
         if (reaction >= 0) {
           reaction += dt;
-          var crouch = reaction >= 160 && reaction < 900 && ((squishArt.complete && squishArt.naturalWidth) || (bowArt.complete && bowArt.naturalWidth));
-          var squish = crouch && squishArt.complete && squishArt.naturalWidth;
-          draw(crouch ? 5 : reaction < 1040 ? 6 : [10,11,10,11,10,6][Math.min(5, Math.floor((reaction - 1040) / 240))], squish ? 'squish' : !!crouch);
-          sprite.setAttribute('data-reaction', crouch ? 'crouch' : 'wave');
-          if (reaction >= 2480) { reaction = -1; resting = false; elapsed = 0; from = x; to = left ? 2 : width(); duration = Math.max(900, Math.abs(to - from) / 40 * 1000); sprite.setAttribute('data-reaction', 'idle'); draw(6); }
+          if (greeting % 3 === 2) {
+            var turn = Math.min(1, reaction / 680);
+            var bow = reaction > 680;
+            draw(bow ? 7 : 8 + Number(turn >= .5), null, bow ? 0 : 4 * Math.sin(Math.PI * turn), bow ? .87 : 1);
+            sprite.dataset.reaction = 'look-and-bow';
+            if (reaction >= 1050) { reaction = -1; elapsed = 0; resting = true; sprite.dataset.reaction = 'idle'; }
+            raf = requestAnimationFrame(tick); return;
+          }
+          var crouch = reaction < (greeting % 3 === 0 ? 250 : 420);
+          var hopTime = Math.max(0, (reaction - (greeting % 3 === 0 ? 250 : 420)) / 460);
+          if (crouch && squishArt.naturalWidth) draw(0, 'squish', 0, .94 + .06 * Math.cos(reaction / 420 * Math.PI));
+          else if (crouch) draw(7);
+          else if (hopTime < 1 && bowArt.naturalWidth) draw(6, 'hero', 10 * 4 * hopTime * (1 - hopTime));
+          else if (reaction < 1010) draw(7);
+          else draw([10, 11, 10, 11, 6][Math.min(4, Math.floor((reaction - 1010) / 145))]);
+          sprite.dataset.reaction = crouch ? 'crouch' : hopTime < 1 ? 'hop' : 'wave';
+          if (reaction >= 1740) {
+            reaction = -1; elapsed = 0; resting = true; sprite.dataset.reaction = 'idle'; draw(6);
+          }
           raf = requestAnimationFrame(tick); return;
         }
         // Keep the moving target still while someone reaches it with the keyboard.
         if (sprite.matches(':focus-visible')) { draw(6); raf = requestAnimationFrame(tick); return; }
         elapsed += dt;
-        var edge = width();
-        if (edge !== endpoint) { endpoint = edge; x = Math.min(x, edge); from = x; to = left ? 2 : edge; duration = Math.max(600, Math.abs(to - from) / 40 * 1000); elapsed = 0; }
+        var edge = width(), zoomies = trips % 4 === 3;
+        if (edge !== endpoint) { endpoint = edge; x = Math.min(x, edge); from = x; to = left ? 0 : edge; duration = Math.max(600, Math.abs(to - from) / 71 * 1000); elapsed = 0; }
         if (resting) {
           var frame = 6;
-          if (elapsed > 1000 && elapsed < 3100) {
+          if (elapsed > 300 && elapsed < 1580) {
             var sequence = trips % 3 === 1 ? [6,8,8,6,9,9,6] : trips % 3 === 2 ? [6,10,11,10,11,10,6] : [6,6,7,6,6,6,6];
-            frame = sequence[Math.min(6, Math.floor((elapsed - 1000) / 300))];
+            frame = sequence[Math.min(6, Math.floor((elapsed - 300) / 190))];
           }
           draw(frame);
-          if (elapsed >= 5000 && edge > 4) {
-            resting = false; elapsed = 0; from = x; to = left ? 2 : edge;
-            duration = Math.max(900, Math.abs(to - from) / 40 * 1000);
+          if (elapsed >= 1750) {
+            if (edge <= 4) { elapsed = 0; trips++; raf = requestAnimationFrame(tick); return; }
+            resting = false; elapsed = 0; from = x; to = left ? 0 : edge;
+            duration = Math.max(zoomies ? 460 : 900, Math.abs(to - from) / (zoomies ? 155 : 71) * 1000);
           }
         } else {
           var p = Math.min(1, elapsed / duration), ease = p * p * (3 - 2 * p);
           x = from + (to - from) * ease;
-          draw(Math.floor(Math.abs(x - from) / 6) % 6);
-          if (p >= 1) { resting = true; elapsed = 0; left = !left; trips++; draw(6); }
+          var walked = Math.abs(x - from);
+          sprite.dataset.reaction = zoomies ? 'zoomies' : 'walking';
+          draw(Math.floor(walked / (zoomies ? 8 : 5)) % 6, null, (zoomies ? 3 : 1.5) * Math.abs(Math.sin(walked / 9)));
+          if (p >= 1) { resting = true; elapsed = 0; left = !left; trips++; sprite.dataset.reaction = 'idle'; draw(6); }
         }
         raf = requestAnimationFrame(tick);
       }
       function resume() {
         cancelAnimationFrame(raf); raf = 0; last = 0;
-        if (motion.matches) { x = 2; left = false; resting = true; elapsed = 0; draw(6); }
+        if (motion.matches) { x = 0; left = false; reaction = -1; sprite.dataset.reaction = "idle"; resting = true; elapsed = 0; draw(6); }
         else if (!document.hidden) raf = requestAnimationFrame(tick);
       }
-      var taps = [];
       sprite.addEventListener('click', function (event) {
         event.preventDefault(); event.stopPropagation();
-        if (motion.matches) { draw(11); sprite.setAttribute('data-reaction', 'wave'); return; }
         taps = taps.filter(function (t) { return Date.now() - t < 1600; }); taps.push(Date.now());
         if (taps.length >= 3 && typeof window.playLoki === 'function') { taps = []; window.playLoki(); }   // three quick taps: play fetch
+        if (motion.matches) { draw(previousFrame === 11 ? 7 : 11); return; }
         if (reaction >= 0) return;
-        reaction = 0; last = 0; draw(6); sprite.setAttribute('data-reaction', 'greeting');
+        greeting++; reaction = 0; last = 0; draw(6); sprite.setAttribute('data-reaction', 'greeting');
         if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
       });
-      sprite.addEventListener('focus', function () { if (sprite.matches(':focus-visible')) { sprite.style.outline = '2px solid white'; sprite.style.outlineOffset = '-3px'; } });
-      sprite.addEventListener('blur', function () { sprite.style.outline = ''; });
       draw(6); resume();
       document.addEventListener('visibilitychange', resume);
       motion.addEventListener('change', resume);

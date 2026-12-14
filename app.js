@@ -778,7 +778,7 @@ function termsHtml(){
     +(POLICY.between==='loans'?'':'<p class="rules-loan">Nothing goes out between semesters or over winter break.</p>')+'</section>'}
 function rulesView(){
   document.title='Borrowing rules · IDeATe Lending';
-  app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">The same for everything in Lending. The official pages below are the source if anything here differs.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
+  app.innerHTML='<section class="catalog-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library · A29</p><h1>Borrowing rules</h1><p class="intro">Check loan periods, renewals, and what you need to bring.</p></div><img src="dog/calendar.png?v=3" width="189" height="200" alt=""></section>'+
     '<div class="rules-page"><section><h2>At checkout</h2><p>Confirm the exact model, the parts that come with it, its condition and your return date with staff. For powered devices, test that it starts before you leave when you can.</p></section>'+
     '<section><h2>Hours</h2>'+(t=>t?'<p class="rules-now"><strong>'+esc(t.text.replace(/\.$/,''))+'.</strong></p>':'')(todayLine())+(hoursHtml()||(POLICY.hours?'<p>'+esc(POLICY.hours.replace(/\.$/,''))+'.</p>':'<p>Lending hasn\u2019t posted its hours here yet. Check the <a href="https://ideate.cmu.edu/resources/lending/index.html" target="_blank" rel="noopener noreferrer">IDeATe Lending page\u00a0\u2197</a>.</p>')
       )
@@ -872,7 +872,7 @@ function featuredCards(){
   if(picked.length<4){
     for(const k of K){if(picked.length>=4)break;if(photoFor(k)&&!picked.includes(k)&&!picked.some(x=>x.c===k.c))picked.push(k)}
   }
-  return '<section class="home-featured" aria-labelledby="featured-heading"><div class="home-section-heading"><div><p class="section-kicker">A few places to start</p><h2 id="featured-heading">Explore equipment</h2></div><span>See an item’s shelf, guide, and availability</span></div><div class="item-grid">'+picked.map(itemCardHtml).join('')+'</div></section>';
+  return '<section class="home-featured" aria-labelledby="featured-heading"><div class="home-section-heading"><div><h2 id="featured-heading">Equipment guides</h2></div></div><div class="item-grid">'+picked.map(itemCardHtml).join('')+'</div></section>';
 }
 function listing(category='',type=''){
   const isHome = !category && !type;
@@ -889,9 +889,9 @@ function listing(category='',type=''){
       <h1>${isHome ? 'Find it in Lending' : title}</h1>
       ${isHome ? '' : '<p class="intro">'+(n=>n+(n===1?' item':' items')+' in Lending.')(K.filter(k=>k.c===category&&(!type||k.t===type)).length)+'</p>'}
       ${todayHtml()}
-      ${isHome ? '<button type="button" class="link-button tour-start" data-tour="student">New here? Walk me through the site</button>' : ''}
+      ${isHome ? '<button type="button" class="link-button tour-start" data-tour="student">Take the site tour</button> <button type="button" class="link-button play-loki">Play Fetch, Loki!</button>' : ''}
     </div>
-    <img src="dog/${matchMedia('(prefers-reduced-motion: reduce)').matches?'hero.png':'hero.webp'}?v=2" width="280" height="300" alt="">
+    <img src="dog/hero.png?v=2" width="280" height="300" alt="">
     ${kindLinks}
     <div class="catalog-search">
       <label for="query">Search the catalog</label>
@@ -1017,7 +1017,8 @@ function listing(category='',type=''){
   // the model's closeness (0 to 1) decides; the project list above still lifts its picks, and a word that appears in an
   // item's name or uses nudges it up. Below 0.27 nothing is really close, so the word match stands.
   const blendSmart=(pool,projects,base,sem)=>{const sim=k=>sem.items.get(k.h)??0,all=pool.map(k=>[k,sim(k)]),best=Math.max(0,...all.map(x=>x[1]));
-    if(projects.length){const picks=pickItems(pool,projects),n=picks.length||1,rank=new Map(picks.map((k,i)=>[k,i]));
+    const picks=projects.length?pickItems(pool,projects):[];
+    if(picks.length){const n=picks.length,rank=new Map(picks.map((k,i)=>[k,i]));
       return all.map(([k,v])=>[k,rank.has(k)?v+0.25+0.15*(1-rank.get(k)/n):v>=Math.max(0.5,best-0.04)?v:-1]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,48)}
     if(best<0.27)return base;
     const lex=new Set(base);
@@ -1047,7 +1048,7 @@ function listing(category='',type=''){
   const modeButtons = [...app.querySelectorAll('.search-mode button')];
   function showSearchMode() {
     for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
-    q.placeholder = mode === 'use' ? 'What do you need to do? record an interview, hang a poster...' : 'Item name: tripod, HDMI, Zoom...';
+    q.placeholder = mode === 'use' ? 'Record an interview, hang a poster…' : 'Tripod, HDMI, Zoom recorder…';
   }
   showSearchMode();
   const pageSize = 48;
@@ -1074,9 +1075,9 @@ function listing(category='',type=''){
     let rows=pool, said='';
     let projects=[];
     let sem=null;
-    if(words.length&&mode==='use'){projects=projectsFor(words);const base=projects.length?pickItems(pool,projects):byUse(pool,words),qt=words.join(' ');
+    if(words.length&&mode==='use'){projects=projectsFor(words);const picks=projects.length?pickItems(pool,projects):[],base=picks.length?picks:byUse(pool,words),qt=words.join(' ');
       sem=Meaning.cached(qt);rows=sem?blendSmart(pool,projects,base,sem):base;
-      if(!sem){Meaning.load().then(async()=>{if(Meaning.state!=='ready')return null;const miss=K.filter(k=>!Meaning.has(k.h));if(miss.length)await Meaning.add(miss.map(k=>({h:k.h,text:meaningText(k)})));return Meaning.embed(qt)}).then(r=>{if(r&&mode==='use'&&document.getElementById('results')&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
+      if(!sem){Meaning.load().then(async()=>{if(Meaning.state!=='ready')return null;const miss=K.filter(k=>!Meaning.has(k.h));if(miss.length)await Meaning.add(miss.map(k=>({h:k.h,text:meaningText(k)})));return Meaning.embed(qt)}).then(r=>{if(r&&mode==='use'&&q.isConnected&&q.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ')===qt)draw()})}
       said=rows.length?rows.length+(rows.length===1?' item':' items')+' good for that':'';const note=projects.find(p=>p.note);if(note&&rows.length)said+='. '+note.note}
     else if(words.length){
       // each word scores by where it lands: the kind of thing it is ("Microphones" for "mic") beats a word in the name,
@@ -1113,7 +1114,7 @@ function listing(category='',type=''){
     document.getElementById('kit-hits').innerHTML=kits.length?'<p class="result-count">A project bundle for this</p><div class="item-grid">'+kits.map(x=>'<a class="item-card kit-card" href="#kit-'+esc(x.id)+'"><div><strong>'+esc(x.name)+'</strong><span class="card-where">'+x.parts.length+' pieces, with shelves</span></div><span class="arrow" aria-hidden="true">\u2197</span></a>').join('')+'</div>':'';
     if(said&&mode==='use'&&words.length&&!sem&&Meaning.state==='loading')said+=' · smart search is loading';
     if(said){const fix=mode!=='use'&&/^Nothing spelled exactly/.test(said)?didYouMean(q.value.trim()):'';if(fix)document.getElementById('count').innerHTML='Did you mean <button type="button" class="link-button" data-fix="'+esc(fix)+'">'+esc(fix)+'</button>? '+(rows.length===1?'1 close match':rows.length+' close matches')+' below.';else document.getElementById('count').textContent=said}
-    else if(words.length&&mode==='use'&&!rows.length)document.getElementById('count').textContent=kits.length?'':'Nothing matched. Try other words for what you want to do.';
+    else if(words.length&&mode==='use'&&!rows.length)document.getElementById('count').textContent=kits.length?'':'No matches. Try describing the project in a few words.';
   }
   for (const button of modeButtons) button.addEventListener('click', () => { mode = button.dataset.mode; if (mode === 'use') Meaning.load(); showSearchMode(); q.focus(); draw(); });
   q.addEventListener('input',draw);c.addEventListener('change',()=>{type='';draw()});draw();
@@ -1126,7 +1127,7 @@ function roomView(){
   const pos=r=>'left:'+(r[0]/2)+'%;top:'+(r[1]/1.5)+'%;width:'+Math.max(4,(r[2]-r[0])/2)+'%;height:'+Math.max(4,(r[3]-r[1])/1.5)+'%';
   const elsewhere=ROOM.units.filter(u=>!u.rect&&itemsIn(u.code).length);
   const unitHex=u=>'#'+(UNIT_COLORS[u.code]||0xc9c3b6).toString(16).padStart(6,'0');   // the colour the unit has in the 3D room
-  app.innerHTML='<section class="catalog-hero room-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library \u00b7 A29</p><h1>Room map</h1><p class="intro">Every shelving unit in Lending. Turn the room, tap a unit to see what is on each of its shelves. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+'</p></div><img src="dog/map.png?v=3" width="251" height="240" alt="">'+
+  app.innerHTML='<section class="catalog-hero room-hero"><div class="catalog-intro"><p class="catalog-location">Hunt Library \u00b7 A29</p><h1>Room map</h1><p class="intro">Select a shelving unit to see what’s on each shelf. '+esc(ROOM.synced&&ROOM.synced.at?'Shelves as the console had them on '+new Date(ROOM.synced.at).toLocaleDateString([], {month:'long',day:'numeric'})+'.':'Shelves as of the Nov 16 setup.')+'</p></div><img src="dog/map.png?v=3" width="251" height="240" alt="">'+
     '<div class="room-units" role="group" aria-label="Shelving units">'+placed.map(u=>'<button type="button" class="room-unit-pick" data-unit="'+esc(u.code)+'" style="--unit:'+unitHex(u)+'">'+esc(nameOf(u))+'</button>').join('')+'</div></section>'+
     '<div class="room-controls"><label for="room-unit-choice">Shelving unit</label><select id="room-unit-choice"><option value="">Choose a unit</option>'+placed.map(unit=>'<option value="'+esc(unit.code)+'">'+esc(nameOf(unit))+'</option>').join('')+'</select><button type="button" class="where-3d-go" id="room-flat">Show flat map</button></div>'+
     '<div class="room-layout"><div class="room-3d-wrap"><div id="room-3d" class="room3d room-3d-public" hidden></div><p class="room-3d-status" id="room-3d-status">Loading the 3D room...</p><div class="room-map2" id="room-map2" hidden aria-label="Top view of the lending room">'+
@@ -1318,16 +1319,19 @@ function scanTarget(t){
     return {msg:'<strong>That’s a code for the console.</strong> Hold it up to the scanner on the console in Lending and it lights up the shelves.'}}
   if(/^RL[:|]/i.test(t))return {msg:'<strong>That’s a staff code for the console.</strong> Scan it at the console in Lending, not here.'};
   return null}
-let scanner=null;
-async function stopScan(){if(!scanner)return;const s=scanner;scanner=null;try{await s.stop();s.clear()}catch(e){}}
+let scanner=null, scanGeneration=0;
+async function stopScan(){scanGeneration++;if(!scanner)return;const s=scanner;scanner=null;try{await s.stop();s.clear()}catch(e){}}
 async function startScan(box,onCode,status){
-  await stopScan();status.textContent='Starting the camera...';
+  const stopping=stopScan(), generation=scanGeneration;
+  await stopping;status.textContent='Starting the camera…';
   try{if(!window.Html5Qrcode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js');
     const F=Html5QrcodeSupportedFormats,s=new Html5Qrcode(box.id,{formatsToSupport:[F.QR_CODE,F.CODE_128,F.CODE_39,F.CODABAR,F.EAN_13,F.UPC_A,F.ITF],verbose:false});
+    if(!box.isConnected||generation!==scanGeneration)return;
     let last='',at=0;
-    await s.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.85,340),height:Math.min(h*.5,180)})},text=>{const now=Date.now();if(text===last&&now-at<6000){at=now;return}last=text;at=now;navigator.vibrate&&navigator.vibrate(40);onCode(text)},()=>{});
+    await s.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.85,340),height:Math.min(h*.5,180)})},text=>{if(!box.isConnected||scanner!==s)return;const now=Date.now();if(text===last&&now-at<6000){at=now;return}last=text;at=now;navigator.vibrate&&navigator.vibrate(40);onCode(text)},()=>{});
+    if(!box.isConnected||generation!==scanGeneration){await s.stop();s.clear();return}
     scanner=s;status.textContent='Point the camera at a barcode or QR sticker.';
-  }catch(e){status.textContent=/Permission|NotAllowed/i.test(String(e))?'The camera is blocked. Allow it for this site in your browser settings, or type the code below.':'The camera didn’t start. Type the code under the barcode below instead.'}}
+  }catch(e){if(generation!==scanGeneration)return;status.textContent=/Permission|NotAllowed/i.test(String(e))?'The camera is blocked. Allow it for this site in your browser settings, or type the code below.':'The camera didn’t start. Type the code under the barcode below instead.'}}
 // One shelf, from its label: what lives on it, with pictures, and where it is in the room.
 function shelfView(arg){const sh=codeToShelf('#shelf-'+arg);if(!sh){listing();return}const {u,b}=sh,name=u.code==='UND'?'Under the Desk':u.name;
   const items=K.filter(k=>k.u===u.code&&k.in&&boardFor(u,k.s)===b);document.title=name+', shelf '+b+' · IDeATe Lending';
@@ -1593,8 +1597,20 @@ function installHtml(){
 document.addEventListener('click',e=>{if(e.target.closest('.install-off')){try{localStorage.setItem('rl-install-off','1')}catch(x){}e.target.closest('.install-bar').remove()}
   if(e.target.closest('.install-go')&&installAsk){installAsk.prompt();installAsk.userChoice.finally(()=>{installAsk=null;document.querySelector('.install-bar')?.remove()})}});
 window.lendingItems=()=>K||[];
-function playLoki(o){(window.LokiGame?Promise.resolve():loadScript('loki-game.js?v=9')).then(()=>LokiGame.open(o)).catch(()=>{})}
-document.addEventListener('click',e=>{if(e.target.closest('.play-loki')){e.preventDefault();playLoki()}else if(e.target.closest('.loki-board')){e.preventDefault();playLoki({board:true})}});
+let lokiScript;
+function playLoki(o){
+  const ready=window.LokiGame?Promise.resolve():(lokiScript||=loadScript('loki-game.js?v=fetch-2'));
+  return ready.then(()=>LokiGame.open(o)).catch(()=>{
+    lokiScript=null;
+    document.getElementById('loki-load-status').textContent='Loki’s game couldn’t load. Try again.';
+  });
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('.play-loki,.loki-board');
+  if(!button)return;
+  e.preventDefault();document.getElementById('loki-load-status').textContent='';
+  playLoki({board:button.classList.contains('loki-board')});
+});
 window.playLoki=playLoki;
 function route(){if(!DATA)return;savedCount();document.body.classList.remove('has-pdp-bar');app.style.removeProperty('--cat');app.style.removeProperty('--cat-ink');document.body.classList.remove('in-cat');document.body.style.removeProperty('--cat');document.body.style.removeProperty('--cat-ink');let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}const query=new URLSearchParams(location.search).get('i');let k;
   if(/^i[0-9a-f]{6}$/.test(hash))k=ALL.find(x=>x.h===hash.slice(1));   // links carry the item's own code, so they keep working when the list changes
@@ -1605,7 +1621,7 @@ function route(){if(!DATA)return;savedCount();document.body.classList.remove('ha
     if (link.dataset.view === navView) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='scan'||hash.startsWith('scan-'))scanView(hash.slice(5));else if(hash==='audit'||hash.startsWith('audit-'))auditView(hash.slice(6));else if(hash.startsWith('shelf-'))shelfView(hash.slice(6));else if(hash==='labels')labelsView();else if(hash==='saved'||hash.startsWith('saved-'))savedView(hash.slice(6));else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>That link does not match anything in the list now.</strong> The item may have been renamed or removed. Search for it below.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
+  if(k&&k.x===0)goneView(k);else if(k)itemView(k,!!(query&&!hash));else if(hash==='room')roomView();else if(hash==='scan'||hash.startsWith('scan-'))scanView(hash.slice(5));else if(hash==='audit'||hash.startsWith('audit-'))auditView(hash.slice(6));else if(hash.startsWith('shelf-'))shelfView(hash.slice(6));else if(hash==='labels')labelsView();else if(hash==='saved'||hash.startsWith('saved-'))savedView(hash.slice(6));else if(hash==='rules')rulesView();else if(hash==='kits'||hash.startsWith('kit-'))kitsView(hash.slice(4));else if(hash.startsWith('t')){const [c,t]=hash.slice(1).split('/');listing(c,t)}else{listing();if(/^[ik][0-9a-f]+$/.test(hash)||(query&&!hash)){const lost=document.createElement('div');lost.className='lost-link';lost.innerHTML=pup('surprised')+'<p><strong>We couldn’t find that item.</strong> Search the catalog by name.</p>';app.insertBefore(lost,app.firstChild);app.querySelector('.pup-peek')?.remove()}}
   {const bar=auditBarHtml();if(bar&&!hash.startsWith('audit'))app.insertAdjacentHTML('afterbegin',bar)}   // audit mode is on: say so on every page
   // staff shortcuts at the top of the home, kits and room pages, on a signed-in device only
   if(!k&&staffSignedIn()){
