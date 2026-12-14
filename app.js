@@ -1599,7 +1599,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.install-off')){try{l
 window.lendingItems=()=>K||[];
 let lokiScript;
 function playLoki(o){
-  const ready=window.LokiGame?Promise.resolve():(lokiScript||=loadScript('loki-game.js?v=fetch-2'));
+  const ready=window.LokiGame?Promise.resolve():(lokiScript||=loadScript('loki-game.js?v=fetch-board-1'));
   return ready.then(()=>LokiGame.open(o)).catch(()=>{
     lokiScript=null;
     document.getElementById('loki-load-status').textContent='Loki’s game couldn’t load. Try again.';
