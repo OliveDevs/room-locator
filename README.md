@@ -4,6 +4,8 @@ A student-made, unofficial guide to 382 entries in the IDeATe Lending inventory.
 
 Each guide has what to gather, first steps, and a link to the maker's manual or a video walkthrough where we could find one that really matches the model. Photos are shown only when they are the right kind of thing (an exact model photo or a clearly labeled representative one); otherwise the page says "No photo yet" instead of showing the wrong item.
 
+[Read the Room Locator project documentation](https://olivedevs.github.io/room-locator/documentation/) for the quick-start guide, build instructions and 60-223 project write-up.
+
 ## AI use
 
 This project was built with generative AI: Claude (Anthropic), Claude Opus 5.5 from Oct 27 to Nov 15, 2026, then Claude Fable 5.2 through Dec 3, 2026.
