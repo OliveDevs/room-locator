@@ -699,6 +699,7 @@ function arrangeItem(fromConsole,k){
     const view=el('div','pdp-view',flat,d3);
     where.hidden=true;   // its 3D button stays in the page (it loads the room); the parts shown are moved into the view
     sec.append(top,shelf(),view,where);main.appendChild(sec);
+    const bins=where.querySelector('.bin-where');if(bins)view.after(bins);   // which drawer or bin, under the map
     if(go)go.hidden=true;
     let loaded=false;
     const show=mode=>{
